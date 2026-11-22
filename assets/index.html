@@ -32,12 +32,86 @@
     };
   </script>
   <style>
+    :root {
+      --gallery-bg: #F7F8FC;
+      --gallery-header: rgba(255, 255, 255, 0.95);
+      --gallery-card: #FFFFFF;
+      --gallery-subtle: #F0F3FA;
+      --gallery-ink-primary: #1E2438;
+      --gallery-ink-secondary: #5A627A;
+      --gallery-ink-muted: #6E768F;
+      --gallery-brand-primary: #596CAD;
+      --gallery-brand-cta: #596CAD;
+      --gallery-brand-pressed: #485994;
+      --gallery-brand-soft: #E8ECF7;
+      --gallery-border-subtle: #ECEFF7;
+      --gallery-border-default: #D8DEEE;
+      --gallery-stage-bg: #EBF0F8;
+      --gallery-card-shadow: 0 4px 16px rgba(30, 36, 56, 0.05);
+    }
+    html.theme-dark {
+      --gallery-bg: #0E121E;
+      --gallery-header: rgba(21, 27, 44, 0.92);
+      --gallery-card: #151B2C;
+      --gallery-subtle: #1C2338;
+      --gallery-ink-primary: #EDF0F7;
+      --gallery-ink-secondary: #A6B0C9;
+      --gallery-ink-muted: #7C86A3;
+      --gallery-brand-primary: #7B8FD1;
+      --gallery-brand-cta: #596CAD;
+      --gallery-brand-pressed: #485994;
+      --gallery-brand-soft: #202945;
+      --gallery-border-subtle: #232B42;
+      --gallery-border-default: #2F3A57;
+      --gallery-stage-bg: #090C14;
+      --gallery-card-shadow: 0 4px 16px rgba(5, 7, 14, 0.35);
+    }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      background-color: #F7F8FC;
-      color: #1E2438;
+      background-color: var(--gallery-bg);
+      color: var(--gallery-ink-primary);
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
+    .gallery-header {
+      background-color: var(--gallery-header);
+      border-color: var(--gallery-border-subtle);
+    }
+    .gallery-card {
+      background-color: var(--gallery-card);
+      border-color: var(--gallery-border-subtle);
+      box-shadow: var(--gallery-card-shadow);
+    }
+    .gallery-surface-subtle {
+      background-color: var(--gallery-subtle);
+      border-color: var(--gallery-border-subtle);
+      color: var(--gallery-ink-primary);
+    }
+    .gallery-surface-subtle:hover {
+      background-color: var(--gallery-brand-soft);
+    }
+    .gallery-input {
+      background-color: var(--gallery-card);
+      border-color: var(--gallery-border-default);
+      color: var(--gallery-ink-primary);
+    }
+    .gallery-input::placeholder {
+      color: var(--gallery-ink-muted);
+    }
+    .gallery-input:focus {
+      border-color: var(--gallery-brand-primary);
+      box-shadow: 0 0 0 3px rgba(123, 143, 209, 0.18);
+    }
+    .gallery-ink-primary { color: var(--gallery-ink-primary); }
+    .gallery-ink-secondary { color: var(--gallery-ink-secondary); }
+    .gallery-ink-muted { color: var(--gallery-ink-muted); }
+    .gallery-brand-text { color: var(--gallery-brand-primary); }
+    .gallery-brand-soft-box {
+      background-color: var(--gallery-brand-soft);
+      color: var(--gallery-brand-primary);
+    }
+    .gallery-border-subtle { border-color: var(--gallery-border-subtle); }
+    .gallery-border-default { border-color: var(--gallery-border-default); }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
@@ -50,9 +124,17 @@
       position: relative;
       overflow: hidden;
       border-radius: 22px;
+      background: var(--gallery-stage-bg);
+      border: 1px solid var(--gallery-border-subtle);
+      transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .screen-stage.stage-light {
       background: #EBF0F8;
-      border: 1px solid #ECEFF7;
-      transition: width 0.2s ease, height 0.2s ease;
+      border-color: #ECEFF7;
+    }
+    .screen-stage.stage-dark {
+      background: #090C14;
+      border-color: #232B42;
     }
     .screen-stage iframe {
       width: 390px;
@@ -66,35 +148,49 @@
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Top Sticky Header -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-border-subtle">
+  <header class="sticky top-0 z-30 gallery-header backdrop-blur-md border-b">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col gap-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <!-- Brand Lockup -->
         <div class="flex items-center gap-3">
-          <img src="./unibook-logo.svg" alt="UniBook Logo" class="w-11 h-11 rounded-[12px] shadow-sm border border-border-subtle flex-shrink-0" />
+          <img id="header-logo" src="./unibook-logo.svg" alt="UniBook Logo" class="w-11 h-11 rounded-[12px] shadow-sm border gallery-border-subtle flex-shrink-0" />
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-[18px] sm:text-[20px] font-bold tracking-tight text-ink-primary">UniBook UI Design Kit</h1>
-              <span class="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-primary text-[11px] font-bold tabular-nums">66 Screens • 390 × 844</span>
+              <h1 class="text-[18px] sm:text-[20px] font-bold tracking-tight gallery-ink-primary">UniBook UI Design Kit</h1>
+              <span class="px-2.5 py-0.5 rounded-full gallery-brand-soft-box text-[11px] font-bold tabular-nums">66 Screens • Light &amp; Dark</span>
             </div>
-            <p class="text-[12.5px] text-ink-secondary">
+            <p class="text-[12.5px] gallery-ink-secondary">
               Unified Design System v2.0 • 100% Offline Ready • Academic Cloud &amp; Ink
             </p>
           </div>
         </div>
 
-        <!-- Quick Links & Zoom Scale -->
+        <!-- Quick Links, Theme Toggle & Zoom Scale -->
         <div class="flex flex-wrap items-center gap-2">
-          <a href="./DESIGN-SYSTEM.md" target="_blank" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] bg-[#F0F3FA] hover:bg-brand-soft text-ink-primary text-[12.5px] font-semibold transition">
-            <span class="material-symbols-outlined text-[16px] text-brand-primary">palette</span>
+          <a href="./DESIGN-SYSTEM.md" target="_blank" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] gallery-surface-subtle text-[12.5px] font-semibold transition">
+            <span class="material-symbols-outlined text-[16px] gallery-brand-text">palette</span>
             DESIGN-SYSTEM.md
           </a>
-          <a href="./README.md" target="_blank" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] bg-[#F0F3FA] hover:bg-brand-soft text-ink-primary text-[12.5px] font-semibold transition">
-            <span class="material-symbols-outlined text-[16px] text-brand-primary">menu_book</span>
+          <a href="./README.md" target="_blank" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] gallery-surface-subtle text-[12.5px] font-semibold transition">
+            <span class="material-symbols-outlined text-[16px] gallery-brand-text">menu_book</span>
             README.md
           </a>
-          <div class="inline-flex items-center bg-[#F0F3FA] rounded-[10px] p-1 border border-border-subtle" title="Tỷ lệ xem trước">
-            <span class="material-symbols-outlined text-[16px] text-ink-muted px-1.5">zoom_in</span>
+          <div class="inline-flex items-center rounded-[10px] p-1 border gallery-border-subtle" style="background-color: var(--gallery-subtle);" title="Chế độ giao diện">
+            <button data-theme="light" class="theme-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] text-[12px] font-semibold transition">
+              <span class="material-symbols-outlined text-[15px]">light_mode</span>
+              Sáng
+            </button>
+            <button data-theme="dark" class="theme-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] text-[12px] font-semibold transition">
+              <span class="material-symbols-outlined text-[15px]">dark_mode</span>
+              Tối
+            </button>
+            <button data-theme="compare" class="theme-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] text-[12px] font-semibold transition">
+              <span class="material-symbols-outlined text-[15px]">compare</span>
+              So sánh (2-up)
+            </button>
+          </div>
+          <div class="inline-flex items-center rounded-[10px] p-1 border gallery-border-subtle" style="background-color: var(--gallery-subtle);" title="Tỷ lệ xem trước">
+            <span class="material-symbols-outlined text-[16px] gallery-ink-muted px-1.5">zoom_in</span>
             <button data-scale="0.55" class="scale-btn px-2 py-1 rounded-[7px] text-[12px] font-semibold transition">55%</button>
             <button data-scale="0.7" class="scale-btn px-2 py-1 rounded-[7px] text-[12px] font-semibold transition">70%</button>
             <button data-scale="1" class="scale-btn px-2 py-1 rounded-[7px] text-[12px] font-semibold transition">100%</button>
@@ -105,14 +201,14 @@
       <!-- Search + State Filter Row -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         <div class="relative flex-1 max-w-md">
-          <span class="material-symbols-outlined text-[18px] text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+          <span class="material-symbols-outlined text-[18px] gallery-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
           <input
             id="search-input"
             type="text"
             placeholder="Tìm tên màn hình, tên file, luồng UX hoặc Stitch ID..."
-            class="w-full h-10 pl-9 pr-9 rounded-[12px] bg-white border border-border-default text-[13.5px] text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
+            class="gallery-input w-full h-10 pl-9 pr-9 rounded-[12px] border text-[13.5px] focus:outline-none"
           />
-          <button id="clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-primary" title="Xóa tìm kiếm">
+          <button id="clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 gallery-ink-muted hover:opacity-80" title="Xóa tìm kiếm">
             <span class="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
@@ -128,25 +224,25 @@
   <!-- Active Context Bar -->
   <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-5 pb-2 flex flex-wrap items-center justify-between gap-2">
     <div>
-      <h2 id="active-module-title" class="text-[16px] font-bold text-ink-primary"></h2>
-      <p id="active-module-desc" class="text-[13px] text-ink-secondary mt-0.5"></p>
+      <h2 id="active-module-title" class="text-[16px] font-bold gallery-ink-primary"></h2>
+      <p id="active-module-desc" class="text-[13px] gallery-ink-secondary mt-0.5"></p>
     </div>
-    <div id="result-counter" class="text-[12.5px] font-semibold text-ink-secondary bg-white px-3 py-1.5 rounded-full border border-border-subtle tabular-nums"></div>
+    <div id="result-counter" class="text-[12.5px] font-semibold gallery-ink-secondary gallery-card px-3 py-1.5 rounded-full border tabular-nums"></div>
   </div>
 
   <!-- Screen Grid -->
   <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 flex-1">
     <div id="screens-grid" class="flex flex-wrap gap-6 items-start"></div>
-    <div id="empty-result" class="hidden py-16 text-center bg-white rounded-[20px] border border-border-subtle mt-4">
-      <span class="material-symbols-outlined text-[40px] text-ink-muted mb-2">search_off</span>
-      <p class="text-[15px] font-semibold text-ink-primary">Không có màn hình nào khớp bộ lọc hiện tại</p>
-      <p class="text-[13px] text-ink-secondary mt-1">Thử xóa từ khóa tìm kiếm hoặc chọn trạng thái "Tất cả".</p>
+    <div id="empty-result" class="hidden py-16 text-center gallery-card rounded-[20px] border mt-4">
+      <span class="material-symbols-outlined text-[40px] gallery-ink-muted mb-2">search_off</span>
+      <p class="text-[15px] font-semibold gallery-ink-primary">Không có màn hình nào khớp bộ lọc hiện tại</p>
+      <p class="text-[13px] gallery-ink-secondary mt-1">Thử xóa từ khóa tìm kiếm hoặc chọn trạng thái "Tất cả".</p>
     </div>
   </main>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-ink-primary text-white text-[13px] font-medium px-4 py-2.5 rounded-[12px] shadow-lg">
-    <span class="material-symbols-outlined text-[17px] text-[#B9D9C5]">check_circle</span>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-[#151B2C] text-[#EDF0F7] border border-[#2F3A57] text-[13px] font-medium px-4 py-2.5 rounded-[12px] shadow-lg">
+    <span class="material-symbols-outlined text-[17px] text-[#8ED4B0]">check_circle</span>
     <span id="toast-text">Đã sao chép đường dẫn</span>
   </div>
 
@@ -812,7 +908,7 @@
   }
 ];
 
-    const STATE_STYLES = {
+    const STATE_STYLES_LIGHT = {
       Core:     { bg: 'bg-[#E8ECF7]', text: 'text-[#596CAD]', dot: '#596CAD' },
       Modal:    { bg: 'bg-[#EBEDFF]', text: 'text-[#36466B]', dot: '#4E5E84' },
       Success:  { bg: 'bg-[#E3F1E8]', text: 'text-[#194D33]', dot: '#2E7D5B' },
@@ -824,13 +920,54 @@
       Offline:  { bg: 'bg-[#F7E3D8]', text: 'text-[#5C2B1B]', dot: '#C96A4B' }
     };
 
+    const STATE_STYLES_DARK = {
+      Core:     { bg: 'bg-[#202945]', text: 'text-[#7B8FD1]', dot: '#7B8FD1' },
+      Modal:    { bg: 'bg-[#202945]', text: 'text-[#A6B0C9]', dot: '#7B8FD1' },
+      Success:  { bg: 'bg-[#162B24]', text: 'text-[#8ED4B0]', dot: '#8ED4B0' },
+      Loading:  { bg: 'bg-[#1C2338]', text: 'text-[#A6B0C9]', dot: '#7B8FD1' },
+      Skeleton: { bg: 'bg-[#1C2338]', text: 'text-[#A6B0C9]', dot: '#7C86A3' },
+      Empty:    { bg: 'bg-[#2B2517]', text: 'text-[#EDD59B]', dot: '#EDD59B' },
+      Error:    { bg: 'bg-[#331719]', text: 'text-[#FCA5A5]', dot: '#D94A4A' },
+      Safety:   { bg: 'bg-[#331719]', text: 'text-[#FCA5A5]', dot: '#D94A4A' },
+      Offline:  { bg: 'bg-[#2E201B]', text: 'text-[#F2B69D]', dot: '#F2B69D' }
+    };
+
     const ALL_STATES = ['Tất cả', 'Core', 'Modal', 'Success', 'Loading', 'Skeleton', 'Empty', 'Error', 'Safety', 'Offline'];
+    const VALID_THEMES = new Set(['light', 'dark', 'compare']);
+
+    function resolveInitialTheme() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramTheme = params.get('theme');
+        if (paramTheme && VALID_THEMES.has(paramTheme)) return paramTheme;
+        const saved = localStorage.getItem('unibook-gallery-theme');
+        if (saved && VALID_THEMES.has(saved)) return saved;
+      } catch (e) {}
+      return 'light';
+    }
+
+    function toDarkPath(lightPath) {
+      return lightPath.replace(/\.html$/i, '-dark.html');
+    }
 
     let activeModuleId = 'all';
     let activeState = 'Tất cả';
     let searchQuery = '';
     let previewScale = 0.7;
+    let themeMode = resolveInitialTheme();
     let observer = null;
+
+    function applyThemeShell() {
+      const isDarkShell = themeMode === 'dark';
+      document.documentElement.classList.toggle('theme-dark', isDarkShell);
+      const logoEl = document.getElementById('header-logo');
+      if (logoEl) {
+        logoEl.src = isDarkShell ? './unibook-logo-dark.svg' : './unibook-logo.svg';
+      }
+      try {
+        localStorage.setItem('unibook-gallery-theme', themeMode);
+      } catch (e) {}
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -862,10 +999,17 @@
     }
 
     function renderFilters() {
+      const isDarkShell = themeMode === 'dark';
+
       const stateWrap = document.getElementById('state-filters');
       stateWrap.innerHTML = ALL_STATES.map((st) => {
         const active = st === activeState;
-        return `<button data-state="${st}" class="state-pill h-8 px-3 rounded-full text-[12px] font-semibold whitespace-nowrap border transition ${active ? 'bg-brand-primary text-white border-brand-primary shadow-xs' : 'bg-white text-ink-secondary border-border-default hover:bg-[#F0F3FA]'}">${st}</button>`;
+        const cls = active
+          ? 'bg-[#596CAD] text-white border-[#596CAD] shadow-xs'
+          : isDarkShell
+            ? 'bg-[#151B2C] text-[#A6B0C9] border-[#2F3A57] hover:bg-[#1C2338]'
+            : 'bg-white text-[#5A627A] border-[#D8DEEE] hover:bg-[#F0F3FA]';
+        return `<button data-state="${st}" class="state-pill h-8 px-3 rounded-full text-[12px] font-semibold whitespace-nowrap border transition ${cls}">${st}</button>`;
       }).join('');
 
       stateWrap.querySelectorAll('.state-pill').forEach((btn) => {
@@ -884,9 +1028,21 @@
       ];
       tabWrap.innerHTML = tabs.map((t) => {
         const active = t.id === activeModuleId;
-        return `<button data-mod="${t.id}" class="mod-tab h-9 px-3.5 rounded-[11px] text-[12.5px] font-semibold whitespace-nowrap inline-flex items-center gap-1.5 border transition ${active ? 'bg-brand-soft text-brand-primary border-brand-primary/40' : 'bg-white text-ink-secondary border-border-subtle hover:bg-[#F0F3FA]'}">
+        const tabCls = active
+          ? isDarkShell
+            ? 'bg-[#202945] text-[#7B8FD1] border-[#7B8FD1]/40'
+            : 'bg-[#E8ECF7] text-[#596CAD] border-[#596CAD]/40'
+          : isDarkShell
+            ? 'bg-[#151B2C] text-[#A6B0C9] border-[#232B42] hover:bg-[#1C2338]'
+            : 'bg-white text-[#5A627A] border-[#ECEFF7] hover:bg-[#F0F3FA]';
+        const badgeCls = active
+          ? 'bg-[#596CAD] text-white'
+          : isDarkShell
+            ? 'bg-[#1C2338] text-[#7C86A3]'
+            : 'bg-[#F0F3FA] text-[#6E768F]';
+        return `<button data-mod="${t.id}" class="mod-tab h-9 px-3.5 rounded-[11px] text-[12.5px] font-semibold whitespace-nowrap inline-flex items-center gap-1.5 border transition ${tabCls}">
           <span>${t.label}</span>
-          <span class="px-1.5 py-0.2 rounded-full text-[11px] tabular-nums ${active ? 'bg-brand-primary text-white' : 'bg-[#F0F3FA] text-ink-muted'}">${t.count}</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[11px] tabular-nums ${badgeCls}">${t.count}</span>
         </button>`;
       }).join('');
 
@@ -898,15 +1054,35 @@
         });
       });
 
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        const active = btn.dataset.theme === themeMode;
+        const activeCls = isDarkShell
+          ? 'bg-[#151B2C] text-[#7B8FD1] shadow-xs'
+          : 'bg-white text-[#596CAD] shadow-xs';
+        const inactiveCls = isDarkShell
+          ? 'text-[#A6B0C9] hover:text-[#EDF0F7]'
+          : 'text-[#5A627A] hover:text-[#1E2438]';
+        btn.className = 'theme-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] text-[12px] font-semibold transition ' +
+          (active ? activeCls : inactiveCls);
+      });
+
       document.querySelectorAll('.scale-btn').forEach((btn) => {
         const val = parseFloat(btn.dataset.scale);
         const active = Math.abs(val - previewScale) < 0.01;
+        const activeCls = isDarkShell
+          ? 'bg-[#151B2C] text-[#7B8FD1] shadow-xs'
+          : 'bg-white text-[#596CAD] shadow-xs';
+        const inactiveCls = isDarkShell
+          ? 'text-[#A6B0C9] hover:text-[#EDF0F7]'
+          : 'text-[#5A627A] hover:text-[#1E2438]';
         btn.className = 'scale-btn px-2 py-1 rounded-[7px] text-[12px] font-semibold transition ' +
-          (active ? 'bg-white text-brand-primary shadow-xs' : 'text-ink-secondary hover:text-ink-primary');
+          (active ? activeCls : inactiveCls);
       });
     }
 
     function renderGrid() {
+      const isDarkShell = themeMode === 'dark';
+      const isCompare = themeMode === 'compare';
       const q = searchQuery.trim().toLowerCase();
       const targetModules = activeModuleId === 'all' ? MODULES : MODULES.filter((m) => m.id === activeModuleId);
 
@@ -914,7 +1090,11 @@
       document.getElementById('active-module-title').textContent = currentMod ? currentMod.name : 'Toàn bộ 8 phân hệ UniBook';
       document.getElementById('active-module-desc').textContent = currentMod
         ? currentMod.desc
-        : 'Chế độ xem tổng hợp toàn bộ màn hình mobile chuẩn 390 × 844 px. Dùng nút "Figma ?embed=1" để mở khung không viền.';
+        : isCompare
+          ? 'Chế độ So sánh (2-up): đối chiếu trực tiếp Light Mode và Dark Mode (390 × 844 px). Dùng nút "Figma" để mở khung ?embed=1.'
+          : isDarkShell
+            ? 'Chế độ Dark Mode (Midnight Academic Ink & Slate) toàn bộ 66 màn hình 390 × 844 px. Dùng nút "Figma" để mở khung không viền.'
+            : 'Chế độ xem tổng hợp toàn bộ màn hình mobile chuẩn 390 × 844 px. Dùng nút "Figma" để mở khung không viền.';
 
       const items = [];
       for (const mod of targetModules) {
@@ -928,7 +1108,9 @@
         }
       }
 
-      document.getElementById('result-counter').textContent = `Hiển thị ${items.length} / 66 màn hình`;
+      document.getElementById('result-counter').textContent = isCompare
+        ? `Hiển thị ${items.length} / 66 cặp Sáng – Tối (${items.length * 2} màn hình)`
+        : `Hiển thị ${items.length} / 66 màn hình (${isDarkShell ? 'Tối' : 'Sáng'})`;
 
       const grid = document.getElementById('screens-grid');
       const emptyEl = document.getElementById('empty-result');
@@ -941,51 +1123,137 @@
 
       const stageW = Math.round(390 * previewScale);
       const stageH = Math.round(844 * previewScale);
-      const cardW = Math.max(stageW + 24, 260);
+      const cardW = isCompare
+        ? Math.max(stageW * 2 + 12 + 24, 340)
+        : Math.max(stageW + 24, 260);
 
       if (observer) observer.disconnect();
 
+      const palette = isDarkShell ? STATE_STYLES_DARK : STATE_STYLES_LIGHT;
+
       grid.innerHTML = items.map(({ mod, scr }) => {
-        const st = STATE_STYLES[scr.state] || STATE_STYLES.Core;
-        return `
-          <article class="bg-white rounded-[18px] border border-border-subtle shadow-[0_4px_16px_rgba(30,36,56,0.05)] p-3 flex flex-col gap-2.5" style="width: ${cardW}px">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[11px] font-bold text-ink-muted tabular-nums">${mod.id.slice(0, 2)}.${String(scr.index).padStart(2, '0')}</span>
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${st.bg} ${st.text}">
-                    <span class="w-1.5 h-1.5 rounded-full" style="background:${st.dot}"></span>
-                    ${scr.state}
+        const st = palette[scr.state] || palette.Core;
+        const lightPath = scr.path;
+        const darkPath = toDarkPath(scr.path);
+        const activePath = isDarkShell ? darkPath : lightPath;
+
+        const stageContent = isCompare
+          ? `
+            <div class="flex items-start gap-3 overflow-x-auto no-scrollbar pb-0.5">
+              <div class="flex flex-col gap-1.5 flex-shrink-0">
+                <div class="flex items-center justify-between px-1">
+                  <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5A627A]">
+                    <span class="material-symbols-outlined text-[13px] text-[#596CAD]">light_mode</span>
+                    Sáng
                   </span>
+                  <div class="flex items-center gap-1">
+                    <a href="./${lightPath}" target="_blank" class="text-[11px] font-semibold text-[#596CAD] hover:underline">Mở</a>
+                    <span class="text-[#D8DEEE]">•</span>
+                    <a href="./${lightPath}?embed=1" target="_blank" class="text-[11px] font-semibold text-[#5A627A] hover:text-[#596CAD]">Figma</a>
+                  </div>
                 </div>
-                <h3 class="text-[13.5px] font-bold text-ink-primary leading-[18px] mt-1 min-h-[36px] line-clamp-2" title="${scr.title}">${scr.title}</h3>
+                <div class="screen-stage stage-light" style="width: ${stageW}px; height: ${stageH}px;">
+                  <iframe
+                    data-src="./${lightPath}?embed=1"
+                    title="${scr.title} (Light)"
+                    loading="lazy"
+                    style="transform: scale(${previewScale});"
+                  ></iframe>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1.5 flex-shrink-0">
+                <div class="flex items-center justify-between px-1">
+                  <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E2438]">
+                    <span class="material-symbols-outlined text-[13px] text-[#596CAD]">dark_mode</span>
+                    Tối
+                  </span>
+                  <div class="flex items-center gap-1">
+                    <a href="./${darkPath}" target="_blank" class="text-[11px] font-semibold text-[#596CAD] hover:underline">Mở</a>
+                    <span class="text-[#D8DEEE]">•</span>
+                    <a href="./${darkPath}?embed=1" target="_blank" class="text-[11px] font-semibold text-[#5A627A] hover:text-[#596CAD]">Figma</a>
+                  </div>
+                </div>
+                <div class="screen-stage stage-dark" style="width: ${stageW}px; height: ${stageH}px;">
+                  <iframe
+                    data-src="./${darkPath}?embed=1"
+                    title="${scr.title} (Dark)"
+                    loading="lazy"
+                    style="transform: scale(${previewScale});"
+                  ></iframe>
+                </div>
               </div>
             </div>
-
-            <div class="screen-stage mx-auto" style="width: ${stageW}px; height: ${stageH}px;">
+          `
+          : `
+            <div class="screen-stage ${isDarkShell ? 'stage-dark' : 'stage-light'} mx-auto" style="width: ${stageW}px; height: ${stageH}px;">
               <iframe
-                data-src="./${scr.path}?embed=1"
+                data-src="./${activePath}?embed=1"
                 title="${scr.title}"
                 loading="lazy"
                 style="transform: scale(${previewScale});"
               ></iframe>
             </div>
+          `;
 
-            <p class="text-[12px] text-ink-secondary leading-[17px] min-h-[34px] line-clamp-2" title="${scr.flow}">${scr.flow}</p>
+        const figmaBtnCls = isDarkShell
+          ? 'bg-[#202945] hover:bg-[#283354] text-[#7B8FD1]'
+          : 'bg-[#E8ECF7] hover:bg-[#dce2f3] text-[#596CAD]';
+        const copyBtnCls = isDarkShell
+          ? 'bg-[#1C2338] hover:bg-[#202945] text-[#A6B0C9] hover:text-[#7B8FD1]'
+          : 'bg-[#F0F3FA] hover:bg-[#E8ECF7] text-[#5A627A] hover:text-[#596CAD]';
 
-            <div class="pt-1 border-t border-border-subtle flex items-center justify-between gap-1.5">
-              <a href="./${scr.path}" target="_blank" class="flex-1 h-8 px-2.5 rounded-[10px] bg-brand-primary hover:bg-brand-pressed text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1 transition">
-                <span class="material-symbols-outlined text-[15px]">open_in_new</span>
-                Mở riêng
+        const footerActions = isCompare
+          ? `
+            <div class="pt-1 border-t gallery-border-subtle flex items-center justify-between gap-1.5">
+              <a href="./${lightPath}" target="_blank" class="flex-1 h-8 px-2.5 rounded-[10px] bg-[#E8ECF7] hover:bg-[#dce2f3] text-[#596CAD] text-[12px] font-semibold inline-flex items-center justify-center gap-1 transition">
+                <span class="material-symbols-outlined text-[15px]">light_mode</span>
+                Mở Sáng
               </a>
-              <a href="./${scr.path}?embed=1" target="_blank" class="h-8 px-2.5 rounded-[10px] bg-brand-soft hover:bg-[#dce2f3] text-brand-primary text-[12px] font-semibold inline-flex items-center gap-1 transition" title="Mở chế độ sạch 390×844 cho Figma">
-                <span class="material-symbols-outlined text-[15px]">crop_portrait</span>
-                Figma
+              <a href="./${darkPath}" target="_blank" class="flex-1 h-8 px-2.5 rounded-[10px] bg-[#596CAD] hover:bg-[#485994] text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1 transition">
+                <span class="material-symbols-outlined text-[15px]">dark_mode</span>
+                Mở Tối
               </a>
-              <button data-copy="${scr.path}" class="copy-btn h-8 w-8 rounded-[10px] bg-[#F0F3FA] hover:bg-brand-soft text-ink-secondary hover:text-brand-primary inline-flex items-center justify-center transition" title="Sao chép đường dẫn file">
+              <button data-copy="${darkPath}" class="copy-btn h-8 w-8 rounded-[10px] ${copyBtnCls} inline-flex items-center justify-center transition" title="Sao chép đường dẫn file Dark Mode">
                 <span class="material-symbols-outlined text-[16px]">content_copy</span>
               </button>
             </div>
+          `
+          : `
+            <div class="pt-1 border-t gallery-border-subtle flex items-center justify-between gap-1.5">
+              <a href="./${activePath}" target="_blank" class="flex-1 h-8 px-2.5 rounded-[10px] bg-[#596CAD] hover:bg-[#485994] text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1 transition">
+                <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                Mở riêng
+              </a>
+              <a href="./${activePath}?embed=1" target="_blank" class="h-8 px-2.5 rounded-[10px] ${figmaBtnCls} text-[12px] font-semibold inline-flex items-center gap-1 transition" title="Mở chế độ sạch 390×844 cho Figma">
+                <span class="material-symbols-outlined text-[15px]">crop_portrait</span>
+                Figma
+              </a>
+              <button data-copy="${activePath}" class="copy-btn h-8 w-8 rounded-[10px] ${copyBtnCls} inline-flex items-center justify-center transition" title="Sao chép đường dẫn file">
+                <span class="material-symbols-outlined text-[16px]">content_copy</span>
+              </button>
+            </div>
+          `;
+
+        return `
+          <article class="gallery-card rounded-[18px] border p-3 flex flex-col gap-2.5 max-w-full" style="width: ${cardW}px">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-bold gallery-ink-muted tabular-nums">${mod.id.slice(0, 2)}.${String(scr.index).padStart(2, '0')}</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${st.bg} ${st.text}">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background:${st.dot}"></span>
+                    ${scr.state}
+                  </span>
+                </div>
+                <h3 class="text-[13.5px] font-bold gallery-ink-primary leading-[18px] mt-1 min-h-[36px] line-clamp-2" title="${scr.title}">${scr.title}</h3>
+              </div>
+            </div>
+
+            ${stageContent}
+
+            <p class="text-[12px] gallery-ink-secondary leading-[17px] min-h-[34px] line-clamp-2" title="${scr.flow}">${scr.flow}</p>
+
+            ${footerActions}
           </article>
         `;
       }).join('');
@@ -1027,6 +1295,18 @@
       renderGrid();
     });
 
+    document.querySelectorAll('.theme-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextTheme = btn.dataset.theme;
+        if (VALID_THEMES.has(nextTheme) && nextTheme !== themeMode) {
+          themeMode = nextTheme;
+          applyThemeShell();
+          renderFilters();
+          renderGrid();
+        }
+      });
+    });
+
     document.querySelectorAll('.scale-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         previewScale = parseFloat(btn.dataset.scale);
@@ -1035,6 +1315,7 @@
       });
     });
 
+    applyThemeShell();
     renderFilters();
     renderGrid();
   </script>

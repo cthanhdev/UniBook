@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniBook • Onboarding 3/3: Sẵn sàng kết nối &amp; Cấp quyền</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Google Material Symbols Outlined -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#0E121E',
+            ink: {
+              primary: '#EDF0F7',
+              secondary: '#A6B0C9',
+              muted: '#7C86A3',
+            },
+            primary: {
+              DEFAULT: '#596CAD',
+              hover: '#485994',
+              light: '#202945',
+              dark: '#7B8FD1',
+            },
+            peach: {
+              DEFAULT: '#5E3C30',
+              soft: '#2E201B',
+              text: '#F2B69D',
+            },
+            mint: {
+              DEFAULT: '#2A5947',
+              soft: '#162B24',
+              text: '#8ED4B0',
+            },
+            sand: {
+              DEFAULT: '#594A2A',
+              soft: '#2B2517',
+              text: '#EDD59B',
+            },
+            alert: {
+              container: '#331719',
+              border: '#D94A4A',
+              text: '#FCA5A5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #090C14;
+      color: #EDF0F7;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-fill {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Mobile frame 390x844 simulation */
+    .mobile-screen {
+      width: 390px;
+      height: 844px;
+      position: relative;
+      background-color: #0E121E;
+      border-radius: 36px;
+      border: 1px solid #232B42;
+      box-shadow: 0 16px 40px -10px rgba(5, 7, 14, 0.65), 0 0 0 1px rgba(35, 43, 66, 0.8);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+      .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+
+
+  <style id="unibook-standalone-shell">
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.unibook-standalone {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      background: #090C14 !important;
+      color: #EDF0F7 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+    }
+    body.unibook-embed {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 390px !important;
+      height: 844px !important;
+      min-height: 844px !important;
+      overflow: hidden !important;
+    }
+    body.unibook-embed > div:first-child {
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script id="unibook-embed-toggle">
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      function applyMode() {
+        if (document.body) {
+          document.body.className = isEmbed ? 'unibook-embed' : 'unibook-standalone';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+      } else {
+        applyMode();
+      }
+    })();
+  </script>
+</head>
+<body class="unibook-standalone">
+<div class="mobile-screen justify-between rounded-[36px] border border-[#232B42]">
+          <!-- Top Safe Area (54px) -->
+          <div class="h-[54px] w-full shrink-0"></div>
+
+          <!-- Ambient Cloud Background Blobs -->
+          <div class="absolute top-20 left-1/2 -translate-x-1/2 w-64 h-64 bg-[#7B8FD1]/[0.14] rounded-full blur-3xl pointer-events-none -z-0"></div>
+          <div class="absolute bottom-40 right-6 w-44 h-44 bg-[#E8A990]/[0.09] rounded-full blur-2xl pointer-events-none -z-0"></div>
+
+          <!-- Top Bar: 44x44 Left Back Arrow, 36x36 Attached Logo on Right (no skip button) -->
+          <div class="relative z-10 px-4 h-11 flex items-center justify-between shrink-0">
+            <button class="w-11 h-11 rounded-full bg-[#151B2C] border border-[#232B42] shadow-[0_2px_8px_rgba(5,7,14,0.35)] flex items-center justify-center text-[#EDF0F7] flex-shrink-0 hover:bg-[#EDF0F7]/10 active:bg-[#EDF0F7]/15 transition-colors" aria-label="Quay lại">
+  <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
+            <img 
+              src="../unibook-logo-dark.svg" 
+              alt="UniBook Logo" 
+              class="w-9 h-9 rounded-[10px] object-contain bg-[#1C2338] shadow-xs"
+            />
+          </div>
+
+          <!-- Middle Content: Hero Emblem + Headline + 2 Permission Cards -->
+          <div class="relative z-10 px-4 flex flex-col items-center text-center my-auto">
+            
+            <!-- Hero Emblem: 76x76px (20px corner radius) over soft cloud halo -->
+            <div class="relative mb-3">
+              <div class="absolute -inset-1.5 bg-[#202945] rounded-[24px] blur-xs"></div>
+              <img 
+                src="../unibook-logo-dark.svg" 
+                alt="UniBook Emblem" 
+                class="relative w-[76px] h-[76px] rounded-[20px] shadow-[0_6px_20px_rgba(5,7,14,0.45)] object-contain bg-[#1C2338]"
+              />
+            </div>
+
+            <!-- Headline: 22px Bold #EDF0F7, 2 lines -->
+            <h2 class="text-[22px] font-bold text-[#EDF0F7] leading-tight tracking-tight max-w-[320px] mb-4">
+              Sẵn sàng kết nối sinh viên cùng trường
+            </h2>
+
+            <!-- Trust-and-Permission Cards (2 cards, 16px radius, 1px solid #232B42, 14px padding, 10px gap) -->
+            <div class="w-full flex flex-col gap-2.5 text-left">
+              
+              <!-- Card 1: Campus Identity Verification -->
+              <div class="bg-[#151B2C] rounded-[16px] border border-[#232B42] p-3.5 shadow-[0_4px_16px_rgba(5,7,14,0.45)] flex items-start gap-3">
+                <!-- 40x40 Mint Sage squircle icon -->
+                <div class="w-10 h-10 rounded-[12px] bg-[#162B24] text-[#8ED4B0] flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[22px] material-symbols-fill">verified_user</span>
+                </div>
+                <div class="flex-1">
+                  <h3 class="text-[14px] font-bold text-[#EDF0F7] leading-snug">
+                    Xác minh sinh viên chính chủ
+                  </h3>
+                  <p class="text-[12px] text-[#A6B0C9] mt-0.5 leading-relaxed">
+                    Dùng email .edu.vn hoặc ảnh Thẻ sinh viên để giữ cộng đồng trao đổi tin cậy.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Card 2: Notification Permission Priming -->
+              <div class="bg-[#151B2C] rounded-[16px] border border-[#232B42] p-3.5 shadow-[0_4px_16px_rgba(5,7,14,0.45)] flex items-start gap-3">
+                <!-- 40x40 Periwinkle soft squircle icon -->
+                <div class="w-10 h-10 rounded-[12px] bg-[#202945] text-[#7B8FD1] flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[22px] material-symbols-fill">notifications_active</span>
+                </div>
+                <div class="flex-1">
+                  <h3 class="text-[14px] font-bold text-[#EDF0F7] leading-snug">
+                    Nhận gợi ý sách kỳ tới tự động
+                  </h3>
+                  <p class="text-[12px] text-[#A6B0C9] mt-0.5 leading-relaxed">
+                    Cho phép thông báo để nhận tin nhắn ngay khi khóa trên đăng đúng môn bạn học.
+                  </p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Bottom Area: Pagination Dots + 48px CTA Stack + 34px Safe Area -->
+          <div class="relative z-10 px-4 flex flex-col items-center">
+            <!-- Horizontal Pagination Dots (Screen D: Dot 3 active) -->
+            <div class="flex items-center gap-1.5 mb-5">
+              <!-- Inactive Dot 1 -->
+              <div class="w-1.5 h-1.5 rounded-full bg-[#2F3A57]"></div>
+              <!-- Inactive Dot 2 -->
+              <div class="w-1.5 h-1.5 rounded-full bg-[#2F3A57]"></div>
+              <!-- Active Dot 3: 20x6px #7B8FD1 pill -->
+              <div class="w-5 h-1.5 rounded-full bg-[#7B8FD1]"></div>
+            </div>
+
+            <!-- Primary CTA Button 48px height, 14px radius -->
+            <button class="w-full h-12 rounded-[14px] bg-[#596CAD] hover:bg-[#485994] active:scale-[0.99] transition-all text-white text-[15px] font-semibold flex items-center justify-center gap-2 shadow-[0_4px_16px_rgba(5,7,14,0.45)]">
+              <span>Xác minh sinh viên ngay</span>
+              <span class="material-symbols-outlined text-[18px]">verified</span>
+            </button>
+
+            <!-- Secondary Text Link (44px touch target) -->
+            <button class="w-full h-11 flex items-center justify-center text-[14px] font-semibold text-[#7B8FD1] hover:text-[#6579BD] transition-colors mt-1">
+              Đã có tài khoản? Đăng nhập
+            </button>
+
+            <!-- Bottom Safe Area (34px) -->
+            <div class="h-[34px] w-full shrink-0"></div>
+          </div>
+        </div>
+</body>
+</html>

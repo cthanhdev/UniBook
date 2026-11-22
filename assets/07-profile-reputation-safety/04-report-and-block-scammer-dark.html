@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <title>UniBook • Báo cáo &amp; Chặn tài khoản đòi chuyển khoản cọc</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"secondary-fixed":"#202945","on-surface":"#EDF0F7","surface-container-low":"#1C2338","surface-variant":"#232B42","secondary":"#8B9AC4","badge-mint-text":"#8ED4B0","alert-bg":"#331719","on-background":"#EDF0F7","on-primary-fixed":"#EDF0F7","secondary-container":"#232B42","primary-fixed-dim":"#7B8FD1","outline":"#7C86A3","error":"#FCA5A5","surface-bright":"#151B2C","inverse-primary":"#596CAD","surface-container-highest":"#232B42","badge-peach-text":"#F2B69D","brand-primary-soft":"#202945","alert-text":"#FCA5A5","surface":"#0E121E","surface-subtle":"#1C2338","bg-canvas":"#0E121E","tertiary-fixed-dim":"#5E3C30","primary":"#7B8FD1","accent-sand-soft":"#2B2517","background":"#0E121E","accent-mint":"#2A5947","on-primary-fixed-variant":"#A6B0C9","surface-container-high":"#232B42","on-primary-container":"#EDF0F7","on-tertiary-container":"#F2B69D","brand-primary-pressed":"#6579BD","secondary-fixed-dim":"#2F3A57","primary-fixed":"#202945","on-secondary-container":"#A6B0C9","surface-tint":"#7B8FD1","surface-card":"#151B2C","border-default":"#2F3A57","on-tertiary-fixed":"#EDF0F7","surface-dim":"#090C14","tertiary-container":"#5E3C30","on-tertiary":"#151B2C","on-error-container":"#FCA5A5","primary-container":"#596CAD","on-primary":"#ffffff","error-container":"#331719","on-surface-variant":"#A6B0C9","alert-border":"#D94A4A","outline-variant":"#2F3A57","inverse-surface":"#EDF0F7","border-subtle":"#232B42","on-secondary-fixed":"#EDF0F7","on-secondary":"#ffffff","accent-mint-soft":"#162B24","inverse-on-surface":"#0E121E","tertiary":"#F2B69D","text-muted":"#7C86A3","text-secondary":"#A6B0C9","badge-sand-text":"#EDD59B","surface-container":"#1C2338","surface-container-lowest":"#151B2C","on-secondary-fixed-variant":"#A6B0C9","accent-peach-soft":"#2E201B","tertiary-fixed":"#2E201B","accent-sand":"#594A2A","on-tertiary-fixed-variant":"#F2B69D","on-error":"#ffffff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"12px","space-xl":"20px","space-lg":"16px","margin-safe-bottom":"34px","space-xs":"4px","space-2xl":"24px","space-sm":"8px","margin-safe-top":"54px","gutter":"16px","margin":"16px","gutter-sm":"12px"},"fontFamily":{"caption-timestamp":["Plus Jakarta Sans"],"badge-metadata":["Plus Jakarta Sans"],"screen-title":["Plus Jakarta Sans"],"display-hero":["Plus Jakarta Sans"],"button-destructive":["Plus Jakarta Sans"],"button-primary":["Plus Jakarta Sans"],"price-exchange":["Plus Jakarta Sans"],"body-regular":["Plus Jakarta Sans"],"card-title":["Plus Jakarta Sans"],"section-header":["Plus Jakarta Sans"]},"fontSize":{"caption-timestamp":["11px",{"lineHeight":"14px","letterSpacing":"0.01em","fontWeight":"500"}],"badge-metadata":["12px",{"lineHeight":"16px","letterSpacing":"0","fontWeight":"600"}],"screen-title":["20px",{"lineHeight":"28px","letterSpacing":"-0.015em","fontWeight":"700"}],"display-hero":["24px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}],"button-destructive":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"button-primary":["15px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"price-exchange":["15px",{"lineHeight":"20px","letterSpacing":"-0.01em","fontWeight":"700"}],"body-regular":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"400"}],"card-title":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"section-header":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}]}}}};</script>
+
+  <style id="unibook-standalone-shell">
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.unibook-standalone {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      background: #090C14 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+    }
+    body.unibook-embed {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 390px !important;
+      height: 844px !important;
+      min-height: 844px !important;
+      overflow: hidden !important;
+    }
+    body.unibook-embed > div:first-child {
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+  <script id="unibook-embed-toggle">
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      function applyMode() {
+        if (document.body) {
+          document.body.className = isEmbed ? 'unibook-embed' : 'unibook-standalone';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+      } else {
+        applyMode();
+      }
+    })();
+  </script>
+</head>
+<body class="unibook-standalone">
+<div class="relative w-[390px] h-[844px] bg-bg-canvas rounded-[36px] shadow-[0_24px_60px_rgba(5,7,14,0.65)] overflow-hidden flex flex-col justify-between border border-[#232B42]">
+<div class="w-full h-[54px] shrink-0"></div>
+<!-- Top bar -->
+<div class="px-gutter h-12 flex items-center gap-space-md shrink-0">
+<button aria-label="Hủy báo cáo" class="w-11 h-11 rounded-full bg-surface-card border border-[#232B42] shadow-[0_2px_8px_rgba(5,7,14,0.35)] flex items-center justify-center text-on-surface hover:bg-surface-subtle">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+<span class="font-screen-title text-screen-title text-on-surface">Báo cáo &amp; Chặn tài khoản</span>
+</div>
+<!-- Scrollable Content -->
+<div class="flex-1 px-gutter py-space-sm overflow-y-auto space-y-space-md">
+<!-- High-contrast alert card -->
+<div class="bg-alert-bg border border-[#D94A4A]/40 rounded-[16px] p-3 shadow-sm flex items-center gap-space-md">
+<div class="w-11 h-11 rounded-full bg-accent-peach-soft flex items-center justify-center text-alert-text shrink-0">
+<span class="material-symbols-outlined text-[24px]">person_cancel</span>
+</div>
+<div class="min-w-0 space-y-0.5">
+<p class="font-card-title text-[14px] text-alert-text font-bold truncate">Tài khoản bị báo cáo: Nguyễn Văn X</p>
+<p class="text-[12px] text-alert-text/90 font-medium">ĐH Bách Khoa (K23) • Phát hiện tin nhắn chứa STK</p>
+</div>
+</div>
+<!-- Reason Selection Card -->
+<div class="bg-surface-card border border-[#232B42] rounded-[16px] p-3.5 shadow-[0_2px_10px_rgba(5,7,14,0.3)] space-y-space-sm">
+<div class="font-card-title text-[15px] text-on-surface font-bold">Chọn lý do vi phạm</div>
+<div class="space-y-1.5">
+<!-- Row 1 Selected -->
+<div class="h-12 px-3 rounded-[12px] bg-alert-bg border border-[#D94A4A]/40 text-alert-text flex items-center justify-between text-[13px] font-semibold">
+<span class="truncate pr-2">Yêu cầu chuyển khoản / cọc trước qua ngân hàng, QR</span>
+<span class="w-4 h-4 rounded-full bg-alert-border flex items-center justify-center shrink-0">
+<span class="w-1.5 h-1.5 bg-[#EDF0F7] rounded-full"></span>
+</span>
+</div>
+<!-- Row 2 -->
+<div class="h-11 px-3 rounded-[12px] bg-bg-canvas border border-[#232B42] text-on-surface flex items-center justify-between text-[13px]">
+<span class="truncate pr-2">Đăng thông tin sai sự thật / giả mạo SV</span>
+<span class="w-4 h-4 rounded-full bg-border-default shrink-0"></span>
+</div>
+<!-- Row 3 -->
+<div class="h-11 px-3 rounded-[12px] bg-bg-canvas border border-[#232B42] text-on-surface flex items-center justify-between text-[13px]">
+<span class="truncate pr-2">Hẹn gặp tại trường nhưng bom hẹn</span>
+<span class="w-4 h-4 rounded-full bg-border-default shrink-0"></span>
+</div>
+<!-- Row 4 -->
+<div class="h-11 px-3 rounded-[12px] bg-bg-canvas border border-[#232B42] text-on-surface flex items-center justify-between text-[13px]">
+<span class="truncate pr-2">Spam hoặc hành vi phi học đường khác</span>
+<span class="w-4 h-4 rounded-full bg-border-default shrink-0"></span>
+</div>
+</div>
+</div>
+<!-- Evidence Card -->
+<div class="bg-surface-card border border-[#232B42] rounded-[16px] p-3.5 shadow-[0_2px_10px_rgba(5,7,14,0.3)] space-y-space-sm">
+<div class="inline-flex items-center px-2.5 py-1 rounded-full bg-brand-primary-soft text-on-surface font-badge-metadata text-[11px] font-semibold">
+<span class="material-symbols-outlined text-[14px] text-primary mr-1">attach_file</span>
+                  Đã tự động đính kèm bằng chứng đoạn chat chứa STK
+                </div>
+<div class="w-full h-[72px] rounded-[12px] bg-bg-canvas border border-[#232B42] p-2.5 text-[12px] text-on-surface leading-snug tabular-nums">
+                  Người này nhắn số tài khoản Techcombank yêu cầu cọc trước 30.000đ khi chưa gặp tại trường.
+                </div>
+<!-- Toggle Row -->
+<div class="h-11 flex items-center justify-between pt-1">
+<span class="font-card-title text-[13px] text-on-surface font-semibold">Chặn người dùng này ngay lập tức</span>
+<!-- Switch ON -->
+<div class="w-12 h-6 rounded-full bg-alert-border p-0.5 flex items-center justify-end">
+<div class="w-5 h-5 rounded-full bg-[#EDF0F7] shadow-sm"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Destructive CTA -->
+<div class="px-gutter pb-space-md shrink-0">
+<button class="w-full h-12 rounded-[14px] bg-alert-border text-white font-button-destructive text-button-destructive shadow-md hover:brightness-110 transition-all">
+                Gửi báo cáo &amp; Chặn tài khoản
+              </button>
+<div class="w-full h-[34px]"></div>
+</div>
+</div>
+</body>
+</html>

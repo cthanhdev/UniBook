@@ -1,13 +1,15 @@
-# UniBook UI Design Kit — 66 Màn hình Độc lập (`390 × 844 px`)
+# UniBook UI Design Kit — 66 Màn hình Độc lập (Light & Dark • `390 × 844 px`)
 
-Bộ thư viện UI tách độc lập từ Google Stitch Project [`13414493714440656526`](https://stitch.google.com/projects/13414493714440656526) (**UniBook Mobile Design System** — Hệ thống **Academic Cloud & Ink**, font **Plus Jakarta Sans**, bộ icon **Material Symbols Outlined**).
+Bộ thư viện UI tách độc lập từ Google Stitch Project [`13414493714440656526`](https://stitch.google.com/projects/13414493714440656526) (**UniBook Mobile Design System** — Hệ thống **Academic Cloud & Ink** cho Light Mode và **Midnight Academic Ink & Slate** cho Dark Mode, font **Plus Jakarta Sans**, bộ icon **Material Symbols Outlined**).
 
 ## Hướng dẫn sử dụng để thiết kế UI & Import Figma
-1. **Duyệt toàn bộ giao diện trực quan:** Mở trực tiếp file [`index.html`](./index.html) bằng Chrome / Edge / Live Server để xem lưới thu nhỏ toàn bộ 66 màn hình, lọc theo phân hệ hoặc trạng thái (`Core`, `Modal`, `Success`, `Loading`, `Skeleton`, `Empty`, `Error`, `Safety`, `Offline`), đổi tỷ lệ phóng (`55% / 70% / 100%`) và sao chép nhanh đường dẫn.
-2. **Xem riêng từng màn hình / Đưa vào Figma (`html.to.design`):** Mở bất kỳ file `.html` nào trong `01-` đến `08-`. Thêm tham số `?embed=1` vào cuối URL (ví dụ `03-discovery-recommendations/01-home-explore-feed.html?embed=1`) để loại bỏ nền ngoài và bóng đổ khung, xuất đúng kích thước sát viền **`390 × 844 px`** giúp import thẳng vào Figma chuẩn frame iOS.
-3. **Quy chuẩn Design Tokens & Logo:** Xem [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md), vector logo [`unibook-logo.svg`](./unibook-logo.svg) và bản PNG [`unibook-logo.png`](./unibook-logo.png).
+1. **Duyệt toàn bộ giao diện trực quan (Sáng / Tối / So sánh 2-up):** Mở trực tiếp file [`index.html`](./index.html) bằng Chrome / Edge / Live Server để chuyển đổi chế độ **Sáng / Tối / So sánh (2-up)** trên header, xem lưới thu nhỏ toàn bộ 66 màn hình (66 Light `*.html` + 66 Dark `*-dark.html`), lọc theo phân hệ hoặc trạng thái (`Core`, `Modal`, `Success`, `Loading`, `Skeleton`, `Empty`, `Error`, `Safety`, `Offline`), đổi tỷ lệ phóng (`55% / 70% / 100%`) và sao chép nhanh đường dẫn.
+2. **Xem riêng từng màn hình / Đưa vào Figma (`html.to.design`):** Mở bất kỳ file `.html` (Light) hoặc `*-dark.html` (Dark) nào trong `01-` đến `08-`. Thêm tham số `?embed=1` vào cuối URL (ví dụ `03-discovery-recommendations/01-home-explore-feed.html?embed=1` hoặc `03-discovery-recommendations/01-home-explore-feed-dark.html?embed=1`) để loại bỏ nền ngoài và bóng đổ khung, xuất đúng kích thước sát viền **`390 × 844 px`** giúp import thẳng vào Figma chuẩn frame iOS.
+3. **Quy chuẩn Design Tokens & Logo:** Xem [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md), vector logo Light [`unibook-logo.svg`](./unibook-logo.svg), vector logo Dark [`unibook-logo-dark.svg`](./unibook-logo-dark.svg) và bản PNG [`unibook-logo.png`](./unibook-logo.png).
 
-> **Ghi chú lọc trùng:** Project gốc trên Stitch có 26 item trên canvas, trong đó gồm 4 ảnh PNG asset rời và 4 board phiên bản V1 cũ bị trùng lặp (`3dcc82a2`, `4ef73ebb`, `c290c2f1`, `b70ac24f`). Bộ thư viện này giữ trọn **18 board chuẩn mới nhất** và tách thành **66 màn hình độc lập** không trùng lặp.
+> **Quy ước file Dark Mode:** Mỗi file `*.html` trong danh mục 66 màn hình dưới đây đều có bản Dark Mode đối xứng cùng thư mục mang hậu tố `-dark.html` (ví dụ `01-animated-brand-splash-dark.html`).
+
+> **Ghi chú lọc trùng:** Project gốc trên Stitch có 26 item trên canvas, trong đó gồm 4 ảnh PNG asset rời và 4 board phiên bản V1 cũ bị trùng lặp (`3dcc82a2`, `4ef73ebb`, `c290c2f1`, `b70ac24f`). Bộ thư viện này giữ trọn **18 board chuẩn mới nhất** và tách thành **66 màn hình độc lập** không trùng lặp (kèm 66 bản Dark Mode `*-dark.html`).
 
 ---
 

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>UniBook • Tìm kiếm &amp; Bottom Sheet Bộ lọc nâng cao</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"brand-primary-pressed":"#6579BD","inverse-primary":"#596CAD","text-secondary":"#A6B0C9","on-primary":"#FFFFFF","on-error":"#FFFFFF","badge-mint-text":"#8ED4B0","outline":"#7C86A3","alert-text":"#FCA5A5","tertiary-fixed-dim":"#5E3C30","primary-fixed-dim":"#33426E","tertiary":"#E8A990","error":"#FCA5A5","primary":"#7B8FD1","text-muted":"#7C86A3","on-primary-fixed":"#EDF0F7","on-surface":"#EDF0F7","outline-variant":"#2F3A57","on-tertiary-fixed":"#F2B69D","on-tertiary-fixed-variant":"#E8A990","on-primary-container":"#EDF0F7","surface-bright":"#151B2C","border-subtle":"#232B42","surface-container":"#1C2338","surface-variant":"#232B42","surface":"#0E121E","primary-container":"#596CAD","border-default":"#2F3A57","on-secondary-container":"#EDF0F7","alert-border":"#D94A4A","surface-container-lowest":"#151B2C","surface-dim":"#090C14","tertiary-fixed":"#2E201B","on-secondary":"#0E121E","badge-peach-text":"#F2B69D","surface-container-highest":"#232B42","secondary-container":"#232B42","primary-fixed":"#202945","secondary-fixed":"#232B42","on-error-container":"#FCA5A5","secondary":"#8EA0D8","on-secondary-fixed-variant":"#A6B0C9","brand-primary-soft":"#202945","on-surface-variant":"#A6B0C9","on-secondary-fixed":"#EDF0F7","on-background":"#EDF0F7","surface-tint":"#7B8FD1","on-primary-fixed-variant":"#A6B0C9","error-container":"#331719","alert-bg":"#331719","accent-mint-soft":"#162B24","accent-sand":"#594A2A","accent-mint":"#2A5947","bg-canvas":"#0E121E","on-tertiary":"#1E1410","surface-container-low":"#1C2338","on-tertiary-container":"#F2B69D","surface-subtle":"#1C2338","surface-card":"#151B2C","background":"#0E121E","badge-sand-text":"#EDD59B","secondary-fixed-dim":"#2F3A57","surface-container-high":"#232B42","accent-sand-soft":"#2B2517","tertiary-container":"#5E3C30","inverse-surface":"#EDF0F7","inverse-on-surface":"#0E121E","accent-peach-soft":"#2E201B"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-xs":"4px","gutter-sm":"12px","space-2xl":"24px","margin-safe-bottom":"34px","margin-safe-top":"54px","gutter":"16px","margin":"16px","space-xl":"20px","space-lg":"16px","space-sm":"8px","space-md":"12px"},fontFamily:{"section-header":["Plus Jakarta Sans"],"screen-title":["Plus Jakarta Sans"],"price-exchange":["Plus Jakarta Sans"],"card-title":["Plus Jakarta Sans"],"display-hero":["Plus Jakarta Sans"],"button-primary":["Plus Jakarta Sans"],"badge-metadata":["Plus Jakarta Sans"],"body-regular":["Plus Jakarta Sans"],"caption-timestamp":["Plus Jakarta Sans"],"button-destructive":["Plus Jakarta Sans"]},fontSize:{"section-header":["16px",{lineHeight:"22px",letterSpacing:"-0.01em",fontWeight:"600"}],"screen-title":["20px",{lineHeight:"28px",letterSpacing:"-0.015em",fontWeight:"700"}],"price-exchange":["15px",{lineHeight:"20px",letterSpacing:"-0.01em",fontWeight:"700"}],"card-title":["14px",{lineHeight:"20px",letterSpacing:"0",fontWeight:"600"}],"display-hero":["24px",{lineHeight:"32px",letterSpacing:"-0.02em",fontWeight:"700"}],"button-primary":["15px",{lineHeight:"20px",letterSpacing:"0",fontWeight:"600"}],"badge-metadata":["12px",{lineHeight:"16px",letterSpacing:"0",fontWeight:"600"}],"body-regular":["14px",{lineHeight:"20px",letterSpacing:"0",fontWeight:"400"}],"caption-timestamp":["11px",{lineHeight:"14px",letterSpacing:"0.01em",fontWeight:"500"}],"button-destructive":["14px",{lineHeight:"20px",letterSpacing:"0",fontWeight:"600"}]}}}};</script>
+
+  <style id="unibook-standalone-shell">
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.unibook-standalone {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      background: #090C14 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+    }
+    body.unibook-embed {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 390px !important;
+      height: 844px !important;
+      min-height: 844px !important;
+      overflow: hidden !important;
+    }
+    body.unibook-embed > div:first-child {
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script id="unibook-embed-toggle">
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      function applyMode() {
+        if (document.body) {
+          document.body.className = isEmbed ? 'unibook-embed' : 'unibook-standalone';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+      } else {
+        applyMode();
+      }
+    })();
+  </script>
+</head>
+<body class="unibook-standalone">
+<div class="w-[390px] h-[844px] min-h-[844px] bg-bg-canvas rounded-[36px] border border-[#232B42] shadow-[0_8px_30px_rgba(5,7,14,0.5)] overflow-hidden relative flex flex-col justify-between flex-shrink-0 select-none">
+<!-- Top Safe Area (54px) -->
+<div class="w-full h-[54px] flex-shrink-0"></div>
+<!-- Top Search Active Section -->
+<div class="px-[16px] z-10">
+<!-- Active Search Bar with Ring -->
+<div class="h-12 w-full bg-surface-card rounded-[12px] border-[1.5px] border-primary shadow-[0_0_0_3px_rgba(123,143,209,0.22)] px-3 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 flex-1">
+<span class="material-symbols-outlined text-[18px] text-primary">search</span>
+<div class="flex items-center">
+<span class="font-body-regular text-body-regular text-on-surface font-semibold">Cấu trúc dữ liệu</span>
+<span class="w-[1.5px] h-4 bg-primary animate-pulse ml-0.5"></span>
+</div>
+</div>
+<div class="w-7 h-7 rounded-full bg-surface-subtle flex items-center justify-center text-text-muted cursor-pointer hover:bg-border-default">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</div>
+</div>
+<!-- Autocomplete Suggestions List -->
+<div class="bg-surface-card rounded-[14px] mt-2 border border-border-subtle shadow-md p-1.5 flex flex-col gap-1">
+<div class="flex items-center gap-2.5 p-2 rounded-lg bg-surface-subtle cursor-pointer">
+<span class="material-symbols-outlined text-[16px] text-primary">history</span>
+<div class="flex-1 min-w-0">
+<p class="font-body-regular text-[13px] font-semibold text-on-surface truncate">CO2003 • Cấu trúc dữ liệu &amp; Giải thuật</p>
+<p class="font-caption-timestamp text-[11px] text-text-secondary tabular-nums">6 sách đang bán • 2 trao đổi</p>
+</div>
+<span class="material-symbols-outlined text-[16px] text-text-muted">north_west</span>
+</div>
+<div class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-surface-subtle cursor-pointer">
+<span class="material-symbols-outlined text-[16px] text-text-muted">search</span>
+<div class="flex-1 min-w-0">
+<p class="font-body-regular text-[13px] text-on-surface truncate">Bài tập Cấu trúc dữ liệu C++</p>
+<p class="font-caption-timestamp text-[11px] text-text-muted tabular-nums">2 sách đang bán</p>
+</div>
+<span class="material-symbols-outlined text-[16px] text-text-muted">north_west</span>
+</div>
+</div>
+</div>
+<!-- Dimmed Backdrop Overlay -->
+<div class="absolute inset-0 bg-[#070910]/72 z-20 backdrop-blur-[2px]"></div>
+<!-- Bottom Sheet Modal Surface -->
+<div class="absolute bottom-0 left-0 right-0 bg-surface-card rounded-t-[24px] border-t border-border-subtle shadow-2xl z-30 pb-[34px] px-[16px] pt-3 flex flex-col max-h-[640px]">
+<!-- Centered Drag Handle -->
+<div class="w-9 h-1 bg-border-default rounded-full mx-auto mb-3"></div>
+<!-- Header -->
+<div class="flex items-center justify-between pb-2 border-b border-border-subtle">
+<h3 class="font-section-header text-section-header text-on-surface">Bộ lọc tìm kiếm</h3>
+<div class="w-9 h-9 rounded-full flex items-center justify-center text-text-muted hover:bg-surface-subtle cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</div>
+</div>
+<!-- Scrollable Filter Attributes -->
+<div class="flex flex-col gap-4 py-3 overflow-y-auto max-h-[440px]">
+<!-- Section 1 -->
+<div>
+<span class="font-badge-metadata text-badge-metadata text-text-secondary uppercase tracking-wider block mb-2">Hình thức giao dịch</span>
+<div class="flex flex-wrap gap-2">
+<button class="px-3.5 py-1.5 rounded-full border border-border-default text-text-secondary font-badge-metadata text-badge-metadata">Tất cả</button>
+<button class="px-3.5 py-1.5 rounded-full bg-[#596CAD] text-white font-badge-metadata text-badge-metadata shadow-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span> Mua lại
+                  </button>
+<button class="px-3.5 py-1.5 rounded-full border border-border-default text-text-secondary font-badge-metadata text-badge-metadata">Trao đổi sách</button>
+</div>
+</div>
+<!-- Section 2 -->
+<div>
+<span class="font-badge-metadata text-badge-metadata text-text-secondary uppercase tracking-wider block mb-2">Tình trạng &amp; Quà tặng kèm</span>
+<div class="flex flex-wrap gap-2">
+<button class="px-3.5 py-1.5 rounded-full bg-[#596CAD] text-white font-badge-metadata text-badge-metadata shadow-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span> Mới trên 85%
+                  </button>
+<button class="px-3.5 py-1.5 rounded-full bg-[#596CAD] text-white font-badge-metadata text-badge-metadata shadow-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span> Có đồ tặng kèm
+                  </button>
+<button class="px-3.5 py-1.5 rounded-full border border-border-default text-text-secondary font-badge-metadata text-badge-metadata">Ít đánh dấu</button>
+</div>
+</div>
+<!-- Section 3 -->
+<div>
+<span class="font-badge-metadata text-badge-metadata text-text-secondary uppercase tracking-wider block mb-2">Điểm giao nhận tại trường</span>
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between p-2.5 rounded-[12px] bg-brand-primary-soft border border-primary/30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">location_on</span>
+<span class="font-body-regular text-[13px] font-semibold text-on-surface">Cơ sở 1 (Lý Thường Kiệt, Q.10)</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-primary">radio_button_checked</span>
+</div>
+<div class="flex items-center justify-between p-2.5 rounded-[12px] bg-surface-card border border-border-default">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-text-muted">location_on</span>
+<span class="font-body-regular text-[13px] text-text-secondary">Cơ sở 2 (Khu ĐHQG, Dĩ An)</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-text-muted">radio_button_unchecked</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Action Controls -->
+<div class="pt-3 border-t border-border-subtle flex items-center gap-3">
+<button class="w-[35%] h-12 rounded-[14px] border-[1.5px] border-border-default bg-surface-card text-on-surface font-button-primary text-button-primary flex items-center justify-center hover:bg-surface-subtle">
+                Đặt lại
+              </button>
+<button class="w-[62%] h-12 rounded-[14px] bg-[#596CAD] text-white font-button-primary text-button-primary flex items-center justify-center gap-1.5 shadow-[0_4px_14px_rgba(89,108,173,0.3)] active:scale-98 transition-transform">
+<span class="material-symbols-outlined text-[18px]">filter_alt</span>
+                Áp dụng (6 kết quả)
+              </button>
+</div>
+</div>
+</div>
+</body>
+</html>
