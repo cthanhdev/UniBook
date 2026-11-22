@@ -81,13 +81,15 @@
       height: 844px;
       position: relative;
       background-color: #F7F8FC;
-      border-radius: 40px;
+      border-radius: 36px;
+      border: 1px solid #ECEFF7;
       box-shadow: 0 16px 40px -10px rgba(30, 36, 56, 0.12), 0 0 0 1px rgba(220, 226, 240, 0.8);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
     }
+      .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 
 
@@ -143,7 +145,7 @@
   </script>
 </head>
 <body class="unibook-standalone">
-<div class="mobile-screen justify-between">
+<div class="mobile-screen justify-between rounded-[36px] border border-[#ECEFF7]">
           <!-- Top Safe Area (54px) -->
           <div class="h-[54px] w-full shrink-0"></div>
 
@@ -153,9 +155,9 @@
 
           <!-- Top Bar: 44x44 Left Back Arrow, 36x36 Attached Logo on Right (no skip button) -->
           <div class="relative z-10 px-4 h-11 flex items-center justify-between shrink-0">
-            <button class="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-[#1E2438] hover:bg-black/5 active:bg-black/10 transition-colors">
-              <span class="material-symbols-outlined text-[22px]">arrow_back</span>
-            </button>
+            <button class="w-11 h-11 rounded-full bg-white border border-[#ECEFF7] shadow-[0_2px_8px_rgba(30,36,56,0.05)] flex items-center justify-center text-[#1E2438] flex-shrink-0 hover:bg-[#1E2438]/5 active:bg-[#1E2438]/10 transition-colors" aria-label="Quay lại">
+  <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
             <img 
               src="../unibook-logo.svg" 
               alt="UniBook Logo" 

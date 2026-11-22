@@ -64,7 +64,8 @@
       height: 844px;
       position: relative;
       background-color: #F7F8FC;
-      border-radius: 40px;
+      border-radius: 36px;
+      border: 1px solid #ECEFF7;
       overflow: hidden;
       box-shadow: 0 16px 40px -10px rgba(30, 36, 56, 0.15), 0 0 0 1px rgba(216, 222, 238, 0.6);
       flex-shrink: 0;
@@ -76,6 +77,7 @@
     .cursor-blink {
       animation: blink 1s infinite;
     }
+      .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 
 
@@ -131,7 +133,7 @@
   </script>
 </head>
 <body class="unibook-standalone">
-<div class="ios-viewport flex flex-col justify-between">
+<div class="ios-viewport flex flex-col justify-between rounded-[36px] border border-[#ECEFF7]">
           <!-- Background Ambient Glow -->
           <div class="absolute -top-10 -right-10 w-52 h-52 rounded-full bg-[#B9D9C5]/30 blur-3xl pointer-events-none"></div>
 
@@ -174,7 +176,7 @@
                 <div class="mb-2.5">
                   <div class="flex items-center justify-between">
                     <h3 class="text-[15px] font-semibold text-ink-primary tracking-tight">Chọn môn học Kỳ 2 (2026–2027)</h3>
-                    <span class="text-[11px] font-bold text-brand-primary bg-brand-soft px-2 py-0.5 rounded-md">3/4 đã chọn</span>
+                    <span class="text-[11px] font-bold text-brand-primary bg-brand-soft px-2 py-0.5 rounded-md tabular-nums">3/4 đã chọn</span>
                   </div>
                   <p class="text-[11.5px] leading-[16px] text-ink-secondary mt-0.5">
                     UniBook sẽ tự động gửi tin nhắn gợi ý sách từ khóa trên cho các môn bạn chọn.
@@ -192,7 +194,7 @@
                       </div>
                       <span class="text-[13px] font-semibold text-ink-primary truncate">CO2003 • Cấu trúc dữ liệu & Giải thuật</span>
                     </div>
-                    <span class="text-[10.5px] font-semibold text-accent-peach-ink bg-accent-peach-soft px-1.5 py-0.5 rounded shrink-0">14 sách</span>
+                    <span class="text-[10.5px] font-semibold text-accent-peach-ink bg-accent-peach-soft px-1.5 py-0.5 rounded shrink-0 tabular-nums">14 sách</span>
                   </div>
 
                   <!-- Row 2: Selected -->
@@ -203,7 +205,7 @@
                       </div>
                       <span class="text-[13px] font-semibold text-ink-primary truncate">MT2013 • Xác suất Thống kê</span>
                     </div>
-                    <span class="text-[10.5px] font-semibold text-brand-primary bg-white px-1.5 py-0.5 rounded border border-brand-primary/20 shrink-0">8 sách</span>
+                    <span class="text-[10.5px] font-semibold text-brand-primary bg-white px-1.5 py-0.5 rounded border border-brand-primary/20 shrink-0 tabular-nums">8 sách</span>
                   </div>
 
                   <!-- Row 3: Selected -->
@@ -214,7 +216,7 @@
                       </div>
                       <span class="text-[13px] font-semibold text-ink-primary truncate">CO2007 • Kiến trúc Máy tính</span>
                     </div>
-                    <span class="text-[10.5px] font-semibold text-accent-mint-ink bg-accent-mint-soft px-1.5 py-0.5 rounded shrink-0">11 sách</span>
+                    <span class="text-[10.5px] font-semibold text-accent-mint-ink bg-accent-mint-soft px-1.5 py-0.5 rounded shrink-0 tabular-nums">11 sách</span>
                   </div>
 
                   <!-- Row 4: Unselected -->
