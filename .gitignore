@@ -52,3 +52,18 @@ coverage/
 *.aab
 *.ipa
 Pods/
+
+# Local AI agent config, project memory & docs (personal machine only — do not push)
+memory/
+docs/
+doc/
+.agents/
+.agent/
+AGENTS.md
+GEMINI.md
+CLAUDE.md
+.ua/
+.understand-anything/
+.scratch/
+GLOSSARY.md
+GLOSSARY-MAP.md
