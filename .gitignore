@@ -67,3 +67,6 @@ CLAUDE.md
 .scratch/
 GLOSSARY.md
 GLOSSARY-MAP.md
+
+# Public UI kit documentation (tracked) — exception to the local-only `docs/` rule above
+!assets/docs/
