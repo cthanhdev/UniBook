@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniBook • Ảnh Thẻ sinh viên bị từ chối (Chụp lại)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #faf8ff;
+      color: #1E2438;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-outlined.fill-1 {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Hide scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+
+
+  <style id="unibook-standalone-shell">
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.unibook-standalone {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      background: #EBF0F8 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+    }
+    body.unibook-embed {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 390px !important;
+      height: 844px !important;
+      min-height: 844px !important;
+      overflow: hidden !important;
+    }
+    body.unibook-embed > div:first-child {
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script id="unibook-embed-toggle">
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      function applyMode() {
+        if (document.body) {
+          document.body.className = isEmbed ? 'unibook-embed' : 'unibook-standalone';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+      } else {
+        applyMode();
+      }
+    })();
+  </script>
+</head>
+<body class="unibook-standalone">
+<div class="relative w-[390px] h-[844px] bg-[#F7F8FC] rounded-[32px] border border-[#D8DEEE] shadow-[0_4px_24px_rgba(30,36,56,0.08)] overflow-hidden flex flex-col justify-between select-none">
+          <!-- Ambient Cloud Glow -->
+          <div class="absolute -top-10 -left-10 w-44 h-44 rounded-full bg-[#B42318]/10 blur-3xl pointer-events-none"></div>
+          <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-[#E8A990]/15 blur-3xl pointer-events-none"></div>
+
+          <!-- Top Safe Area (54px empty) -->
+          <div class="w-full h-[54px] shrink-0 relative z-10"></div>
+
+          <!-- Top Bar (48px) -->
+          <div class="w-full h-[48px] px-4 flex items-center justify-between shrink-0 relative z-10">
+            <button class="w-[44px] h-[44px] rounded-full bg-white border border-[#ECEFF7] shadow-sm flex items-center justify-center text-[#1E2438] active:scale-95 transition-transform" aria-label="Quay lại">
+              <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+            </button>
+            <div class="px-2.5 py-1 rounded-full bg-[#FDE8E8] border border-[#B42318]/30 text-[#912018] text-[11.5px] font-semibold flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">warning</span>
+              <span>Cần chụp lại</span>
+            </div>
+          </div>
+
+          <!-- Scrollable Content Area -->
+          <div class="flex-1 px-4 pt-1 pb-2 overflow-y-auto no-scrollbar relative z-10 flex flex-col">
+            <!-- Header Block -->
+            <div class="mb-3">
+              <h2 class="text-[20px] font-bold text-[#1E2438] leading-tight tracking-tight">
+                Cần chụp lại ảnh Thẻ sinh viên
+              </h2>
+              <p class="text-[13px] text-[#5A627A] mt-1 leading-snug">
+                Ảnh mặt trước chưa đủ độ nét để Ban quản trị xác thực MSSV của bạn.
+              </p>
+            </div>
+
+            <!-- Calm Error Card with Glare ID Graphic -->
+            <div class="rounded-[16px] bg-[#FDE8E8] border border-[#B42318] p-3.5 flex flex-col gap-2.5 mb-3 shadow-xs">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full bg-white text-[#B42318] flex items-center justify-center shadow-xs shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">warning</span>
+                </div>
+                <div class="text-[13.5px] font-bold text-[#912018]">
+                  Ảnh thẻ không đạt yêu cầu đối chiếu
+                </div>
+              </div>
+
+              <!-- Main Cause -->
+              <div class="text-[12.5px] font-bold text-[#912018] leading-snug pl-1">
+                ⚠️ Ảnh thẻ bị lóa sáng che mất dãy số MSSV <span class="tabular-nums font-black underline">2210482</span>
+              </div>
+
+              <!-- Reassurance Text -->
+              <p class="text-[12px] text-[#912018] leading-relaxed pl-1">
+                Hồ sơ ĐH Bách Khoa của Minh Anh vẫn được giữ nguyên. Chỉ cần tải lại 1 ảnh rõ nét để duyệt ưu tiên.
+              </p>
+
+              <!-- Stylized Vector ID Card Thumbnail with Flash Glare Patch -->
+              <div class="w-full bg-white rounded-[10px] p-2.5 border border-[#B42318]/25 flex items-center gap-3">
+                <div class="relative w-24 h-14 rounded-md bg-[#F0F3FA] border border-[#D8DEEE] overflow-hidden shrink-0 flex items-center justify-center">
+                  <!-- Student ID card lines -->
+                  <div class="absolute left-2 top-2 w-5 h-5 rounded-full bg-[#D8DEEE]"></div>
+                  <div class="absolute left-9 top-2.5 w-12 h-1.5 rounded bg-[#D8DEEE]"></div>
+                  <div class="absolute left-9 top-5 w-8 h-1.5 rounded bg-[#D8DEEE]"></div>
+                  <div class="absolute left-2 bottom-2 w-14 h-2 rounded bg-[#D8DEEE]"></div>
+                  <!-- Glare Patch Overlay (simulating camera flash glare) -->
+                  <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/85 to-transparent rotate-12 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[#B42318] text-[20px] drop-shadow-sm">flare</span>
+                  </div>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[11.5px] font-bold text-[#912018] leading-tight">
+                    Vùng bị lóa đèn flash
+                  </div>
+                  <p class="text-[11px] text-[#5A627A] mt-0.5 leading-snug">
+                    Che mờ số MSSV 2210482 và con dấu đỏ trường.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3-Item Checklist Card: "Mẹo chụp rõ nét" -->
+            <div class="bg-white rounded-[16px] border border-[#ECEFF7] p-3.5 shadow-[0_4px_16px_rgba(30,36,56,0.06)] flex flex-col gap-2.5 mb-auto">
+              <div class="flex items-center justify-between border-b border-[#ECEFF7] pb-2">
+                <div class="text-[13.5px] font-bold text-[#1E2438] flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[17px] text-[#596CAD]">lightbulb</span>
+                  Mẹo chụp rõ nét
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-[#E3F1E8] text-[#194D33] text-[11px] font-semibold">
+                  3 lưu ý nhỏ
+                </span>
+              </div>
+
+              <div class="flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-[17px] text-[#194D33] shrink-0 mt-0.5">check_circle</span>
+                <p class="text-[12px] text-[#1E2438] leading-snug">
+                  <span class="font-semibold">Tắt đèn flash</span> và chụp dưới ánh sáng tự nhiên tránh bóng lóa.
+                </p>
+              </div>
+
+              <div class="flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-[17px] text-[#194D33] shrink-0 mt-0.5">check_circle</span>
+                <p class="text-[12px] text-[#1E2438] leading-snug">
+                  Đặt thẻ phẳng trong khung hình, rõ họ tên & MSSV <span class="font-bold tabular-nums">2210482</span>.
+                </p>
+              </div>
+
+              <div class="flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-[17px] text-[#194D33] shrink-0 mt-0.5">check_circle</span>
+                <p class="text-[12px] text-[#1E2438] leading-snug">
+                  Có thể che nhẹ số CCCD (nếu có) để bảo vệ riêng tư.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Stack (pinned above 34px safe area) -->
+          <div class="px-4 pt-2 pb-1 shrink-0 relative z-10 flex flex-col gap-2">
+            <!-- Primary CTA -->
+            <button class="w-full h-[48px] rounded-[14px] bg-[#596CAD] active:bg-[#485994] text-white text-[15px] font-semibold flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(89,108,173,0.32)] transition-all">
+              <span class="material-symbols-outlined text-[19px]">photo_camera</span>
+              <span>Chụp lại mặt trước Thẻ SV</span>
+            </button>
+
+            <!-- Secondary action (44px min-height button) -->
+            <button class="w-full min-h-[44px] rounded-[12px] bg-white border border-[#D8DEEE] text-[#596CAD] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 active:bg-[#F0F3FA] transition-colors">
+              <span class="material-symbols-outlined text-[18px]">mail</span>
+              <span>Dùng email .edu.vn để xác minh tức thì</span>
+            </button>
+          </div>
+
+          <!-- Bottom Safe Area (34px empty) -->
+          <div class="w-full h-[34px] shrink-0 relative z-10"></div>
+        </div>
+</body>
+</html>

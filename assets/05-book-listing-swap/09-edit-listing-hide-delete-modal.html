@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>UniBook • Chỉnh sửa tin đăng &amp; Sheet Tạm ẩn / Xóa tin</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"bg-canvas":"#F7F8FC","brand-primary-soft":"#E8ECF7","surface-container-high":"#e3e7ff","alert-bg":"#FDE8E8","on-error":"#ffffff","accent-mint-soft":"#E3F1E8","surface-dim":"#d4d9f4","on-primary-container":"#f2f2ff","badge-mint-text":"#194D33","on-tertiary":"#ffffff","tertiary":"#7b4b36","tertiary-container":"#97624d","accent-peach-soft":"#F7E3D8","error":"#ba1a1a","accent-sand-soft":"#FBF5E8","text-secondary":"#5A627A","surface-container-low":"#f2f3ff","badge-peach-text":"#5C2B1B","background":"#faf8ff","on-primary-fixed":"#00164e","tertiary-fixed":"#ffdbce","accent-mint":"#B9D9C5","surface-tint":"#485b9b","surface-subtle":"#F0F3FA","primary":"#405393","primary-fixed":"#dce1ff","border-subtle":"#ECEFF7","inverse-surface":"#2a3044","surface-container-highest":"#dce1fd","on-primary":"#ffffff","on-primary-fixed-variant":"#2f4381","on-tertiary-fixed-variant":"#683b28","surface-card":"#FFFFFF","secondary-fixed":"#d9e2ff","inverse-on-surface":"#eff0ff","on-secondary-container":"#49597f","primary-container":"#596cad","tertiary-fixed-dim":"#f9b89e","on-secondary-fixed":"#071a3d","surface-variant":"#dce1fd","on-surface-variant":"#454650","surface-container":"#ebedff","surface-bright":"#faf8ff","secondary":"#4e5e84","badge-sand-text":"#4A3B18","on-surface":"#151b2e","inverse-primary":"#b5c4ff","on-secondary-fixed-variant":"#36466b","on-tertiary-container":"#fff0ec","alert-border":"#B42318","text-muted":"#6E768F","on-tertiary-fixed":"#331103","border-default":"#D8DEEE","error-container":"#ffdad6","on-error-container":"#93000a","primary-fixed-dim":"#b5c4ff","secondary-fixed-dim":"#b6c6f1","on-background":"#151b2e","secondary-container":"#c1d1fd","surface-container-lowest":"#ffffff","brand-primary-pressed":"#485994","surface":"#faf8ff","accent-sand":"#E7D3AA","alert-text":"#912018","on-secondary":"#ffffff","outline-variant":"#c5c6d2","outline":"#757681"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"12px","space-2xl":"24px","space-sm":"8px","margin-safe-top":"54px","space-xs":"4px","space-lg":"16px","margin-safe-bottom":"34px","gutter-sm":"12px","space-xl":"20px","gutter":"16px","margin":"16px"},"fontFamily":{"button-destructive":["Plus Jakarta Sans"],"screen-title":["Plus Jakarta Sans"],"card-title":["Plus Jakarta Sans"],"body-regular":["Plus Jakarta Sans"],"badge-metadata":["Plus Jakarta Sans"],"section-header":["Plus Jakarta Sans"],"price-exchange":["Plus Jakarta Sans"],"caption-timestamp":["Plus Jakarta Sans"],"button-primary":["Plus Jakarta Sans"],"display-hero":["Plus Jakarta Sans"]},"fontSize":{"button-destructive":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"screen-title":["20px",{"lineHeight":"28px","letterSpacing":"-0.015em","fontWeight":"700"}],"card-title":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"body-regular":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"400"}],"badge-metadata":["12px",{"lineHeight":"16px","letterSpacing":"0","fontWeight":"600"}],"section-header":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"price-exchange":["15px",{"lineHeight":"20px","letterSpacing":"-0.01em","fontWeight":"700"}],"caption-timestamp":["11px",{"lineHeight":"14px","letterSpacing":"0.01em","fontWeight":"500"}],"button-primary":["15px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"display-hero":["24px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}]}}}}</script>
+
+  <style id="unibook-standalone-shell">
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.unibook-standalone {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      background: #EBF0F8 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+    }
+    body.unibook-embed {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 390px !important;
+      height: 844px !important;
+      min-height: 844px !important;
+      overflow: hidden !important;
+    }
+    body.unibook-embed > div:first-child {
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script id="unibook-embed-toggle">
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      function applyMode() {
+        if (document.body) {
+          document.body.className = isEmbed ? 'unibook-embed' : 'unibook-standalone';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+      } else {
+        applyMode();
+      }
+    })();
+  </script>
+</head>
+<body class="unibook-standalone">
+<div class="w-[390px] h-[844px] bg-[#F7F8FC] rounded-[32px] border border-[#D8DEEE] shadow-[0_12px_40px_rgba(30,36,56,0.08)] overflow-hidden flex flex-col relative text-[#1E2438] font-['Plus_Jakarta_Sans',sans-serif]">
+<!-- 54px Top Safe Area (empty) -->
+<div class="w-full h-[54px] shrink-0"></div>
+<!-- Top Bar -->
+<div class="h-12 px-4 flex items-center justify-between shrink-0">
+<button class="w-11 h-11 rounded-full bg-surface-card border border-border-subtle flex items-center justify-center text-on-surface hover:bg-surface-subtle transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
+<h2 class="font-screen-title text-[18px] leading-snug font-bold text-on-surface">Chỉnh sửa tin đăng</h2>
+<span class="px-2.5 py-1 rounded-full bg-accent-mint-soft text-badge-mint-text text-[11.5px] font-semibold">Đang mở bán</span>
+</div>
+<!-- Screen A Content Scroll -->
+<div class="flex-1 px-4 py-2 flex flex-col gap-3">
+<!-- Book Context Strip -->
+<div class="bg-surface-subtle rounded-xl p-[10px_12px] flex items-center justify-between">
+<span class="text-[13.5px] font-bold text-on-surface">MT1005 • Giáo trình Giải tích 2</span>
+<span class="px-2 py-0.5 rounded-full bg-accent-mint-soft text-badge-mint-text text-[11px] font-semibold">Mới 90%</span>
+</div>
+<!-- Photo Grid -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="text-[13px] font-bold text-on-surface tabular-nums">Hình ảnh sách (3/4)</span>
+<span class="text-caption-timestamp text-text-muted">Nhấn x để gỡ</span>
+</div>
+<div class="grid grid-cols-4 gap-2">
+<!-- Photo 1: Book Cover CSS art -->
+<div class="h-[76px] rounded-xl bg-gradient-to-br from-primary to-primary-container relative p-1.5 flex flex-col justify-between overflow-hidden shadow-sm">
+<div class="flex justify-between items-start">
+<span class="text-[8px] font-bold text-white bg-black/30 px-1 rounded">Bìa trước</span>
+<button class="w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center -mr-0.5 -mt-0.5">
+<span class="material-symbols-outlined text-[12px]">close</span>
+</button>
+</div>
+<div class="text-[9px] font-bold text-white leading-tight">Giải tích 2<br/><span class="text-[7.5px] font-normal opacity-80">NXB ĐHQG</span></div>
+</div>
+<!-- Photo 2: Formula page -->
+<div class="h-[76px] rounded-xl bg-white border border-border-default relative p-1.5 flex flex-col justify-between overflow-hidden shadow-sm">
+<div class="flex justify-between items-start">
+<span class="text-[8px] font-bold text-badge-mint-text bg-accent-mint-soft px-1 rounded">Tr. 45–60</span>
+<button class="w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center -mr-0.5 -mt-0.5">
+<span class="material-symbols-outlined text-[12px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-1 opacity-70">
+<div class="h-1 bg-amber-200 rounded w-full"></div>
+<div class="h-1 bg-accent-mint rounded w-4/5"></div>
+<div class="h-1 bg-slate-200 rounded w-full"></div>
+</div>
+</div>
+<!-- Photo 3: Margin notes -->
+<div class="h-[76px] rounded-xl bg-white border border-border-default relative p-1.5 flex flex-col justify-between overflow-hidden shadow-sm">
+<div class="flex justify-between items-start">
+<span class="text-[8px] font-bold text-badge-sand-text bg-accent-sand-soft px-1 rounded">Tr. 112</span>
+<button class="w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center -mr-0.5 -mt-0.5">
+<span class="material-symbols-outlined text-[12px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-1 text-[8px] text-text-muted italic leading-none pt-2">
+<span>* chú ý ĐL Green</span>
+<span>dy/dx = f(x,y)</span>
+</div>
+</div>
+<!-- Photo 4: Upload trigger slot -->
+<button class="h-[76px] rounded-xl border-[1.5px] border-dashed border-border-default bg-surface-subtle flex flex-col items-center justify-center gap-1 hover:bg-brand-primary-soft transition-colors">
+<span class="material-symbols-outlined text-primary text-[20px]">photo_camera</span>
+<span class="text-[11px] font-semibold text-primary leading-none">Thêm ảnh</span>
+</button>
+</div>
+</div>
+<!-- Highlight Tags -->
+<div class="flex flex-col gap-1.5">
+<span class="text-[13px] font-bold text-on-surface">Trang đã đánh dấu</span>
+<div class="flex flex-wrap gap-2">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent-sand-soft border border-accent-sand text-badge-sand-text text-[12px] font-semibold">
+                  Chương 2 (Tr. 45–60) <span class="material-symbols-outlined text-[14px]">close</span>
+</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent-sand-soft border border-accent-sand text-badge-sand-text text-[12px] font-semibold">
+                  Chương 4 (Tr. 112) <span class="material-symbols-outlined text-[14px]">close</span>
+</span>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-primary-soft text-primary text-[12px] font-semibold">
+                  + Thêm trang
+                </button>
+</div>
+</div>
+<!-- Price Input -->
+<div class="flex flex-col gap-1">
+<label class="text-[13px] font-bold text-on-surface">Giá bán mong muốn</label>
+<div class="h-[46px] rounded-xl bg-surface-card border-[1.5px] border-primary shadow-[0_0_0_3px_rgba(89,108,173,0.16)] px-3 flex items-center justify-between">
+<span class="font-price-exchange text-[15px] font-bold text-on-surface tabular-nums">45.000đ</span>
+<span class="text-[13px] font-semibold text-text-muted">VNĐ</span>
+</div>
+<p class="text-[11px] text-text-secondary leading-snug">Gợi ý giá sinh viên trong trường: 35.000đ – 55.000đ</p>
+</div>
+<!-- Form Action Stack -->
+<div class="flex flex-col gap-2 pt-1">
+<button class="h-[46px] rounded-[14px] bg-primary-container text-white font-button-primary text-[14px] font-semibold flex items-center justify-center shadow-sm hover:bg-brand-primary-pressed transition-colors">
+                Lưu cập nhật tin đăng
+              </button>
+<button class="h-[44px] rounded-[14px] bg-alert-bg border border-alert-border text-alert-text text-[13.5px] font-semibold flex items-center justify-center transition-colors">
+                Tạm ẩn hoặc Xóa tin đăng
+              </button>
+</div>
+</div>
+<!-- Hide/Delete Modal Sheet -->
+<div class="bg-surface-card rounded-t-[20px] border-t border-border-default shadow-[0_-8px_24px_rgba(30,36,56,0.12)] p-3.5 flex flex-col gap-2.5 mt-auto">
+<div class="w-9 h-1 bg-border-default rounded-full mx-auto"></div>
+<span class="text-[14.5px] font-bold text-on-surface text-center">Quản lý hiển thị tin đăng</span>
+<!-- Option 1: Hide -->
+<button class="h-[50px] bg-surface-subtle hover:bg-brand-primary-soft rounded-xl px-3 flex items-center gap-3 text-left transition-colors">
+<span class="material-symbols-outlined text-primary text-[22px]">visibility_off</span>
+<div class="flex flex-col min-w-0">
+<span class="text-[13.5px] font-bold text-on-surface leading-tight">Tạm ẩn tin đăng</span>
+<span class="text-[11px] text-text-secondary truncate">Giữ nguyên ảnh &amp; ghi chú, ẩn khỏi trang Khám phá</span>
+</div>
+</button>
+<!-- Option 2: Delete -->
+<button class="h-[50px] bg-alert-bg border border-alert-border rounded-xl px-3 flex items-center gap-3 text-left">
+<span class="material-symbols-outlined text-alert-border text-[22px]">delete_forever</span>
+<div class="flex flex-col min-w-0">
+<span class="text-[13.5px] font-bold text-alert-text leading-tight">Xóa tin đăng</span>
+<span class="text-[11px] text-alert-text truncate">Xóa vĩnh viễn khỏi gian hàng và không thể khôi phục</span>
+</div>
+</button>
+<!-- Dismiss -->
+<button class="h-10 text-[13px] font-semibold text-text-secondary text-center hover:text-on-surface">
+              Đóng tùy chọn
+            </button>
+</div>
+<!-- 34px Bottom Safe Area (empty) -->
+<div class="w-full h-[34px] shrink-0"></div>
+</div>
+</body>
+</html>

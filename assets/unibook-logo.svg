@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" role="img" aria-label="UniBook App Logo">
+  <title>UniBook Logo</title>
+
+  <!-- App Icon Squircle Background (1024x1024, iOS continuous superellipse) -->
+  <g id="app-icon-bg">
+    <path
+      d="M320 0 H704 C954 0 1024 70 1024 320 V704 C1024 954 954 1024 704 1024 H320 C70 1024 0 954 0 704 V320 C0 70 70 0 320 0 Z"
+      fill="#E8ECF7"
+    />
+    <path
+      d="M320 3 H704 C952 3 1021 72 1021 320 V704 C1021 952 952 1021 704 1021 H320 C72 1021 3 952 3 704 V320 C3 72 72 3 320 3 Z"
+      stroke="#D8DEEE"
+      stroke-width="6"
+      stroke-opacity="0.75"
+    />
+  </g>
+
+  <!-- UniBook Emblem: Academic Cloud + Open Textbook + Bookmark Ribbon -->
+  <g id="emblem">
+    <!-- Cloud Outline & Soft Pastel Fill -->
+    <path
+      id="cloud"
+      d="M296.5 570 C244 570 202 517.5 202 465 C202 412.5 244 370.5 296.5 370.5 C304.9 370.5 313.3 372.6 321.7 374.7 C344.8 313.8 407.8 265.5 485.5 265.5 C580 265.5 657.7 332.7 670.3 418.8 C682.9 414.6 697.6 412.5 710.2 412.5 C771.1 412.5 821.5 460.8 821.5 521.7 C821.5 582.6 771.1 633 710.2 633 L296.5 633 Z"
+      fill="#E8ECF7"
+      stroke="#596CAD"
+      stroke-width="42"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Warm Peach Layered Pages Accent -->
+    <path
+      id="book-pages-accent"
+      d="M314 484 C376 482 458 440 506.5 399 C555 440 637 482 699 484"
+      stroke="#E8A990"
+      stroke-width="50"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Open Textbook White Pages Base -->
+    <path
+      id="book-fill"
+      d="M254.5 759 C349 759 454 717 506.5 675 C559 717 664 759 758.5 759 L758.5 507 C664 507 559 465 506.5 423 C454 465 349 507 254.5 507 L254.5 759 Z"
+      fill="#FFFFFF"
+    />
+
+    <!-- Highlight Bookmark Ribbon (drawn under book strokes for crisp edge join) -->
+    <path
+      id="bookmark-ribbon"
+      d="M393.1 481.8 L468.7 447.15 L468.7 597.3 L430.9 563.7 L393.1 597.3 Z"
+      fill="#E8A990"
+    />
+
+    <!-- Open Textbook Outline & Center Spine -->
+    <path
+      id="book-outline"
+      d="M254.5 759 C349 759 454 717 506.5 675 C559 717 664 759 758.5 759 L758.5 507 C664 507 559 465 506.5 423 C454 465 349 507 254.5 507 L254.5 759 Z"
+      stroke="#596CAD"
+      stroke-width="42"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      id="book-spine"
+      d="M506.5 423 V675"
+      stroke="#596CAD"
+      stroke-width="42"
+      stroke-linecap="round"
+    />
+  </g>
+</svg>

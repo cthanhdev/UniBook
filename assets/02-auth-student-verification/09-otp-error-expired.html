@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniBook • Lỗi mã OTP không đúng / hết hạn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #faf8ff;
+      color: #1E2438;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-outlined.fill-1 {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Hide scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+
+
+  <style id="unibook-standalone-shell">
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.unibook-standalone {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      background: #EBF0F8 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+    }
+    body.unibook-embed {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 390px !important;
+      height: 844px !important;
+      min-height: 844px !important;
+      overflow: hidden !important;
+    }
+    body.unibook-embed > div:first-child {
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script id="unibook-embed-toggle">
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      function applyMode() {
+        if (document.body) {
+          document.body.className = isEmbed ? 'unibook-embed' : 'unibook-standalone';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+      } else {
+        applyMode();
+      }
+    })();
+  </script>
+</head>
+<body class="unibook-standalone">
+<div class="relative w-[390px] h-[844px] bg-[#F7F8FC] rounded-[32px] border border-[#D8DEEE] shadow-[0_4px_24px_rgba(30,36,56,0.08)] overflow-hidden flex flex-col justify-between select-none">
+          <!-- Ambient Cloud Glow -->
+          <div class="absolute -top-10 -left-10 w-44 h-44 rounded-full bg-[#B42318]/10 blur-3xl pointer-events-none"></div>
+          <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-[#E8A990]/15 blur-3xl pointer-events-none"></div>
+
+          <!-- Top Safe Area (54px empty) -->
+          <div class="w-full h-[54px] shrink-0 relative z-10"></div>
+
+          <!-- Top Bar (48px) -->
+          <div class="w-full h-[48px] px-4 flex items-center justify-between shrink-0 relative z-10">
+            <button class="w-[44px] h-[44px] rounded-full bg-white border border-[#ECEFF7] shadow-sm flex items-center justify-center text-[#1E2438] active:scale-95 transition-transform" aria-label="Quay lại">
+              <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+            </button>
+            <div class="px-3 py-1 rounded-full bg-[#FDE8E8] border border-[#B42318]/30 text-[#912018] text-[11.5px] font-semibold flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#B42318]"></span>
+              <span>Mã không đúng / Hết hạn</span>
+            </div>
+          </div>
+
+          <!-- Scrollable Content Area -->
+          <div class="flex-1 px-4 pt-2 pb-2 overflow-y-auto no-scrollbar relative z-10 flex flex-col">
+            <!-- Header Block -->
+            <div class="mb-4">
+              <h2 class="text-[20px] font-bold text-[#1E2438] leading-tight tracking-tight">
+                Nhập mã xác minh OTP
+              </h2>
+              <p class="text-[13.5px] text-[#5A627A] mt-1 leading-snug">
+                Mã 6 chữ số đã được gửi tới <span class="font-semibold text-[#1E2438]">anh.nguyen2210482@hcmut.edu.vn</span>
+              </p>
+            </div>
+
+            <!-- OTP Error Card -->
+            <div class="bg-white rounded-[16px] border border-[#ECEFF7] p-4 shadow-[0_4px_16px_rgba(30,36,56,0.06)] flex flex-col gap-3.5 mb-3.5">
+              <!-- 6 OTP Boxes with Error Styling -->
+              <div class="flex items-center justify-between gap-1.5 pt-1">
+                <div class="w-[46px] h-[52px] rounded-[12px] bg-[#FDE8E8] border-[1.5px] border-[#B42318] flex items-center justify-center text-[20px] font-bold text-[#912018] tabular-nums shadow-xs">
+                  4
+                </div>
+                <div class="w-[46px] h-[52px] rounded-[12px] bg-[#FDE8E8] border-[1.5px] border-[#B42318] flex items-center justify-center text-[20px] font-bold text-[#912018] tabular-nums shadow-xs">
+                  8
+                </div>
+                <div class="w-[46px] h-[52px] rounded-[12px] bg-[#FDE8E8] border-[1.5px] border-[#B42318] flex items-center justify-center text-[20px] font-bold text-[#912018] tabular-nums shadow-xs">
+                  2
+                </div>
+                <div class="w-[46px] h-[52px] rounded-[12px] bg-[#FDE8E8] border-[1.5px] border-[#B42318] flex items-center justify-center text-[20px] font-bold text-[#912018] tabular-nums shadow-xs">
+                  9
+                </div>
+                <div class="w-[46px] h-[52px] rounded-[12px] bg-[#FDE8E8] border-[1.5px] border-[#B42318] flex items-center justify-center text-[20px] font-bold text-[#912018] tabular-nums shadow-xs">
+                  1
+                </div>
+                <div class="w-[46px] h-[52px] rounded-[12px] bg-[#FDE8E8] border-[1.5px] border-[#B42318] flex items-center justify-center text-[20px] font-bold text-[#912018] tabular-nums shadow-xs">
+                  5
+                </div>
+              </div>
+
+              <!-- Calm Error Card with Explanation -->
+              <div class="rounded-[12px] bg-[#FDE8E8] border border-[#B42318] p-3 flex gap-2.5 items-start">
+                <span class="material-symbols-outlined text-[20px] text-[#B42318] shrink-0 mt-0.5">error</span>
+                <div class="flex-1">
+                  <div class="text-[13px] font-bold text-[#912018] leading-tight">
+                    Mã OTP không chính xác hoặc đã hết hạn sau 5 phút
+                  </div>
+                  <p class="text-[12px] text-[#912018] leading-[1.45] mt-1">
+                    Vui lòng yêu cầu mã mới gồm 6 chữ số. Mã cũ đã được tự động hủy để bảo vệ tài khoản sinh viên.
+                  </p>
+                </div>
+              </div>
+
+              <!-- "Thử cách này" Helper Box -->
+              <div class="rounded-[12px] bg-[#F0F3FA] p-3 flex flex-col gap-1.5 border border-[#ECEFF7]">
+                <div class="text-[11.5px] font-bold text-[#1E2438] flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[15px] text-[#596CAD]">tips_and_updates</span>
+                  Gợi ý giải quyết nhanh:
+                </div>
+                <div class="text-[12px] text-[#5A627A] leading-relaxed flex flex-col gap-1 pl-1">
+                  <div>• Kiểm tra thư mục <span class="font-semibold text-[#1E2438]">Thư rác (Spam)</span> trong hộp thư @hcmut.edu.vn</div>
+                  <div>• Mã mới có hiệu lực trong <span class="font-bold text-[#596CAD] tabular-nums">05:00</span> (tối đa 5 lần gửi/giờ)</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Countdown notice -->
+            <div class="flex items-center justify-center gap-1.5 text-xs text-[#5A627A] mb-auto">
+              <span class="material-symbols-outlined text-[16px] text-[#5A627A]">timer</span>
+              <span>Có thể yêu cầu mã mới ngay lúc này</span>
+            </div>
+          </div>
+
+          <!-- Bottom Action Stack (pinned above 34px safe area) -->
+          <div class="px-4 pt-2 pb-1 shrink-0 relative z-10 flex flex-col gap-2.5">
+            <!-- Primary CTA -->
+            <button class="w-full h-[48px] rounded-[14px] bg-[#596CAD] active:bg-[#485994] text-white text-[15px] font-semibold flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(89,108,173,0.32)] transition-all">
+              <span class="material-symbols-outlined text-[19px]">refresh</span>
+              <span>Gửi lại mã OTP mới</span>
+            </button>
+
+            <!-- Secondary action (44px min-height button) -->
+            <button class="w-full min-h-[44px] rounded-[12px] bg-white border border-[#D8DEEE] text-[#596CAD] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 active:bg-[#F0F3FA] transition-colors">
+              <span class="material-symbols-outlined text-[18px]">edit</span>
+              <span>Đổi email sinh viên</span>
+            </button>
+          </div>
+
+          <!-- Bottom Safe Area (34px empty) -->
+          <div class="w-full h-[34px] shrink-0 relative z-10"></div>
+        </div>
+</body>
+</html>

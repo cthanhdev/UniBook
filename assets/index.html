@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniBook UI Design Kit • 66 Màn hình Độc lập (390 × 844)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,500,0,0" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F7F8FC',
+            'ink-primary': '#1E2438',
+            'ink-secondary': '#5A627A',
+            'ink-muted': '#6E768F',
+            'brand-primary': '#596CAD',
+            'brand-pressed': '#485994',
+            'brand-soft': '#E8ECF7',
+            'border-default': '#D8DEEE',
+            'border-subtle': '#ECEFF7',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #F7F8FC;
+      color: #1E2438;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .screen-stage {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      background: #EBF0F8;
+      border: 1px solid #ECEFF7;
+      transition: width 0.2s ease, height 0.2s ease;
+    }
+    .screen-stage iframe {
+      width: 390px;
+      height: 844px;
+      border: 0;
+      transform-origin: top left;
+      background: transparent;
+      display: block;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-border-subtle">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand Lockup -->
+        <div class="flex items-center gap-3">
+          <img src="./unibook-logo.svg" alt="UniBook Logo" class="w-11 h-11 rounded-[12px] shadow-sm border border-border-subtle flex-shrink-0" />
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-[18px] sm:text-[20px] font-bold tracking-tight text-ink-primary">UniBook UI Design Kit</h1>
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-primary text-[11px] font-bold tabular-nums">66 Screens • 390 × 844</span>
+            </div>
+            <p class="text-[12.5px] text-ink-secondary">
+              Tách độc lập từ Stitch <code class="px-1.5 py-0.5 rounded bg-[#F0F3FA] text-ink-primary font-medium text-[11.5px]">13414493714440656526</code> • Academic Cloud &amp; Ink
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Links & Zoom Scale -->
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="./DESIGN-SYSTEM.md" target="_blank" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] bg-[#F0F3FA] hover:bg-brand-soft text-ink-primary text-[12.5px] font-semibold transition">
+            <span class="material-symbols-outlined text-[16px] text-brand-primary">palette</span>
+            DESIGN-SYSTEM.md
+          </a>
+          <a href="./README.md" target="_blank" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] bg-[#F0F3FA] hover:bg-brand-soft text-ink-primary text-[12.5px] font-semibold transition">
+            <span class="material-symbols-outlined text-[16px] text-brand-primary">menu_book</span>
+            README.md
+          </a>
+          <div class="inline-flex items-center bg-[#F0F3FA] rounded-[10px] p-1 border border-border-subtle" title="Tỷ lệ xem trước">
+            <span class="material-symbols-outlined text-[16px] text-ink-muted px-1.5">zoom_in</span>
+            <button data-scale="0.55" class="scale-btn px-2 py-1 rounded-[7px] text-[12px] font-semibold transition">55%</button>
+            <button data-scale="0.7" class="scale-btn px-2 py-1 rounded-[7px] text-[12px] font-semibold transition">70%</button>
+            <button data-scale="1" class="scale-btn px-2 py-1 rounded-[7px] text-[12px] font-semibold transition">100%</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + State Filter Row -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Tìm tên màn hình, tên file, luồng UX hoặc Stitch ID..."
+            class="w-full h-10 pl-9 pr-9 rounded-[12px] bg-white border border-border-default text-[13.5px] text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15"
+          />
+          <button id="clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-primary" title="Xóa tìm kiếm">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <div id="state-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+      </div>
+
+      <!-- Module Tabs -->
+      <div id="module-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </div>
+  </header>
+
+  <!-- Active Context Bar -->
+  <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-5 pb-2 flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h2 id="active-module-title" class="text-[16px] font-bold text-ink-primary"></h2>
+      <p id="active-module-desc" class="text-[13px] text-ink-secondary mt-0.5"></p>
+    </div>
+    <div id="result-counter" class="text-[12.5px] font-semibold text-ink-secondary bg-white px-3 py-1.5 rounded-full border border-border-subtle tabular-nums"></div>
+  </div>
+
+  <!-- Screen Grid -->
+  <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 flex-1">
+    <div id="screens-grid" class="flex flex-wrap gap-6 items-start"></div>
+    <div id="empty-result" class="hidden py-16 text-center bg-white rounded-[20px] border border-border-subtle mt-4">
+      <span class="material-symbols-outlined text-[40px] text-ink-muted mb-2">search_off</span>
+      <p class="text-[15px] font-semibold text-ink-primary">Không có màn hình nào khớp bộ lọc hiện tại</p>
+      <p class="text-[13px] text-ink-secondary mt-1">Thử xóa từ khóa tìm kiếm hoặc chọn trạng thái "Tất cả".</p>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-ink-primary text-white text-[13px] font-medium px-4 py-2.5 rounded-[12px] shadow-lg">
+    <span class="material-symbols-outlined text-[17px] text-[#B9D9C5]">check_circle</span>
+    <span id="toast-text">Đã sao chép đường dẫn</span>
+  </div>
+
+  <script>
+    const MODULES = [
+  {
+    "id": "01-splash-onboarding",
+    "name": "01. Brand Splash & Onboarding",
+    "shortName": "Splash & Onboarding",
+    "desc": "Màn hình khởi chạy thương hiệu có hiệu ứng (Animated Splash) và chuỗi giới thiệu 3 bước (Onboarding Carousel).",
+    "screens": [
+      {
+        "index": 1,
+        "path": "01-splash-onboarding/01-animated-brand-splash.html",
+        "file": "01-animated-brand-splash.html",
+        "title": "Màn hình Khởi động Thương hiệu (Animated Splash)",
+        "state": "Core",
+        "flow": "Khởi chạy app -> Wordmark trượt lên + Logo rơi nảy đàn hồi (hỗ trợ phát lại)",
+        "stitchId": "530be7f09c4f4ca29dc6f57f0946f76b"
+      },
+      {
+        "index": 2,
+        "path": "01-splash-onboarding/02-brand-splash-launch.html",
+        "file": "02-brand-splash-launch.html",
+        "title": "Splash Khởi chạy & Khẩu hiệu Campus",
+        "state": "Core",
+        "flow": "Màn hình chờ nhận diện thương hiệu UniBook • Campus Exchange",
+        "stitchId": "a971abcad727459ab9dd9455250570ae"
+      },
+      {
+        "index": 3,
+        "path": "01-splash-onboarding/03-onboarding-1-transparency.html",
+        "file": "03-onboarding-1-transparency.html",
+        "title": "Onboarding 1/3: Xem rõ trang đánh dấu & đồ tặng kèm",
+        "state": "Core",
+        "flow": "Giới thiệu tính năng minh bạch độ mới, trang highlight và quà tặng kèm",
+        "stitchId": "a971abcad727459ab9dd9455250570ae"
+      },
+      {
+        "index": 4,
+        "path": "01-splash-onboarding/04-onboarding-2-next-sem-safety.html",
+        "file": "04-onboarding-2-next-sem-safety.html",
+        "title": "Onboarding 2/3: Gợi ý sách kỳ tới & Giao dịch an toàn",
+        "state": "Core",
+        "flow": "Giới thiệu gợi ý sách theo môn học kỳ sau & cơ chế hẹn gặp / COD không cọc",
+        "stitchId": "a971abcad727459ab9dd9455250570ae"
+      },
+      {
+        "index": 5,
+        "path": "01-splash-onboarding/05-onboarding-3-campus-verify.html",
+        "file": "05-onboarding-3-campus-verify.html",
+        "title": "Onboarding 3/3: Sẵn sàng kết nối & Cấp quyền",
+        "state": "Core",
+        "flow": "Xin quyền thông báo gợi ý sách kỳ mới & điều hướng sang Xác minh sinh viên",
+        "stitchId": "a971abcad727459ab9dd9455250570ae"
+      }
+    ]
+  },
+  {
+    "id": "02-auth-student-verification",
+    "name": "02. Onboarding & Xác minh Sinh viên",
+    "shortName": "Auth & Xác minh SV",
+    "desc": "Chào mừng, đăng ký email .edu.vn / MSSV, OTP, dự phòng chụp Thẻ SV, đăng nhập lại, ngoại tuyến & xử lý lỗi.",
+    "screens": [
+      {
+        "index": 1,
+        "path": "02-auth-student-verification/01-welcome-campus-pitch.html",
+        "file": "01-welcome-campus-pitch.html",
+        "title": "Chào mừng & Giới thiệu Campus",
+        "state": "Core",
+        "flow": "Bấm \"Xác minh sinh viên ngay\" hoặc \"Đã có tài khoản? Đăng nhập\"",
+        "stitchId": "7c091cb0b59647f2a916ff847e0dc7ec"
+      },
+      {
+        "index": 2,
+        "path": "02-auth-student-verification/02-email-mssv-input.html",
+        "file": "02-email-mssv-input.html",
+        "title": "Nhập Email Trường (.edu.vn) & MSSV",
+        "state": "Core",
+        "flow": "Chọn trường, nhập email .edu.vn + MSSV -> Gửi OTP hoặc chụp Thẻ SV",
+        "stitchId": "7c091cb0b59647f2a916ff847e0dc7ec"
+      },
+      {
+        "index": 3,
+        "path": "02-auth-student-verification/03-otp-verification.html",
+        "file": "03-otp-verification.html",
+        "title": "Nhập mã xác minh OTP 6 chữ số",
+        "state": "Core",
+        "flow": "Nhập 6 chữ số OTP kèm đếm ngược -> Hoàn tất xác minh sinh viên",
+        "stitchId": "7c091cb0b59647f2a916ff847e0dc7ec"
+      },
+      {
+        "index": 4,
+        "path": "02-auth-student-verification/04-verified-select-courses.html",
+        "file": "04-verified-select-courses.html",
+        "title": "Xác minh thành công & Chọn môn Kỳ 2",
+        "state": "Success",
+        "flow": "Chọn các môn học Kỳ 2 (2026–2027) để kích hoạt Auto-Match giáo trình",
+        "stitchId": "7c091cb0b59647f2a916ff847e0dc7ec"
+      },
+      {
+        "index": 5,
+        "path": "02-auth-student-verification/05-email-validation-error.html",
+        "file": "05-email-validation-error.html",
+        "title": "Lỗi định dạng Email không phải .edu.vn",
+        "state": "Error",
+        "flow": "Nhập email ngoài trường -> Báo lỗi nhẹ & gợi ý chuyển sang chụp Thẻ SV",
+        "stitchId": "b37ac5a738b44539a97c9a771d13b9db"
+      },
+      {
+        "index": 6,
+        "path": "02-auth-student-verification/06-student-id-card-upload.html",
+        "file": "06-student-id-card-upload.html",
+        "title": "Tải ảnh mặt trước Thẻ sinh viên (Dự phòng)",
+        "state": "Modal",
+        "flow": "Chụp mặt trước thẻ sinh viên, tự động che thông tin nhạy cảm -> Duyệt 24h",
+        "stitchId": "b37ac5a738b44539a97c9a771d13b9db"
+      },
+      {
+        "index": 7,
+        "path": "02-auth-student-verification/07-auth-offline-draft.html",
+        "file": "07-auth-offline-draft.html",
+        "title": "Xác minh khi Ngoại tuyến (Lưu tạm an toàn)",
+        "state": "Offline",
+        "flow": "Mất mạng khi nhập email/MSSV -> Lưu bản nháp trên máy & nút Thử lại",
+        "stitchId": "b37ac5a738b44539a97c9a771d13b9db"
+      },
+      {
+        "index": 8,
+        "path": "02-auth-student-verification/08-returning-student-signin.html",
+        "file": "08-returning-student-signin.html",
+        "title": "Đăng nhập tài khoản sinh viên cũ",
+        "state": "Core",
+        "flow": "Chọn trường, nhập email .edu.vn & MSSV để nhận OTP đăng nhập lại",
+        "stitchId": "b9e347aaa15a499e912c4fcbb43fa99e"
+      },
+      {
+        "index": 9,
+        "path": "02-auth-student-verification/09-otp-error-expired.html",
+        "file": "09-otp-error-expired.html",
+        "title": "Lỗi mã OTP không đúng / hết hạn",
+        "state": "Error",
+        "flow": "OTP sai hoặc quá hạn 5 phút -> Hướng dẫn kiểm tra thư rác & gửi lại mã",
+        "stitchId": "b9e347aaa15a499e912c4fcbb43fa99e"
+      },
+      {
+        "index": 10,
+        "path": "02-auth-student-verification/10-id-card-pending-24h.html",
+        "file": "10-id-card-pending-24h.html",
+        "title": "Đang xét duyệt Thẻ sinh viên (24h — chỉ đọc)",
+        "state": "Loading",
+        "flow": "Timeline xét duyệt 24h & chế độ xem trước giáo trình (chỉ đọc)",
+        "stitchId": "b9e347aaa15a499e912c4fcbb43fa99e"
+      },
+      {
+        "index": 11,
+        "path": "02-auth-student-verification/11-id-card-rejected-retry.html",
+        "file": "11-id-card-rejected-retry.html",
+        "title": "Ảnh Thẻ sinh viên bị từ chối (Chụp lại)",
+        "state": "Error",
+        "flow": "Ảnh lóa sáng mất MSSV -> 3 mẹo chụp rõ hoặc chuyển sang email .edu.vn",
+        "stitchId": "b9e347aaa15a499e912c4fcbb43fa99e"
+      }
+    ]
+  },
+  {
+    "id": "03-discovery-recommendations",
+    "name": "03. Khám phá & Gợi ý Kỳ tới",
+    "shortName": "Khám phá & Gợi ý",
+    "desc": "Trang chủ Marketplace, tìm kiếm & bộ lọc nâng cao, gợi ý tự động theo môn học, skeleton, rỗng & ngoại tuyến.",
+    "screens": [
+      {
+        "index": 1,
+        "path": "03-discovery-recommendations/01-home-explore-feed.html",
+        "file": "01-home-explore-feed.html",
+        "title": "Trang chủ Khám phá giáo trình (Home Feed)",
+        "state": "Core",
+        "flow": "Tab Khám phá -> Banner gợi ý kỳ tới, chip lọc nhanh & lưới 2 cột giáo trình",
+        "stitchId": "c357b845b041489ba4a45da9ac58d9dd"
+      },
+      {
+        "index": 2,
+        "path": "03-discovery-recommendations/02-search-and-filter-sheet.html",
+        "file": "02-search-and-filter-sheet.html",
+        "title": "Tìm kiếm & Bottom Sheet Bộ lọc nâng cao",
+        "state": "Modal",
+        "flow": "Lọc hình thức bán/đổi/tặng, độ mới >85%, có quà kèm, cơ sở 1/2",
+        "stitchId": "c357b845b041489ba4a45da9ac58d9dd"
+      },
+      {
+        "index": 3,
+        "path": "03-discovery-recommendations/03-next-semester-recommendations.html",
+        "file": "03-next-semester-recommendations.html",
+        "title": "Tab Gợi ý tự động cho Kỳ 2 (2026–2027)",
+        "state": "Core",
+        "flow": "Gom sách tự động theo các mã môn đã đăng ký & nhắn hỏi 1 chạm",
+        "stitchId": "c357b845b041489ba4a45da9ac58d9dd"
+      },
+      {
+        "index": 4,
+        "path": "03-discovery-recommendations/04-search-empty-notify.html",
+        "file": "04-search-empty-notify.html",
+        "title": "Không tìm thấy giáo trình & Bật thông báo",
+        "state": "Empty",
+        "flow": "Chưa có sách khớp mã môn -> Nút nhận thông báo khi có sách & môn gợi ý",
+        "stitchId": "c357b845b041489ba4a45da9ac58d9dd"
+      },
+      {
+        "index": 5,
+        "path": "03-discovery-recommendations/05-home-loading-skeleton.html",
+        "file": "05-home-loading-skeleton.html",
+        "title": "Khung xương tải dữ liệu Khám phá (CLS=0)",
+        "state": "Skeleton",
+        "flow": "Shimmer giữ nguyên kích thước thẻ lưới & bottom navigation thực",
+        "stitchId": "6b9da51e2c5543fb8ffeeeeff943a6c5"
+      },
+      {
+        "index": 6,
+        "path": "03-discovery-recommendations/06-new-campus-empty-launch.html",
+        "file": "06-new-campus-empty-launch.html",
+        "title": "Cổng trường mới mở (0 sách đăng)",
+        "state": "Empty",
+        "flow": "Trường mới mở cổng -> Kêu gọi đăng cuốn giáo trình đầu tiên & mời bạn bè",
+        "stitchId": "6b9da51e2c5543fb8ffeeeeff943a6c5"
+      },
+      {
+        "index": 7,
+        "path": "03-discovery-recommendations/07-no-next-semester-courses-empty.html",
+        "file": "07-no-next-semester-courses-empty.html",
+        "title": "Chưa chọn môn học kỳ tới (Empty State)",
+        "state": "Empty",
+        "flow": "Tab Gợi ý kỳ tới khi chưa thiết lập môn -> CTA chọn môn học kỳ sau",
+        "stitchId": "6b9da51e2c5543fb8ffeeeeff943a6c5"
+      },
+      {
+        "index": 8,
+        "path": "03-discovery-recommendations/08-discovery-offline-cache.html",
+        "file": "08-discovery-offline-cache.html",
+        "title": "Khám phá ngoại tuyến (Cache / Cần mạng)",
+        "state": "Offline",
+        "flow": "Phân tách sách đã lưu offline (100%) & sách cần mạng (làm mờ 50%)",
+        "stitchId": "6b9da51e2c5543fb8ffeeeeff943a6c5"
+      }
+    ]
+  },
+  {
+    "id": "04-book-detail-transparency",
+    "name": "04. Chi tiết Sách & Minh bạch",
+    "shortName": "Chi tiết & Minh bạch",
+    "desc": "Chi tiết độ mới/trang highlight/quà kèm, trình soi trang đánh dấu, sách đã thả tim, đã bán & chế độ đọc offline.",
+    "screens": [
+      {
+        "index": 1,
+        "path": "04-book-detail-transparency/01-book-detail-transparent.html",
+        "file": "01-book-detail-transparent.html",
+        "title": "Chi tiết giáo trình minh bạch (Độ mới, Highlight, Quà)",
+        "state": "Core",
+        "flow": "Xem % độ mới, danh sách trang đánh dấu, đồ tặng kèm & uy tín người bán",
+        "stitchId": "5a4b4d7dc4274a92b4ce25796d983f39"
+      },
+      {
+        "index": 2,
+        "path": "04-book-detail-transparency/02-highlight-page-inspector.html",
+        "file": "02-highlight-page-inspector.html",
+        "title": "Trình soi nét trang Highlight (Zoom 1.5×)",
+        "state": "Modal",
+        "flow": "Soi nét bút đánh dấu trên nền tối chống chói & báo sai lệch thông tin",
+        "stitchId": "5a4b4d7dc4274a92b4ce25796d983f39"
+      },
+      {
+        "index": 3,
+        "path": "04-book-detail-transparency/03-saved-favorites-list.html",
+        "file": "03-saved-favorites-list.html",
+        "title": "Danh sách Sách đã thả tim (3)",
+        "state": "Core",
+        "flow": "Quản lý sách yêu thích, trạng thái còn hàng & nút nhắn tin ngay",
+        "stitchId": "5a4b4d7dc4274a92b4ce25796d983f39"
+      },
+      {
+        "index": 4,
+        "path": "04-book-detail-transparency/04-book-detail-loading-skeleton.html",
+        "file": "04-book-detail-loading-skeleton.html",
+        "title": "Khung xương tải Chi tiết sách (CLS=0)",
+        "state": "Skeleton",
+        "flow": "Skeleton khớp chính xác ảnh bìa & khối thông tin minh bạch",
+        "stitchId": "12f6486c2f9d41e7b79c7362d37b472b"
+      },
+      {
+        "index": 5,
+        "path": "04-book-detail-transparency/05-book-sold-alternative-match.html",
+        "file": "05-book-sold-alternative-match.html",
+        "title": "Sách đã bán & Gợi ý thay thế cùng mã môn CO2003",
+        "state": "Error",
+        "flow": "Sách đã hết -> Làm mờ thông tin cũ & gợi ý các cuốn CO2003 đang mở bán",
+        "stitchId": "12f6486c2f9d41e7b79c7362d37b472b"
+      },
+      {
+        "index": 6,
+        "path": "04-book-detail-transparency/06-book-detail-offline-readonly.html",
+        "file": "06-book-detail-offline-readonly.html",
+        "title": "Xem Chi tiết sách Ngoại tuyến (Read-only)",
+        "state": "Offline",
+        "flow": "Xem offline dữ liệu đã lưu (highlight, quà kèm), khóa nút gửi chat",
+        "stitchId": "12f6486c2f9d41e7b79c7362d37b472b"
+      }
+    ]
+  },
+  {
+    "id": "05-book-listing-swap",
+    "name": "05. Đăng sách, Đổi 1–1 & Gian hàng",
+    "shortName": "Đăng sách & Đổi 1–1",
+    "desc": "Luồng đăng sách 2 bước, chế độ trao đổi 1–1 & tặng 0đ, sửa/ẩn/xóa tin, bản nháp ngoại tuyến & đã bán.",
+    "screens": [
+      {
+        "index": 1,
+        "path": "05-book-listing-swap/01-listing-step1-basic-info.html",
+        "file": "01-listing-step1-basic-info.html",
+        "title": "Đăng sách Bước 1/2: Ảnh, Mã môn & Khung giá gợi ý",
+        "state": "Core",
+        "flow": "Tải ảnh thật bìa/trang highlight, chọn mã môn & xem khung giá gợi ý",
+        "stitchId": "c03892fb43d14241a0c1fdb518635c7b"
+      },
+      {
+        "index": 2,
+        "path": "05-book-listing-swap/02-listing-step2-condition-gifts.html",
+        "file": "02-listing-step2-condition-gifts.html",
+        "title": "Đăng sách Bước 2/2: Độ mới, Highlight & Quà kèm",
+        "state": "Core",
+        "flow": "Chọn % độ mới, gắn tag chương/trang highlight, quà kèm & điểm giao nhận",
+        "stitchId": "c03892fb43d14241a0c1fdb518635c7b"
+      },
+      {
+        "index": 3,
+        "path": "05-book-listing-swap/03-listing-success-auto-match.html",
+        "file": "03-listing-success-auto-match.html",
+        "title": "Đăng sách thành công & Tự động khớp SV kỳ tới",
+        "state": "Success",
+        "flow": "Xác nhận tin đã lên kệ & tự động gợi ý tới sinh viên học môn MT1005",
+        "stitchId": "c03892fb43d14241a0c1fdb518635c7b"
+      },
+      {
+        "index": 4,
+        "path": "05-book-listing-swap/04-listing-step1-validation-error.html",
+        "file": "04-listing-step1-validation-error.html",
+        "title": "Đăng sách Bước 1: Lỗi thiếu ảnh thật & mã môn",
+        "state": "Error",
+        "flow": "Thiếu ảnh bìa hoặc mã môn -> Cảnh báo inline đỏ dịu & khóa nút tiếp tục",
+        "stitchId": "d09cd6b3c9a6462f943d4887e8234d34"
+      },
+      {
+        "index": 5,
+        "path": "05-book-listing-swap/05-listing-step2-upload-progress.html",
+        "file": "05-listing-step2-upload-progress.html",
+        "title": "Đăng sách Bước 2: Modal tiến trình nén & tải ảnh",
+        "state": "Loading",
+        "flow": "Modal hiển thị % nén WebP & trạng thái khớp môn học tự động",
+        "stitchId": "d09cd6b3c9a6462f943d4887e8234d34"
+      },
+      {
+        "index": 6,
+        "path": "05-book-listing-swap/06-listing-step2-offline-draft.html",
+        "file": "06-listing-step2-offline-draft.html",
+        "title": "Đăng sách Bước 2: Bảo toàn Bản nháp Ngoại tuyến",
+        "state": "Offline",
+        "flow": "Đứt mạng khi đăng -> Lưu toàn bộ ảnh & tag vào Local Draft, nút thử lại",
+        "stitchId": "d09cd6b3c9a6462f943d4887e8234d34"
+      },
+      {
+        "index": 7,
+        "path": "05-book-listing-swap/07-listing-step1-swap-freebie-mode.html",
+        "file": "07-listing-step1-swap-freebie-mode.html",
+        "title": "Đăng sách Bước 1: Chế độ Trao đổi sách & Tặng 0đ",
+        "state": "Core",
+        "flow": "Chọn tab Trao đổi / Tặng 0đ, môn muốn đổi lấy & thiết lập bù trừ ±15k",
+        "stitchId": "16fce1a9fb14482994e54b1501a12fd1"
+      },
+      {
+        "index": 8,
+        "path": "05-book-listing-swap/08-propose-book-swap-sheet.html",
+        "file": "08-propose-book-swap-sheet.html",
+        "title": "Bottom Sheet Đề xuất đổi giáo trình 1–1",
+        "state": "Modal",
+        "flow": "Chọn 1 cuốn trong gian hàng để so sánh & gửi thẻ đề xuất đổi vào Chat",
+        "stitchId": "16fce1a9fb14482994e54b1501a12fd1"
+      },
+      {
+        "index": 9,
+        "path": "05-book-listing-swap/09-edit-listing-hide-delete-modal.html",
+        "file": "09-edit-listing-hide-delete-modal.html",
+        "title": "Chỉnh sửa tin đăng & Sheet Tạm ẩn / Xóa tin",
+        "state": "Modal",
+        "flow": "Chỉnh ảnh, tag highlight, giá bán & bottom sheet Tạm ẩn / Xóa tin đăng",
+        "stitchId": "853d30beec3a4fafb3c0a11f064770e1"
+      },
+      {
+        "index": 10,
+        "path": "05-book-listing-swap/10-my-listings-drafts-and-sold.html",
+        "file": "10-my-listings-drafts-and-sold.html",
+        "title": "Gian hàng của tôi: Tab Bản nháp & Đã bán/Đổi",
+        "state": "Core",
+        "flow": "Mở lại bản nháp offline để đăng tiếp hoặc xem lịch sử đã bán/đổi",
+        "stitchId": "853d30beec3a4fafb3c0a11f064770e1"
+      }
+    ]
+  },
+  {
+    "id": "06-safe-chat-cod-handover",
+    "name": "06. Chat An toàn, Anti-Scam & COD",
+    "shortName": "Chat An toàn & COD",
+    "desc": "Hộp thư, chat ghim sách, lá chắn chặn STK/QR, hẹn điểm tại trường, COD đồng kiểm, góc nhìn người bán & báo cáo sai lệch.",
+    "screens": [
+      {
+        "index": 1,
+        "path": "06-safe-chat-cod-handover/01-inbox-and-course-assistant.html",
+        "file": "01-inbox-and-course-assistant.html",
+        "title": "Hộp thư Tin nhắn & Trợ lý Gợi ý học phần",
+        "state": "Core",
+        "flow": "Thẻ trợ lý gợi ý sách kỳ tới & danh sách hội thoại gắn mã môn học",
+        "stitchId": "1f6b19da4b4f4163859c5223fa3b5e65"
+      },
+      {
+        "index": 2,
+        "path": "06-safe-chat-cod-handover/02-safe-chat-pinned-book.html",
+        "file": "02-safe-chat-pinned-book.html",
+        "title": "Khung Chat An toàn có Ghim giáo trình CO2003",
+        "state": "Core",
+        "flow": "Thanh ghim thông tin sách cố định trên đầu & nút chốt hẹn trường / COD",
+        "stitchId": "1f6b19da4b4f4163859c5223fa3b5e65"
+      },
+      {
+        "index": 3,
+        "path": "06-safe-chat-cod-handover/03-anti-scam-guardrail-alert.html",
+        "file": "03-anti-scam-guardrail-alert.html",
+        "title": "Lá chắn Anti-Scam thời gian thực (Chặn STK/QR)",
+        "state": "Safety",
+        "flow": "Phát hiện STK/QR đòi cọc -> Gắn cờ tin nhắn, bật cảnh báo Level 3",
+        "stitchId": "1f6b19da4b4f4163859c5223fa3b5e65"
+      },
+      {
+        "index": 4,
+        "path": "06-safe-chat-cod-handover/04-campus-meetup-picker-sheet.html",
+        "file": "04-campus-meetup-picker-sheet.html",
+        "title": "Bottom Sheet Chọn điểm hẹn an toàn tại Campus",
+        "state": "Modal",
+        "flow": "Chọn Thư viện CS1 / Sảnh A1 / Căng-tin KTX & khung giờ gửi thẻ hẹn",
+        "stitchId": "1f6b19da4b4f4163859c5223fa3b5e65"
+      },
+      {
+        "index": 5,
+        "path": "06-safe-chat-cod-handover/05-campus-meetup-confirmed-handover.html",
+        "file": "05-campus-meetup-confirmed-handover.html",
+        "title": "Lịch hẹn đã xác nhận & Xác nhận nhận sách",
+        "state": "Core",
+        "flow": "Thẻ lịch hẹn đã xác nhận & CTA mở đánh giá sau khi kiểm tra sách",
+        "stitchId": "d75c008e7f5542a6ab01ebefab53a668"
+      },
+      {
+        "index": 6,
+        "path": "06-safe-chat-cod-handover/06-inbox-loading-skeleton.html",
+        "file": "06-inbox-loading-skeleton.html",
+        "title": "Khung xương tải Hộp thư Tin nhắn (CLS=0)",
+        "state": "Skeleton",
+        "flow": "Shimmer 1:1 cho thẻ trợ lý học phần và các dòng hội thoại",
+        "stitchId": "d75c008e7f5542a6ab01ebefab53a668"
+      },
+      {
+        "index": 7,
+        "path": "06-safe-chat-cod-handover/07-inbox-empty-state.html",
+        "file": "07-inbox-empty-state.html",
+        "title": "Hộp thư trống (Chưa có cuộc trò chuyện)",
+        "state": "Empty",
+        "flow": "Hướng dẫn người dùng mới khám phá sách hoặc xem gợi ý kỳ tới",
+        "stitchId": "d75c008e7f5542a6ab01ebefab53a668"
+      },
+      {
+        "index": 8,
+        "path": "06-safe-chat-cod-handover/08-chat-offline-retry-queue.html",
+        "file": "08-chat-offline-retry-queue.html",
+        "title": "Chat Ngoại tuyến: Hàng đợi gửi tin & Thử lại 1 chạm",
+        "state": "Offline",
+        "flow": "Mất sóng khi hẹn -> Lưu tin vào hàng đợi nội bộ & nút Thử gửi lại",
+        "stitchId": "d75c008e7f5542a6ab01ebefab53a668"
+      },
+      {
+        "index": 9,
+        "path": "06-safe-chat-cod-handover/09-cod-shipping-setup-sheet.html",
+        "file": "09-cod-shipping-setup-sheet.html",
+        "title": "Bottom Sheet Thiết lập giao nhận COD đồng kiểm",
+        "state": "Modal",
+        "flow": "Nhập địa chỉ KTX, chọn đơn vị vận chuyển & bật bắt buộc đồng kiểm mở hộp",
+        "stitchId": "16fce1a9fb14482994e54b1501a12fd1"
+      },
+      {
+        "index": 10,
+        "path": "06-safe-chat-cod-handover/10-cod-tracking-inspection-chat.html",
+        "file": "10-cod-tracking-inspection-chat.html",
+        "title": "Chat: Thẻ vận đơn COD & Xác nhận đồng kiểm mở hộp",
+        "state": "Core",
+        "flow": "Theo dõi vận đơn COD, nhắc cấm chuyển cọc trước & xác nhận đồng kiểm",
+        "stitchId": "16fce1a9fb14482994e54b1501a12fd1"
+      },
+      {
+        "index": 11,
+        "path": "06-safe-chat-cod-handover/11-seller-meetup-approval-buyer-rating.html",
+        "file": "11-seller-meetup-approval-buyer-rating.html",
+        "title": "Góc nhìn Người bán: Duyệt lịch hẹn & Đánh giá người mua",
+        "state": "Core",
+        "flow": "Người bán chấp nhận / đổi giờ / hủy lịch hẹn & đánh giá 2 chiều",
+        "stitchId": "853d30beec3a4fafb3c0a11f064770e1"
+      },
+      {
+        "index": 12,
+        "path": "06-safe-chat-cod-handover/12-report-inaccurate-listing.html",
+        "file": "12-report-inaccurate-listing.html",
+        "title": "Phản ánh sai lệch thông tin giáo trình (Kiểm duyệt 2h)",
+        "state": "Safety",
+        "flow": "Chọn lý do sai % độ mới / sách photo lậu & gửi ảnh đối chiếu BQT",
+        "stitchId": "853d30beec3a4fafb3c0a11f064770e1"
+      }
+    ]
+  },
+  {
+    "id": "07-profile-reputation-safety",
+    "name": "07. Hồ sơ, Uy tín & Báo cáo",
+    "shortName": "Hồ sơ & Uy tín",
+    "desc": "Hồ sơ cá nhân, gian hàng đang mở, đánh giá 5 sao, báo cáo & chặn lừa đảo, hồ sơ công khai & cài đặt môn kỳ tới.",
+    "screens": [
+      {
+        "index": 1,
+        "path": "07-profile-reputation-safety/01-student-profile-hub.html",
+        "file": "01-student-profile-hub.html",
+        "title": "Hồ sơ Sinh viên & Menu trung tâm Cá nhân",
+        "state": "Core",
+        "flow": "Tab Cá nhân -> Xem uy tín 4.9★, thống kê Đang đăng/Đã bán/Thả tim",
+        "stitchId": "14bc6fb6b7004694bc212c0bf669423c"
+      },
+      {
+        "index": 2,
+        "path": "07-profile-reputation-safety/02-my-listings-active.html",
+        "file": "02-my-listings-active.html",
+        "title": "Gian hàng của tôi: Tab Đang mở bán",
+        "state": "Core",
+        "flow": "Quản lý tin đang mở bán với nút Đánh dấu đã bán/đổi & Chỉnh sửa",
+        "stitchId": "14bc6fb6b7004694bc212c0bf669423c"
+      },
+      {
+        "index": 3,
+        "path": "07-profile-reputation-safety/03-rate-seller-5-stars.html",
+        "file": "03-rate-seller-5-stars.html",
+        "title": "Đánh giá giao dịch 5 sao sau khi nhận sách",
+        "state": "Core",
+        "flow": "Chấm sao, chọn thẻ tag nhanh (Đúng giờ, Sách đúng mô tả) & bình luận",
+        "stitchId": "14bc6fb6b7004694bc212c0bf669423c"
+      },
+      {
+        "index": 4,
+        "path": "07-profile-reputation-safety/04-report-and-block-scammer.html",
+        "file": "04-report-and-block-scammer.html",
+        "title": "Báo cáo & Chặn tài khoản đòi chuyển khoản cọc",
+        "state": "Safety",
+        "flow": "Tự động đính kèm bằng chứng đoạn chat chứa STK/QR & chặn tức thì",
+        "stitchId": "14bc6fb6b7004694bc212c0bf669423c"
+      },
+      {
+        "index": 5,
+        "path": "07-profile-reputation-safety/05-report-confirmed-protected.html",
+        "file": "05-report-confirmed-protected.html",
+        "title": "Xác nhận Đã gửi báo cáo & Bảo vệ an toàn (2h)",
+        "state": "Success",
+        "flow": "Xác nhận đã chặn người vi phạm & BQT xử lý trong vòng 2 giờ",
+        "stitchId": "14bc6fb6b7004694bc212c0bf669423c"
+      },
+      {
+        "index": 6,
+        "path": "07-profile-reputation-safety/06-public-seller-profile.html",
+        "file": "06-public-seller-profile.html",
+        "title": "Hồ sơ Công khai của Người bán (4.9★)",
+        "state": "Core",
+        "flow": "Xem uy tín xác minh SV, tỉ lệ phản hồi & các sách người bán đang đăng",
+        "stitchId": "96ea64c9d8304e03bfaa7613a114f992"
+      },
+      {
+        "index": 7,
+        "path": "07-profile-reputation-safety/07-next-semester-courses-settings.html",
+        "file": "07-next-semester-courses-settings.html",
+        "title": "Cài đặt Môn học Kỳ 2 (Zero Cold Start)",
+        "state": "Core",
+        "flow": "Thêm/xóa mã môn học kỳ tới để cập nhật gợi ý giáo trình tự động",
+        "stitchId": "96ea64c9d8304e03bfaa7613a114f992"
+      },
+      {
+        "index": 8,
+        "path": "07-profile-reputation-safety/08-profile-loading-skeleton.html",
+        "file": "08-profile-loading-skeleton.html",
+        "title": "Khung xương tải Hồ sơ cá nhân (CLS=0)",
+        "state": "Skeleton",
+        "flow": "Skeleton giữ đúng bố cục thẻ sinh viên, thống kê và danh sách menu",
+        "stitchId": "96ea64c9d8304e03bfaa7613a114f992"
+      },
+      {
+        "index": 9,
+        "path": "07-profile-reputation-safety/09-new-member-profile-empty.html",
+        "file": "09-new-member-profile-empty.html",
+        "title": "Hồ sơ Thành viên mới (Gian hàng trống)",
+        "state": "Empty",
+        "flow": "Sinh viên mới xác minh chưa có sách đăng -> CTA Đăng sách ngay",
+        "stitchId": "96ea64c9d8304e03bfaa7613a114f992"
+      },
+      {
+        "index": 10,
+        "path": "07-profile-reputation-safety/10-profile-offline-cache.html",
+        "file": "10-profile-offline-cache.html",
+        "title": "Hồ sơ Ngoại tuyến (Bộ nhớ cục bộ Cache)",
+        "state": "Offline",
+        "flow": "Xem hồ sơ và danh sách đã lưu ngoại tuyến khi mất kết nối",
+        "stitchId": "96ea64c9d8304e03bfaa7613a114f992"
+      }
+    ]
+  },
+  {
+    "id": "08-notifications-settings-reviews",
+    "name": "08. Thông báo, Cài đặt & Đánh giá",
+    "shortName": "Thông báo & Cài đặt",
+    "desc": "Trung tâm thông báo có lọc chưa đọc, cài đặt hệ thống & chuyển cơ sở (bán kính 2km), trung tâm an toàn & tất cả đánh giá.",
+    "screens": [
+      {
+        "index": 1,
+        "path": "08-notifications-settings-reviews/01-notifications-center.html",
+        "file": "01-notifications-center.html",
+        "title": "Trung tâm Thông báo (Lọc Chưa đọc)",
+        "state": "Core",
+        "flow": "Thông báo khớp sách kỳ tới, lịch hẹn campus, nhắc đồng kiểm & lọc chưa đọc",
+        "stitchId": "ae9d532e36a74739bea35acc490a8152"
+      },
+      {
+        "index": 2,
+        "path": "08-notifications-settings-reviews/02-app-settings-campus-switcher.html",
+        "file": "02-app-settings-campus-switcher.html",
+        "title": "Cài đặt Hệ thống & Chuyển cơ sở trường (2km)",
+        "state": "Core",
+        "flow": "Chuyển cơ sở ưu tiên (CS1 / CS2 bán kính 2km), thông báo & đăng xuất",
+        "stitchId": "ae9d532e36a74739bea35acc490a8152"
+      },
+      {
+        "index": 3,
+        "path": "08-notifications-settings-reviews/03-safety-center-blocked-accounts.html",
+        "file": "03-safety-center-blocked-accounts.html",
+        "title": "Trung tâm An toàn & Tài khoản đã chặn",
+        "state": "Safety",
+        "flow": "Quản lý tài khoản đã chặn (2) & 3 nguyên tắc vàng giao dịch tại campus",
+        "stitchId": "ae9d532e36a74739bea35acc490a8152"
+      },
+      {
+        "index": 4,
+        "path": "08-notifications-settings-reviews/04-all-student-reviews.html",
+        "file": "04-all-student-reviews.html",
+        "title": "Tất cả Đánh giá từ Sinh viên (18 đánh giá • 4.9★)",
+        "state": "Core",
+        "flow": "Phân bố sao đánh giá 4.9★ & bình luận chi tiết từ sinh viên đã mua/đổi",
+        "stitchId": "ae9d532e36a74739bea35acc490a8152"
+      }
+    ]
+  }
+];
+
+    const STATE_STYLES = {
+      Core:     { bg: 'bg-[#E8ECF7]', text: 'text-[#405393]', dot: '#596CAD' },
+      Modal:    { bg: 'bg-[#EBEDFF]', text: 'text-[#36466B]', dot: '#4E5E84' },
+      Success:  { bg: 'bg-[#E3F1E8]', text: 'text-[#194D33]', dot: '#2E7D5B' },
+      Loading:  { bg: 'bg-[#F0F3FA]', text: 'text-[#485994]', dot: '#596CAD' },
+      Skeleton: { bg: 'bg-[#F0F3FA]', text: 'text-[#5A627A]', dot: '#6E768F' },
+      Empty:    { bg: 'bg-[#FBF5E8]', text: 'text-[#4A3B18]', dot: '#C99B3B' },
+      Error:    { bg: 'bg-[#FDE8E8]', text: 'text-[#912018]', dot: '#B42318' },
+      Safety:   { bg: 'bg-[#FDE8E8]', text: 'text-[#912018]', dot: '#B42318' },
+      Offline:  { bg: 'bg-[#F7E3D8]', text: 'text-[#5C2B1B]', dot: '#C96A4B' }
+    };
+
+    const ALL_STATES = ['Tất cả', 'Core', 'Modal', 'Success', 'Loading', 'Skeleton', 'Empty', 'Error', 'Safety', 'Offline'];
+
+    let activeModuleId = 'all';
+    let activeState = 'Tất cả';
+    let searchQuery = '';
+    let previewScale = 0.7;
+    let observer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2000);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Đã copy: ' + text)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Đã copy: ' + text); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function renderFilters() {
+      const stateWrap = document.getElementById('state-filters');
+      stateWrap.innerHTML = ALL_STATES.map((st) => {
+        const active = st === activeState;
+        return `<button data-state="${st}" class="state-pill h-8 px-3 rounded-full text-[12px] font-semibold whitespace-nowrap border transition ${active ? 'bg-brand-primary text-white border-brand-primary shadow-xs' : 'bg-white text-ink-secondary border-border-default hover:bg-[#F0F3FA]'}">${st}</button>`;
+      }).join('');
+
+      stateWrap.querySelectorAll('.state-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeState = btn.dataset.state;
+          renderFilters();
+          renderGrid();
+        });
+      });
+
+      const totalCount = MODULES.reduce((s, m) => s + m.screens.length, 0);
+      const tabWrap = document.getElementById('module-tabs');
+      const tabs = [
+        { id: 'all', label: 'Tất cả phân hệ', count: totalCount },
+        ...MODULES.map((m) => ({ id: m.id, label: m.shortName, count: m.screens.length }))
+      ];
+      tabWrap.innerHTML = tabs.map((t) => {
+        const active = t.id === activeModuleId;
+        return `<button data-mod="${t.id}" class="mod-tab h-9 px-3.5 rounded-[11px] text-[12.5px] font-semibold whitespace-nowrap inline-flex items-center gap-1.5 border transition ${active ? 'bg-brand-soft text-brand-primary border-brand-primary/40' : 'bg-white text-ink-secondary border-border-subtle hover:bg-[#F0F3FA]'}">
+          <span>${t.label}</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[11px] tabular-nums ${active ? 'bg-brand-primary text-white' : 'bg-[#F0F3FA] text-ink-muted'}">${t.count}</span>
+        </button>`;
+      }).join('');
+
+      tabWrap.querySelectorAll('.mod-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeModuleId = btn.dataset.mod;
+          renderFilters();
+          renderGrid();
+        });
+      });
+
+      document.querySelectorAll('.scale-btn').forEach((btn) => {
+        const val = parseFloat(btn.dataset.scale);
+        const active = Math.abs(val - previewScale) < 0.01;
+        btn.className = 'scale-btn px-2 py-1 rounded-[7px] text-[12px] font-semibold transition ' +
+          (active ? 'bg-white text-brand-primary shadow-xs' : 'text-ink-secondary hover:text-ink-primary');
+      });
+    }
+
+    function renderGrid() {
+      const q = searchQuery.trim().toLowerCase();
+      const targetModules = activeModuleId === 'all' ? MODULES : MODULES.filter((m) => m.id === activeModuleId);
+
+      const currentMod = targetModules.length === 1 ? targetModules[0] : null;
+      document.getElementById('active-module-title').textContent = currentMod ? currentMod.name : 'Toàn bộ 8 phân hệ UniBook';
+      document.getElementById('active-module-desc').textContent = currentMod
+        ? currentMod.desc
+        : 'Chế độ xem tổng hợp toàn bộ màn hình mobile chuẩn 390 × 844 px. Dùng nút "Figma ?embed=1" để mở khung không viền.';
+
+      const items = [];
+      for (const mod of targetModules) {
+        for (const scr of mod.screens) {
+          if (activeState !== 'Tất cả' && scr.state !== activeState) continue;
+          if (q) {
+            const hay = (scr.title + ' ' + scr.file + ' ' + scr.flow + ' ' + scr.state + ' ' + mod.name + ' ' + scr.stitchId).toLowerCase();
+            if (!hay.includes(q)) continue;
+          }
+          items.push({ mod, scr });
+        }
+      }
+
+      document.getElementById('result-counter').textContent = `Hiển thị ${items.length} / 66 màn hình`;
+
+      const grid = document.getElementById('screens-grid');
+      const emptyEl = document.getElementById('empty-result');
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      const stageW = Math.round(390 * previewScale);
+      const stageH = Math.round(844 * previewScale);
+      const cardW = Math.max(stageW + 24, 260);
+
+      if (observer) observer.disconnect();
+
+      grid.innerHTML = items.map(({ mod, scr }) => {
+        const st = STATE_STYLES[scr.state] || STATE_STYLES.Core;
+        return `
+          <article class="bg-white rounded-[18px] border border-border-subtle shadow-[0_4px_16px_rgba(30,36,56,0.05)] p-3 flex flex-col gap-2.5" style="width: ${cardW}px">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-bold text-ink-muted tabular-nums">${mod.id.slice(0, 2)}.${String(scr.index).padStart(2, '0')}</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${st.bg} ${st.text}">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background:${st.dot}"></span>
+                    ${scr.state}
+                  </span>
+                </div>
+                <h3 class="text-[13.5px] font-bold text-ink-primary leading-[18px] mt-1 line-clamp-2" title="${scr.title}">${scr.title}</h3>
+              </div>
+            </div>
+
+            <div class="screen-stage mx-auto" style="width: ${stageW}px; height: ${stageH}px;">
+              <iframe
+                data-src="./${scr.path}?embed=1"
+                title="${scr.title}"
+                loading="lazy"
+                style="transform: scale(${previewScale});"
+              ></iframe>
+            </div>
+
+            <p class="text-[12px] text-ink-secondary leading-[17px] min-h-[34px] line-clamp-2" title="${scr.flow}">${scr.flow}</p>
+
+            <div class="pt-1 border-t border-border-subtle flex items-center justify-between gap-1.5">
+              <a href="./${scr.path}" target="_blank" class="flex-1 h-8 px-2.5 rounded-[10px] bg-brand-primary hover:bg-brand-pressed text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1 transition">
+                <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                Mở riêng
+              </a>
+              <a href="./${scr.path}?embed=1" target="_blank" class="h-8 px-2.5 rounded-[10px] bg-brand-soft hover:bg-[#dce2f3] text-brand-primary text-[12px] font-semibold inline-flex items-center gap-1 transition" title="Mở chế độ sạch 390×844 cho Figma">
+                <span class="material-symbols-outlined text-[15px]">crop_portrait</span>
+                Figma
+              </a>
+              <button data-copy="${scr.path}" class="copy-btn h-8 w-8 rounded-[10px] bg-[#F0F3FA] hover:bg-brand-soft text-ink-secondary hover:text-brand-primary inline-flex items-center justify-center transition" title="Sao chép đường dẫn file">
+                <span class="material-symbols-outlined text-[16px]">content_copy</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copy));
+      });
+
+      const iframes = grid.querySelectorAll('iframe[data-src]');
+      if ('IntersectionObserver' in window) {
+        observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const frame = entry.target;
+              if (frame.dataset.src) {
+                frame.src = frame.dataset.src;
+                delete frame.dataset.src;
+              }
+              observer.unobserve(frame);
+            }
+          });
+        }, { rootMargin: '300px 0px' });
+        iframes.forEach((f) => observer.observe(f));
+      } else {
+        iframes.forEach((f) => { f.src = f.dataset.src; });
+      }
+    }
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      document.getElementById('clear-search').classList.toggle('hidden', !searchQuery);
+      renderGrid();
+    });
+
+    document.getElementById('clear-search').addEventListener('click', () => {
+      searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search').classList.add('hidden');
+      renderGrid();
+    });
+
+    document.querySelectorAll('.scale-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        previewScale = parseFloat(btn.dataset.scale);
+        renderFilters();
+        renderGrid();
+      });
+    });
+
+    renderFilters();
+    renderGrid();
+  </script>
+</body>
+</html>

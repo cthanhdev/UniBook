@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniBook • Xác minh khi Ngoại tuyến (Lưu tạm an toàn)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        },
+        colors: {
+          canvas: '#F7F8FC',
+          primary: '#596CAD',
+          'primary-pressed': '#485994',
+          'primary-soft': '#E8ECF7',
+          'accent-cloud': '#98A8D2',
+          'accent-peach': '#E8A990',
+          'accent-peach-soft': '#F7E3D8',
+          'accent-peach-text': '#5C2B1B',
+          'accent-mint': '#B9D9C5',
+          'accent-mint-soft': '#E3F1E8',
+          'accent-mint-text': '#194D33',
+          'accent-sand': '#E7D3AA',
+          'accent-sand-soft': '#FBF5E8',
+          'accent-sand-text': '#4A3B18',
+          'text-primary': '#1E2438',
+          'text-secondary': '#5A627A',
+          'text-muted': '#6E768F',
+          'border-default': '#D8DEEE',
+          'border-subtle': '#ECEFF7',
+          'surface-subtle': '#F0F3FA',
+          'alert-bg': '#FDE8E8',
+          'alert-border': '#B42318',
+          'alert-text': '#912018'
+        },
+        boxShadow: {
+          'card': '0 4px 16px rgba(30, 36, 56, 0.06)',
+          'floating': '0 8px 24px rgba(30, 36, 56, 0.08)',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    background-color: #EEF2F8;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #1E2438;
+    margin: 0;
+    padding: 0;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Soft ambient background radial glows */
+  .ambient-glow {
+    background: radial-gradient(circle at 10% 15%, rgba(152, 168, 210, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 90% 10%, rgba(232, 169, 144, 0.15) 0%, transparent 40%);
+  }
+</style>
+
+
+  <style id="unibook-standalone-shell">
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.unibook-standalone {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      background: #EBF0F8 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+    }
+    body.unibook-embed {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 390px !important;
+      height: 844px !important;
+      min-height: 844px !important;
+      overflow: hidden !important;
+    }
+    body.unibook-embed > div:first-child {
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script id="unibook-embed-toggle">
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      function applyMode() {
+        if (document.body) {
+          document.body.className = isEmbed ? 'unibook-embed' : 'unibook-standalone';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+      } else {
+        applyMode();
+      }
+    })();
+  </script>
+</head>
+<body class="unibook-standalone">
+<div class="w-[390px] h-[844px] bg-[#F7F8FC] rounded-[36px] border-[1px] border-[#D8DEEE] shadow-xl relative overflow-hidden flex flex-col justify-between ambient-glow select-none">
+        
+        <!-- Top Safe Area Reservation: 54px -->
+        <div class="w-full h-[54px] shrink-0 pointer-events-none"></div>
+
+        <!-- Navigation Bar (48px) -->
+        <div class="w-full h-[48px] px-4 flex items-center justify-between shrink-0">
+          <button class="w-[44px] h-[44px] rounded-full flex items-center justify-center text-[#1E2438] active:bg-[#E8ECF7] transition-colors" aria-label="Quay lại">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          
+          <!-- Status Pill: Ngoại tuyến (#E8ECF7 fill, #1E2438 text) -->
+          <div class="h-[28px] px-3 rounded-full bg-[#E8ECF7] text-[#1E2438] text-[12px] font-semibold flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#6E768F]"></span>
+            Ngoại tuyến
+          </div>
+        </div>
+
+        <!-- Scrollable Inner Body -->
+        <div class="w-full px-4 flex-1 flex flex-col justify-start overflow-y-auto pt-1 pb-4">
+          
+          <!-- Floating Offline Status Pill (999px radius, #E8ECF7 fill, 1px solid #98A8D2 border, 10px 14px padding) -->
+          <div class="w-full mb-3.5 px-3.5 py-2.5 rounded-full bg-[#E8ECF7] border border-[#98A8D2] flex items-center gap-2.5 shadow-sm">
+            <svg class="w-4 h-4 text-[#596CAD] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0-4 7 5 5 0 0 0 4.54 5"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+            <span class="text-[12px] leading-[16px] font-semibold text-[#1E2438]">
+              Bạn đang ngoại tuyến • Không thể gửi mã xác minh
+            </span>
+          </div>
+
+          <!-- Screen Title -->
+          <div class="mb-3">
+            <h2 class="text-[20px] leading-[28px] font-bold text-[#1E2438]">
+              Xác minh tài khoản sinh viên
+            </h2>
+            <p class="text-[14px] leading-[20px] text-[#5A627A] mt-1">
+              Giai đoạn đầu ưu tiên sinh viên cùng trường để đảm bảo cộng đồng trao đổi an toàn.
+            </p>
+          </div>
+
+          <!-- Dimmed Form Card (50% Opacity preserving user inputs) -->
+          <div class="w-full bg-white rounded-[16px] border border-[#ECEFF7] p-4 shadow-card flex flex-col gap-3.5 opacity-50 pointer-events-none mb-3">
+            
+            <!-- Campus Selector (Preserved) -->
+            <div>
+              <label class="block text-[12px] leading-[16px] font-semibold text-[#1E2438] mb-1.5">
+                Trường đại học
+              </label>
+              <div class="w-full h-[48px] rounded-[12px] bg-[#F0F3FA] border border-[#ECEFF7] px-3.5 flex items-center justify-between">
+                <span class="text-[14px] font-medium text-[#1E2438] truncate">ĐH Bách Khoa - ĐHQG TP.HCM</span>
+                <svg class="w-4 h-4 text-[#5A627A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Email (Preserved) -->
+            <div>
+              <label class="block text-[12px] leading-[16px] font-semibold text-[#1E2438] mb-1.5">
+                Email sinh viên (.edu.vn)
+              </label>
+              <div class="w-full h-[48px] rounded-[12px] bg-white border border-[#D8DEEE] px-3.5 flex items-center">
+                <span class="text-[14px] font-medium text-[#1E2438]">anh.nguyen2210482@hcmut.edu.vn</span>
+              </div>
+            </div>
+
+            <!-- MSSV (Preserved) -->
+            <div>
+              <label class="block text-[12px] leading-[16px] font-semibold text-[#1E2438] mb-1.5">
+                Mã số sinh viên (MSSV)
+              </label>
+              <div class="w-full h-[48px] rounded-[12px] bg-white border border-[#D8DEEE] px-3.5 flex items-center">
+                <span class="text-[14px] font-medium text-[#1E2438] tabular-nums">2210482</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Full-Opacity Reassurance Row -->
+          <div class="w-full p-3 rounded-[12px] bg-[#E3F1E8]/70 border border-[#B9D9C5] flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-[#194D33] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <p class="text-[12px] leading-[17px] font-medium text-[#194D33]">
+              Thông tin của bạn đã được lưu tạm an toàn trên máy.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- Sticky Bottom CTA Area: Stacked Outline Retry Button + Disabled Submit Button -->
+        <div class="w-full px-4 pt-2 pb-[12px] shrink-0 flex flex-col gap-2">
+          <!-- 48px Outline Retry Button (#FFFFFF fill, 1.5px solid #596CAD, #596CAD text) -->
+          <button class="w-full h-[48px] rounded-[14px] bg-white border-[1.5px] border-[#596CAD] text-[#596CAD] text-[15px] font-semibold flex items-center justify-center gap-2 hover:bg-[#E8ECF7]/40 active:scale-[0.98] transition-all shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+            </svg>
+            Thử kết nối lại
+          </button>
+
+          <!-- Disabled Primary CTA Button (50% Opacity) -->
+          <button disabled class="w-full h-[48px] rounded-[14px] bg-[#596CAD] opacity-50 text-white text-[15px] font-semibold flex items-center justify-center cursor-not-allowed">
+            Gửi mã xác minh (OTP)
+          </button>
+        </div>
+
+        <!-- Bottom Safe Area Reservation: 34px -->
+        <div class="w-full h-[34px] shrink-0 pointer-events-none"></div>
+
+      </div>
+</body>
+</html>
