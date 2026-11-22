@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniBook • Nhập mã xác minh OTP 6 chữ số</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#0E121E',
+            'ink-primary': '#EDF0F7',
+            'ink-secondary': '#A6B0C9',
+            'ink-muted': '#7C86A3',
+            'brand-primary': '#7B8FD1',
+            'brand-pressed': '#6579BD',
+            'brand-soft': '#202945',
+            'accent-peach': '#5E3C30',
+            'accent-peach-soft': '#2E201B',
+            'accent-peach-ink': '#F2B69D',
+            'accent-mint': '#2A5947',
+            'accent-mint-soft': '#162B24',
+            'accent-mint-ink': '#8ED4B0',
+            'accent-sand': '#594A2A',
+            'accent-sand-soft': '#2B2517',
+            'accent-sand-ink': '#EDD59B',
+            'border-subtle': '#232B42',
+            'border-default': '#2F3A57',
+            'surface-subtle': '#1C2338',
+            'alert-bg': '#331719',
+            'alert-border': '#D94A4A',
+            'alert-text': '#FCA5A5',
+          },
+          boxShadow: {
+            card: '0 4px 16px rgba(5, 7, 14, 0.45)',
+            elevated: '0 8px 24px rgba(5, 7, 14, 0.55)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #090C14;
+      color: #EDF0F7;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .tabular-numbers {
+      font-variant-numeric: tabular-nums;
+    }
+    /* iOS viewport container */
+    .ios-viewport {
+      width: 390px;
+      height: 844px;
+      position: relative;
+      background-color: #0E121E;
+      border-radius: 36px;
+      border: 1px solid #232B42;
+      overflow: hidden;
+      box-shadow: 0 16px 40px -10px rgba(5, 7, 14, 0.65), 0 0 0 1px rgba(35, 43, 66, 0.8);
+      flex-shrink: 0;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink 1s infinite;
+    }
+      .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+
+
+  <style id="unibook-standalone-shell">
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.unibook-standalone {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      background: #090C14 !important;
+      color: #EDF0F7 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+    }
+    body.unibook-embed {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 390px !important;
+      height: 844px !important;
+      min-height: 844px !important;
+      overflow: hidden !important;
+    }
+    body.unibook-embed > div:first-child {
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script id="unibook-embed-toggle">
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      function applyMode() {
+        if (document.body) {
+          document.body.className = isEmbed ? 'unibook-embed' : 'unibook-standalone';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+      } else {
+        applyMode();
+      }
+    })();
+  </script>
+</head>
+<body class="unibook-standalone">
+<div class="ios-viewport flex flex-col justify-between rounded-[36px] border border-[#232B42]">
+          <!-- Background Ambient Glow -->
+          <div class="absolute top-12 left-8 w-44 h-44 rounded-full bg-[#7B8FD1]/[0.14] blur-2xl pointer-events-none"></div>
+
+          <!-- Safe Area Top (54px free of content) -->
+          <div class="h-[54px] w-full shrink-0"></div>
+
+          <!-- Top Navigation Bar (48px height) -->
+          <div class="h-12 px-4 flex items-center justify-between shrink-0 z-10">
+            <button class="w-11 h-11 rounded-full bg-[#151B2C] border border-[#232B42] shadow-[0_2px_8px_rgba(5,7,14,0.45)] flex items-center justify-center text-[#EDF0F7] flex-shrink-0 hover:bg-[#EDF0F7]/10 active:bg-[#EDF0F7]/15 transition-colors" aria-label="Quay lại">
+  <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
+            <span class="px-3 py-1 rounded-full bg-brand-soft text-ink-primary text-xs font-semibold border border-[#2F3A57]">
+              Bước 2/2
+            </span>
+          </div>
+
+          <!-- Main Content Area -->
+          <div class="px-4 flex-1 flex flex-col justify-between pt-1 pb-3 z-10">
+            <div>
+              <!-- Screen Title & Subtitle -->
+              <h2 class="text-xl font-bold text-ink-primary tracking-tight">Nhập mã xác minh OTP</h2>
+              <p class="text-[13.5px] leading-[19px] text-ink-secondary mt-1.5">
+                Mã 6 chữ số đã được gửi tới <br>
+                <span class="font-semibold text-ink-primary">anh.nguyen2210482@hcmut.edu.vn</span>
+              </p>
+
+              <!-- OTP Verification Card -->
+              <div class="mt-5 bg-[#151B2C] rounded-2xl border border-border-subtle p-5 shadow-card flex flex-col items-center">
+                
+                <!-- 6-digit horizontal OTP boxes -->
+                <div class="flex items-center justify-between w-full max-w-[316px] gap-2">
+                  <!-- Box 1 (Filled) -->
+                  <div class="w-[46px] h-[52px] rounded-xl bg-[#0E121E] border-[1.5px] border-brand-primary flex items-center justify-center text-xl font-bold text-ink-primary tabular-numbers shadow-xs">
+                    4
+                  </div>
+                  <!-- Box 2 (Filled) -->
+                  <div class="w-[46px] h-[52px] rounded-xl bg-[#0E121E] border-[1.5px] border-brand-primary flex items-center justify-center text-xl font-bold text-ink-primary tabular-numbers shadow-xs">
+                    8
+                  </div>
+                  <!-- Box 3 (Filled) -->
+                  <div class="w-[46px] h-[52px] rounded-xl bg-[#0E121E] border-[1.5px] border-brand-primary flex items-center justify-center text-xl font-bold text-ink-primary tabular-numbers shadow-xs">
+                    2
+                  </div>
+                  <!-- Box 4 (Filled) -->
+                  <div class="w-[46px] h-[52px] rounded-xl bg-[#0E121E] border-[1.5px] border-brand-primary flex items-center justify-center text-xl font-bold text-ink-primary tabular-numbers shadow-xs">
+                    9
+                  </div>
+                  <!-- Box 5 (Focused with vertical cursor) -->
+                  <div class="w-[46px] h-[52px] rounded-xl bg-[#151B2C] border-[1.5px] border-brand-primary shadow-[0_0_0_3px_rgba(123,143,209,0.22)] flex items-center justify-center">
+                    <span class="w-[2px] h-6 bg-brand-primary cursor-blink"></span>
+                  </div>
+                  <!-- Box 6 (Empty) -->
+                  <div class="w-[46px] h-[52px] rounded-xl bg-[#151B2C] border border-border-default flex items-center justify-center text-xl font-bold text-ink-primary tabular-numbers">
+                    ·
+                  </div>
+                </div>
+
+                <!-- Live Countdown & Email Change -->
+                <div class="mt-5 flex flex-col items-center gap-1">
+                  <div class="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-secondary">
+                    <svg class="w-3.5 h-3.5 text-brand-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Gửi lại mã sau <strong class="text-ink-primary tabular-numbers font-semibold">00:42</strong></span>
+                  </div>
+                  <button class="h-11 min-h-[44px] flex items-center justify-center text-[13px] font-semibold text-brand-primary hover:underline">
+                    Đổi email sinh viên
+                  </button>
+                </div>
+
+              </div>
+
+              <!-- Campus Anti-Scam Security Tip Pill -->
+              <div class="mt-4 p-3 rounded-xl bg-surface-subtle border border-border-subtle flex items-start gap-2.5">
+                <div class="w-5 h-5 rounded-full bg-brand-soft text-brand-primary flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <p class="text-[11.5px] leading-[17px] text-ink-secondary">
+                  Mã OTP chỉ dùng để xác thực quyền truy cập thư viện sách nội bộ trường. Không chia sẻ mã này cho bất kỳ ai.
+                </p>
+              </div>
+            </div>
+
+            <!-- Primary Bottom Action -->
+            <div class="w-full">
+              <button class="w-full h-12 rounded-[14px] bg-[#596CAD] hover:bg-[#485994] active:bg-[#485994] text-white text-[15px] font-semibold shadow-card flex items-center justify-center gap-2 transition-all">
+                <span>Xác nhận & Hoàn tất</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Safe Area Bottom (34px free of content) -->
+          <div class="h-[34px] w-full shrink-0"></div>
+        </div>
+</body>
+</html>

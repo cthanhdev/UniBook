@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <title>UniBook • Trung tâm Thông báo (Lọc Chưa đọc)</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"tertiary-fixed-dim":"#5E3C30","on-tertiary-fixed-variant":"#F2B69D","on-tertiary-container":"#F2B69D","border-default":"#2F3A57","surface-bright":"#151B2C","secondary-fixed-dim":"#2F3A57","brand-primary-pressed":"#6579BD","alert-bg":"#331719","bg-canvas":"#0E121E","badge-peach-text":"#F2B69D","on-tertiary":"#151B2C","text-muted":"#7C86A3","tertiary":"#F2B69D","on-secondary":"#ffffff","surface-dim":"#090C14","accent-mint":"#2A5947","badge-sand-text":"#EDD59B","surface-container-low":"#1C2338","outline-variant":"#2F3A57","tertiary-fixed":"#2E201B","on-primary-fixed":"#EDF0F7","on-error":"#ffffff","on-secondary-fixed":"#EDF0F7","alert-border":"#D94A4A","surface-container":"#1C2338","surface":"#0E121E","surface-tint":"#7B8FD1","on-secondary-fixed-variant":"#A6B0C9","tertiary-container":"#5E3C30","surface-container-high":"#232B42","on-primary":"#ffffff","badge-mint-text":"#8ED4B0","alert-text":"#FCA5A5","border-subtle":"#232B42","error":"#FCA5A5","surface-subtle":"#1C2338","primary-fixed-dim":"#7B8FD1","inverse-primary":"#596CAD","on-primary-container":"#EDF0F7","accent-sand-soft":"#2B2517","surface-variant":"#232B42","accent-sand":"#594A2A","accent-mint-soft":"#162B24","inverse-on-surface":"#0E121E","on-primary-fixed-variant":"#A6B0C9","primary":"#7B8FD1","inverse-surface":"#EDF0F7","on-secondary-container":"#A6B0C9","outline":"#7C86A3","primary-container":"#596CAD","secondary":"#8B9AC4","background":"#0E121E","primary-fixed":"#202945","surface-container-highest":"#232B42","text-secondary":"#A6B0C9","on-error-container":"#FCA5A5","secondary-fixed":"#202945","on-surface-variant":"#A6B0C9","surface-card":"#151B2C","accent-peach-soft":"#2E201B","secondary-container":"#232B42","brand-primary-soft":"#202945","on-surface":"#EDF0F7","on-tertiary-fixed":"#EDF0F7","on-background":"#EDF0F7","error-container":"#331719","surface-container-lowest":"#151B2C"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"margin-safe-top":"54px","margin":"16px","space-xs":"4px","margin-safe-bottom":"34px","space-lg":"16px","space-sm":"8px","space-xl":"20px","gutter":"16px","space-2xl":"24px","gutter-sm":"12px","space-md":"12px"},"fontFamily":{"caption-timestamp":["Plus Jakarta Sans"],"button-primary":["Plus Jakarta Sans"],"badge-metadata":["Plus Jakarta Sans"],"price-exchange":["Plus Jakarta Sans"],"card-title":["Plus Jakarta Sans"],"section-header":["Plus Jakarta Sans"],"body-regular":["Plus Jakarta Sans"],"button-destructive":["Plus Jakarta Sans"],"screen-title":["Plus Jakarta Sans"],"display-hero":["Plus Jakarta Sans"]},"fontSize":{"caption-timestamp":["11px",{"lineHeight":"14px","letterSpacing":"0.01em","fontWeight":"500"}],"button-primary":["15px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"badge-metadata":["12px",{"lineHeight":"16px","letterSpacing":"0","fontWeight":"600"}],"price-exchange":["15px",{"lineHeight":"20px","letterSpacing":"-0.01em","fontWeight":"700"}],"card-title":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"section-header":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-regular":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"400"}],"button-destructive":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"screen-title":["20px",{"lineHeight":"28px","letterSpacing":"-0.015em","fontWeight":"700"}],"display-hero":["24px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}]}}}}</script>
+
+  <style id="unibook-standalone-shell">
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.unibook-standalone {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      background: #090C14 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+    }
+    body.unibook-embed {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 390px !important;
+      height: 844px !important;
+      min-height: 844px !important;
+      overflow: hidden !important;
+    }
+    body.unibook-embed > div:first-child {
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+  <script id="unibook-embed-toggle">
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      function applyMode() {
+        if (document.body) {
+          document.body.className = isEmbed ? 'unibook-embed' : 'unibook-standalone';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+      } else {
+        applyMode();
+      }
+    })();
+  </script>
+</head>
+<body class="unibook-standalone">
+<div class="w-[390px] h-[844px] bg-bg-canvas rounded-[36px] shadow-[0_24px_60px_rgba(5,7,14,0.65)] overflow-hidden flex flex-col relative select-none border border-[#232B42]">
+<!-- Top Safe Area (54px strictly blank) -->
+<div class="w-full h-[54px] shrink-0 bg-transparent"></div>
+<!-- Top Navigation Bar (48px) -->
+<div class="h-12 px-margin flex items-center justify-between shrink-0 bg-bg-canvas">
+<button aria-label="Quay lại" type="button" class="w-11 h-11 rounded-full bg-[#151B2C] border border-[#232B42] shadow-[0_2px_8px_rgba(5,7,14,0.35)] flex items-center justify-center text-[#EDF0F7] flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
+<h2 class="font-screen-title text-[19px] font-bold text-on-surface">Thông báo</h2>
+<button class="h-11 px-2 flex items-center justify-center font-button-primary text-[13px] text-primary hover:text-brand-primary-pressed transition-colors">
+              Đọc tất cả
+            </button>
+</div>
+<!-- Filter Chips Scroll Area -->
+<div class="px-margin pt-space-xs pb-space-sm shrink-0">
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar py-0.5">
+<button class="shrink-0 h-9 px-3.5 rounded-full bg-[#596CAD] text-white font-badge-metadata text-[12.5px] font-bold shadow-sm">
+                Tất cả
+              </button>
+<button class="shrink-0 h-9 px-3.5 rounded-full bg-surface-card border border-[#232B42] text-on-surface font-badge-metadata text-[12.5px] font-medium shadow-sm tabular-nums">
+                Gợi ý kỳ tới (3)
+              </button>
+<button class="shrink-0 h-9 px-3.5 rounded-full bg-surface-card border border-[#232B42] text-on-surface font-badge-metadata text-[12.5px] font-medium shadow-sm">
+                Lịch hẹn &amp; Giao dịch
+              </button>
+<button class="shrink-0 h-9 px-3.5 rounded-full bg-surface-card border border-[#232B42] text-on-surface font-badge-metadata text-[12.5px] font-medium shadow-sm">
+                Hệ thống
+              </button>
+</div>
+</div>
+<!-- Notification Items List (4 Cards) -->
+<div class="flex-1 overflow-y-auto px-margin space-y-[10px] pb-space-md">
+<!-- Card 1: Khớp môn tự động (Unread) -->
+<div class="p-[14px] rounded-2xl bg-[#151B2C]/90 border border-[#2F3A57]/60 shadow-[0_4px_16px_rgba(5,7,14,0.35)] bg-gradient-to-r from-[#202945]/60 to-[#151B2C] cursor-pointer hover:shadow-md transition-shadow">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-full bg-brand-primary-soft flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-primary">auto_awesome</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-space-xs mb-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-brand-primary-soft text-primary font-badge-metadata text-[11px] font-bold">
+                      Gợi ý kỳ tới
+                    </span>
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="font-caption-timestamp text-caption-timestamp text-text-muted tabular-nums">5 phút trước</span>
+<span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+</div>
+</div>
+<p class="font-card-title text-[13.5px] font-bold text-on-surface leading-snug tabular-nums">
+                    Có 2 sách CO2003 mới khớp môn Kỳ 2 (2026–2027) vừa đăng 5 phút trước
+                  </p>
+<div class="mt-2 flex items-center gap-1 text-primary font-caption-timestamp text-[11px] font-semibold">
+<span>Xem ngay 2 giáo trình</span>
+<span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2: Nhắc lịch hẹn (Unread) -->
+<div class="p-[14px] rounded-2xl bg-[#151B2C]/90 border border-[#5E3C30]/60 shadow-[0_4px_16px_rgba(5,7,14,0.35)] bg-gradient-to-r from-[#2E201B]/60 to-[#151B2C] cursor-pointer hover:shadow-md transition-shadow">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-full bg-accent-peach-soft flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-badge-peach-text">event_available</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-space-xs mb-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-accent-peach-soft text-badge-peach-text font-badge-metadata text-[11px] font-bold">
+                      Lịch hẹn
+                    </span>
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="font-caption-timestamp text-caption-timestamp text-text-muted tabular-nums">30 phút trước</span>
+<span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+</div>
+</div>
+<p class="font-card-title text-[13.5px] font-bold text-on-surface leading-snug tabular-nums">
+                    Nhắc lịch hẹn nhận sách với Trần Hoàng Nam lúc 14:00 hôm nay tại Thư viện CS1
+                  </p>
+<div class="mt-2 flex items-center gap-1.5 text-badge-peach-text font-caption-timestamp text-[11px]">
+<span class="material-symbols-outlined text-[13px]">pin_drop</span>
+<span>Bàn tự học Tầng 2, CS1 Lý Thường Kiệt</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3: Thả tim giảm giá (Read) -->
+<div class="p-[14px] rounded-2xl bg-surface-card border border-[#232B42] shadow-[0_2px_10px_rgba(5,7,14,0.3)] cursor-pointer hover:shadow-md transition-shadow">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-full bg-accent-sand-soft flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-badge-sand-text">favorite</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-space-xs mb-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-accent-sand-soft text-badge-sand-text font-badge-metadata text-[11px] font-semibold">
+                      Giảm giá sách thả tim
+                    </span>
+<span class="font-caption-timestamp text-caption-timestamp text-text-muted tabular-nums">2 giờ trước</span>
+</div>
+<p class="font-body-regular text-[13px] text-text-secondary leading-snug">
+                    Sách Kiến trúc Máy tính bạn thả tim vừa giảm còn <span class="font-bold text-on-surface tabular-nums">40.000đ</span>
+</p>
+<div class="mt-1.5 flex items-center gap-2">
+<span class="line-through font-caption-timestamp text-[11px] text-text-muted tabular-nums">65.000đ</span>
+<span class="px-1.5 py-0.2 rounded bg-alert-bg text-alert-text font-caption-timestamp text-[10px] font-bold tabular-nums">-38%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 4: Báo cáo đã xử lý (Read) -->
+<div class="p-[14px] rounded-2xl bg-surface-card border border-[#232B42] shadow-[0_2px_10px_rgba(5,7,14,0.3)] cursor-pointer hover:shadow-md transition-shadow">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-full bg-accent-mint-soft flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-badge-mint-text">verified_user</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-space-xs mb-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-accent-mint-soft text-badge-mint-text font-badge-metadata text-[11px] font-semibold">
+                      An toàn • Đã xử lý
+                    </span>
+<span class="font-caption-timestamp text-caption-timestamp text-text-muted">Hôm qua</span>
+</div>
+<p class="font-body-regular text-[13px] text-text-secondary leading-snug">
+                    Báo cáo tài khoản Nguyễn Văn X đã được xử lý
+                  </p>
+<p class="font-caption-timestamp text-[11px] text-badge-mint-text mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+                    Đã đình chỉ vĩnh viễn theo chính sách trường
+                  </p>
+</div>
+</div>
+</div>
+<!-- Footer Link -->
+<div class="pt-space-sm text-center">
+<button class="font-button-primary text-[12.5px] font-semibold text-primary hover:underline inline-flex items-center gap-1">
+<span>Quản lý tùy chọn thông báo trong Cài đặt</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Bottom Safe Area (34px strictly blank) -->
+<div class="w-full h-[34px] shrink-0 bg-transparent"></div>
+</div>
+</body>
+</html>

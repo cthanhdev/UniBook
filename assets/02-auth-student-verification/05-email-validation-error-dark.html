@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniBook • Lỗi định dạng Email không phải .edu.vn</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        },
+        colors: {
+          canvas: '#0E121E',
+          primary: '#7B8FD1',
+          'primary-pressed': '#6579BD',
+          'primary-soft': '#202945',
+          'accent-cloud': '#7B8FD1',
+          'accent-peach': '#5E3C30',
+          'accent-peach-soft': '#2E201B',
+          'accent-peach-text': '#F2B69D',
+          'accent-mint': '#2A5947',
+          'accent-mint-soft': '#162B24',
+          'accent-mint-text': '#8ED4B0',
+          'accent-sand': '#594A2A',
+          'accent-sand-soft': '#2B2517',
+          'accent-sand-text': '#EDD59B',
+          'text-primary': '#EDF0F7',
+          'text-secondary': '#A6B0C9',
+          'text-muted': '#7C86A3',
+          'border-default': '#2F3A57',
+          'border-subtle': '#232B42',
+          'surface-subtle': '#1C2338',
+          'alert-bg': '#331719',
+          'alert-border': '#D94A4A',
+          'alert-text': '#FCA5A5'
+        },
+        boxShadow: {
+          'card': '0 4px 16px rgba(5, 7, 14, 0.45)',
+          'floating': '0 8px 24px rgba(5, 7, 14, 0.55)',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    background-color: #090C14;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #EDF0F7;
+    margin: 0;
+    padding: 0;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Soft ambient background radial glows */
+  .ambient-glow {
+    background: radial-gradient(circle at 10% 15%, rgba(123, 143, 209, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 90% 10%, rgba(232, 169, 144, 0.09) 0%, transparent 40%);
+  }
+</style>
+
+
+  <style id="unibook-standalone-shell">
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.unibook-standalone {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      background: #090C14 !important;
+      color: #EDF0F7 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+    }
+    body.unibook-embed {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 390px !important;
+      height: 844px !important;
+      min-height: 844px !important;
+      overflow: hidden !important;
+    }
+    body.unibook-embed > div:first-child {
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script id="unibook-embed-toggle">
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      function applyMode() {
+        if (document.body) {
+          document.body.className = isEmbed ? 'unibook-embed' : 'unibook-standalone';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+      } else {
+        applyMode();
+      }
+    })();
+  </script>
+</head>
+<body class="unibook-standalone">
+<div class="w-[390px] h-[844px] bg-[#0E121E] rounded-[36px] border border-[#232B42] shadow-xl relative overflow-hidden flex flex-col justify-between ambient-glow select-none">
+        
+        <!-- Top Safe Area Reservation: 54px (No content, background runs underneath) -->
+        <div class="w-full h-[54px] shrink-0 pointer-events-none"></div>
+
+        <!-- Navigation Bar (48px) -->
+        <div class="w-full h-[48px] px-4 flex items-center justify-between shrink-0">
+          <button class="w-11 h-11 rounded-full bg-[#151B2C] border border-[#232B42] shadow-[0_2px_8px_rgba(5,7,14,0.45)] flex items-center justify-center text-[#EDF0F7] flex-shrink-0 hover:bg-[#EDF0F7]/10 active:bg-[#EDF0F7]/15 transition-colors" aria-label="Quay lại">
+  <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
+          
+          <div class="h-[28px] px-3 rounded-full bg-[#202945] text-[#EDF0F7] text-[12px] font-semibold flex items-center border border-[#2F3A57]">
+            Bước 1/2
+          </div>
+        </div>
+
+        <!-- Scrollable Inner Body -->
+        <div class="w-full px-4 flex-1 flex flex-col justify-start overflow-y-auto pt-2 pb-6">
+          
+          <!-- Screen Title & Subtitle -->
+          <div class="mb-4">
+            <h2 class="text-[20px] leading-[28px] font-bold text-[#EDF0F7]">
+              Xác minh tài khoản sinh viên
+            </h2>
+            <p class="text-[14px] leading-[20px] text-[#A6B0C9] mt-1">
+              Giai đoạn đầu ưu tiên sinh viên cùng trường để đảm bảo cộng đồng trao đổi an toàn.
+            </p>
+          </div>
+
+          <!-- Dark Form Card -->
+          <div class="w-full bg-[#151B2C] rounded-[16px] border border-[#232B42] p-4 shadow-card flex flex-col gap-3.5 mb-3.5">
+            
+            <!-- Campus Selector -->
+            <div>
+              <label class="block text-[12px] leading-[16px] font-semibold text-[#EDF0F7] mb-1.5">
+                Trường đại học
+              </label>
+              <div class="w-full h-[48px] rounded-[12px] bg-[#1C2338] border border-[#232B42] px-3.5 flex items-center justify-between cursor-pointer">
+                <div class="flex items-center gap-2.5 truncate">
+                  <svg class="w-4 h-4 text-[#7B8FD1] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                  </svg>
+                  <span class="text-[14px] font-medium text-[#EDF0F7] truncate">ĐH Bách Khoa - ĐHQG TP.HCM</span>
+                </div>
+                <svg class="w-4 h-4 text-[#A6B0C9] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Email Input (Validation Error State) -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-[12px] leading-[16px] font-semibold text-[#EDF0F7]">
+                  Email sinh viên (.edu.vn)
+                </label>
+                <span class="text-[11px] font-medium text-[#FCA5A5] flex items-center gap-1">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                  Không hợp lệ
+                </span>
+              </div>
+
+              <!-- Input with 1.5px solid #D94A4A border -->
+              <div class="relative w-full">
+                <div class="w-full h-[48px] rounded-[12px] bg-[#151B2C] border-[1.5px] border-[#D94A4A] px-3.5 flex items-center justify-between shadow-sm">
+                  <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                    <svg class="w-4 h-4 text-[#FCA5A5] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2"/>
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                    </svg>
+                    <span class="text-[14px] font-medium text-[#EDF0F7] truncate">minhanh.sv22@gmail.com</span>
+                  </div>
+                  <button class="w-6 h-6 rounded-full bg-[#331719] text-[#FCA5A5] flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18"/>
+                      <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Inline Error Alert Box (12px radius, 10px padding, #331719 fill, 1px solid #D94A4A) -->
+              <div class="mt-2 w-full rounded-[12px] bg-[#331719] border border-[#D94A4A] p-2.5 flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-[#FCA5A5] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <p class="text-[12px] leading-[17px] font-medium text-[#FCA5A5]">
+                  Vui lòng dùng email do trường cấp (đuôi <span class="font-bold underline decoration-[#D94A4A]">.edu.vn</span>) để đảm bảo chỉ sinh viên mới tham gia được.
+                </p>
+              </div>
+            </div>
+
+            <!-- MSSV Field -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-[12px] leading-[16px] font-semibold text-[#EDF0F7]">
+                  Mã số sinh viên (MSSV)
+                </label>
+                <span class="text-[11px] font-medium text-[#A6B0C9]">Khóa K22</span>
+              </div>
+              <div class="w-full h-[48px] rounded-[12px] bg-[#151B2C] border border-[#2F3A57] px-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 text-[#A6B0C9] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                    <line x1="7" y1="8" x2="17" y2="8"/>
+                    <line x1="7" y1="12" x2="13" y2="12"/>
+                  </svg>
+                  <span class="text-[14px] font-medium text-[#EDF0F7] tabular-nums">2210482</span>
+                </div>
+                <span class="text-[11px] font-medium text-[#8ED4B0] bg-[#162B24] px-2 py-0.5 rounded-full">Hợp lệ</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Fallback Helper Card (Trường bạn chưa cấp email?) -->
+          <div class="w-full bg-[#1C2338] rounded-[14px] border border-[#2F3A57] p-3.5 flex flex-col gap-2.5">
+            <div class="flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-[#202945] text-[#7B8FD1] flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-[14px] leading-[19px] font-semibold text-[#EDF0F7]">
+                  Trường bạn chưa cấp email .edu.vn?
+                </h3>
+                <p class="text-[12px] leading-[17px] text-[#A6B0C9] mt-0.5">
+                  Bạn có thể dùng ảnh chụp Thẻ sinh viên hoặc Giấy báo trúng tuyển để kiểm duyệt thủ công.
+                </p>
+              </div>
+            </div>
+
+            <!-- Outline Button: Chụp ảnh Thẻ sinh viên để duyệt -->
+            <button class="w-full h-[44px] rounded-[12px] bg-[#151B2C] border-[1.5px] border-[#7B8FD1] text-[#7B8FD1] text-[13px] font-semibold flex items-center justify-center gap-2 hover:bg-[#202945] active:scale-[0.98] transition-all shadow-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              Chụp ảnh Thẻ sinh viên để duyệt
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Sticky Bottom CTA Area: Pinned 12px above 34px bottom safe area -->
+        <div class="w-full px-4 pt-2 pb-[12px] shrink-0">
+          <!-- Disabled Primary CTA Button (50% opacity, pointer-events none) -->
+          <button disabled class="w-full h-[48px] rounded-[14px] bg-[#596CAD] opacity-50 text-white text-[15px] font-semibold flex items-center justify-center cursor-not-allowed shadow-none">
+            Gửi mã xác minh (OTP)
+          </button>
+        </div>
+
+        <!-- Bottom Safe Area Reservation: 34px -->
+        <div class="w-full h-[34px] shrink-0 pointer-events-none"></div>
+
+      </div>
+</body>
+</html>

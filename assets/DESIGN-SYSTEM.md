@@ -9,6 +9,7 @@
 | Tài nguyên | Đường dẫn | Quy cách & Phạm vi sử dụng |
 | :--- | :--- | :--- |
 | **Master Vector App Icon** | [`unibook-logo.svg`](./unibook-logo.svg) | `1024 × 1024 px` — Squircle chuẩn iOS nền `#E8ECF7`, viền hairline `#D8DEEE`, tách 2 layer `#app-icon-bg` và `#emblem` (đám mây học thuật + sách mở). |
+| **Master Vector App Icon (Dark)** | [`unibook-logo-dark.svg`](./unibook-logo-dark.svg) | `1024 × 1024 px` — Cùng hình học với bản Light: `#app-icon-bg` nền `#1C2338` viền `#2F3A57`, `#cloud` nền `#202945` viền `#7B8FD1`, `#book-fill` `#151B2C`, `#book-outline`/`#book-spine` `#7B8FD1`, `#book-pages-accent`/`#bookmark-ribbon` `#E8A990`. |
 | **Raster Export (PNG)** | [`unibook-logo.png`](./unibook-logo.png) | `1024 × 1024 px` (RGBA) — Bản xuất kiểm tra app icon & store preview. |
 
 ### Quy tắc áp dụng thống nhất
@@ -213,3 +214,50 @@ Bảng tổng hợp 8 nhóm chuẩn hóa đã áp dụng xuyên suốt trên to�
 | **6** | **Canonical Back Button** | Lẫn `arrow_back_ios_new`, vùng chạm `< 44px` (`36px`/`40px`), và kiểu nút vuông `bg-black/5`. | Đồng bộ nút tròn trắng `44 × 44 px` (`w-11 h-11 rounded-full bg-white border-[#ECEFF7]`) + icon `arrow_back` `20px`. | `30 / 30` màn có Back |
 | **7** | **Numeric `tabular-nums`** | 34 màn hình hiển thị giá, `%`, sao, bộ đếm nhưng thiếu `tabular-nums`. | Bổ sung utility & gắn `tabular-nums` cho toàn bộ dữ liệu số. | `34` màn hình |
 | **8** | **Offline-First Covers** | 8 URL ảnh ngoài `lh3.googleusercontent.com` ở `03-08`, `04-05`, `04-06`. | Thay thế bằng thẻ bìa sách pastel CSS/HTML nội bộ — **100% Offline Ready**, `0` link ảnh ngoài. | `3` màn hình (8 ảnh) |
+
+---
+
+## 11. Chế độ Tối — Dark Mode (**Midnight Academic Ink & Slate**)
+
+> Hệ thống **Dark Mode** mở rộng toàn bộ **66 màn hình** (`*-dark.html`) với **100% layout parity** (giữ nguyên cấu trúc DOM, khung `390 × 844 px`, `rounded-[36px]`, Safe Area `54px`/`34px`, `Plus Jakarta Sans`, `tabular-nums`, `line-clamp-2`, `?embed=1`, và toàn bộ nội dung tiếng Việt). Tuyệt đối **không dùng `#000000`** (`#000`, `bg-black`, `text-black`).
+
+### 11.1. Bảng màu Dark Mode (Midnight Academic Ink & Slate)
+
+| Token | Light Mode | Dark Mode | Vai trò sử dụng |
+| :--- | :--- | :--- | :--- |
+| Standalone Bg (`body.unibook-standalone`) | `#EBF0F8` | `#090C14` | Nền trang bọc ngoài khi xem file đơn lẻ |
+| `--bg-canvas` (Level 0) | `#F7F8FC` | `#0E121E` | Nền màn hình chính (**Midnight Slate**) |
+| `--surface-card` (Level 1) | `#FFFFFF` | `#151B2C` | Nền thẻ nội dung, bottom sheet, input, card sách |
+| `--surface-subtle` (Level 1.5) | `#F0F3FA` | `#1C2338` | Nền thanh segment, ô tìm kiếm phụ, badge trung tính |
+| Sticky Glass (Level 2) | `rgba(255, 255, 255, 0.94)` | `rgba(21, 27, 44, 0.92)` | Sticky Header & Bottom Nav (`backdrop-filter: blur(16px)`) |
+| `--brand-cta` (Solid Buttons & FAB `+`) | `#596CAD` (`#485994` pressed) | `#596CAD` (`#485994` pressed) | Nút CTA chính đặc & nút `+` nổi trung tâm với chữ/icon `#FFFFFF` |
+| `--brand-primary` (Accent / Links / Focus) | `#596CAD` (`#485994` pressed) | `#7B8FD1` (`#6579BD` pressed) | Liên kết, tab active, icon nhấn mạnh, viền focus trên nền tối |
+| `--brand-primary-soft` | `#E8ECF7` | `#202945` | Nền chip đã chọn, nút phụ, tag mã môn học |
+| `--text-primary` | `#1E2438` | `#EDF0F7` | Chữ chính, tiêu đề, giá tiền, icon chính |
+| `--text-secondary` | `#5A627A` | `#A6B0C9` | Phụ đề, mô tả, metadata |
+| `--text-muted` | `#6E768F` | `#7C86A3` | Placeholder, timestamp, nhãn tab chưa chọn |
+| `--border-subtle` | `#ECEFF7` | `#232B42` | Viền hairline `1px` quanh viewport, card và Bottom Nav |
+| `--border-default` | `#D8DEEE` | `#2F3A57` | Viền input, nút outline, thanh phân cách nhấn |
+| `--overlay-light` | `rgba(30, 36, 56, 0.05)` – `0.10` | `rgba(237, 240, 247, 0.06)` – `0.12` | Hiệu ứng hover/active tinh tế |
+| `--overlay-scrim` | `rgba(30, 36, 56, 0.30)` – `0.60` | `rgba(7, 9, 16, 0.72)` | Lớp nền tối mờ phía sau Bottom Sheet / Modal |
+
+### 11.2. Semantic Pairs (Dark Mode)
+
+| Nhóm ngữ nghĩa | Nền (Background) | Chữ (Text) | Icon / Viền nhấn | Ngữ cảnh sử dụng |
+| :--- | :--- | :--- | :--- | :--- |
+| **Mint (Xác minh & An toàn)** | `#162B24` | `#8ED4B0` | `#2A5947` | Huy hiệu Đã xác minh SV, hoàn tất giao dịch, trạng thái an toàn |
+| **Peach (Quà kèm & Đổi sách)** | `#2E201B` | `#F2B69D` | `#5E3C30` | Đồ tặng kèm, Đã đổi sách, badge chưa đọc, trạng thái offline cache |
+| **Sand (Highlight & Nháp)** | `#2B2517` | `#EDD59B` | `#594A2A` | Trang đã highlight, ghi chú sách, bản nháp ngoại tuyến, empty accent |
+| **Alert (Level 3 Anti-Scam)** | `#331719` | `#FCA5A5` | `#D94A4A` | Lá chắn Anti-Scam, báo cáo vi phạm, lỗi xác thực, nút hủy/xóa |
+
+### 11.3. Quy chuẩn Thành phần, Logo & Tài nguyên Dark Mode
+- **Logo Dark (`../unibook-logo-dark.svg`):** Đồng bộ hình học 1:1 với `unibook-logo.svg`, sử dụng `#app-icon-bg` (`#1C2338` / viền `#2F3A57`), `#cloud` (`#202945` / viền `#7B8FD1`), `#book-fill` (`#151B2C`), `#book-outline` & `#book-spine` (`#7B8FD1`), `#book-pages-accent` & `#bookmark-ribbon` (`#E8A990`).
+- **Elevation Dark Mode:**
+  - *Level 0 (Canvas Base):* `#0E121E` (trên Splash/Onboarding dùng radial glow rất nhẹ `rgba(123, 143, 209, 0.14)` và `rgba(232, 169, 144, 0.09)`).
+  - *Level 1 (Cards):* `#151B2C`, viền `1px solid #232B42`, bóng `0 4px 16px rgba(5, 7, 14, 0.35)`.
+  - *Level 2 (Sticky Headers & Bottom Nav):* `rgba(21, 27, 44, 0.92)` + `backdrop-filter: blur(16px)`, viền `#232B42`, bóng ngược `0 -4px 20px rgba(5, 7, 14, 0.45)`.
+  - *Level 3 (Anti-Scam & Floating CTA):* Cảnh báo nền `#331719`, viền `1.5px solid #D94A4A`, chữ `#FCA5A5`; nút nổi `+` giữ `#596CAD` với bóng `0 6px 16px rgba(89, 108, 173, 0.35)`.
+- **Canonical Back Button & Bottom Nav:** Back Button dùng `bg-[#151B2C] border-[#232B42] text-[#EDF0F7]`; Bottom Nav dùng tab active `#7B8FD1`, inactive `#7C86A3`, nút `+` giữ `bg-[#596CAD] text-white`.
+- **Offline-First Book Covers (Dark):** Đổi sang các mặt bìa tối (`#1E2740`, `#192D26`, `#2F221D`, `#2C2618`, `#151B2C`) kèm viền `#2F3A57` và chữ `#EDF0F7` / `#A6B0C9`.
+- **Trình soi Highlight (`04-book-detail-transparency/02-highlight-page-inspector-dark.html`):** Giữ nguyên vùng soi ảnh chống chói `#1E2438`, cập nhật outer standalone `#090C14`, viền `#232B42` và drawer/panel `#151B2C`.
+- **Quy ước file & Thư viện xem trước (`index.html`):** Mỗi màn hình có 1 file Light (`*.html`) và 1 file Dark (`*-dark.html`) trong cùng thư mục `01-`..`08-` (tổng `66 Light + 66 Dark = 132` file HTML). `index.html` cung cấp bộ chuyển **Sáng / Tối / So sánh (2-up)** trực tiếp trên thanh header cố định.

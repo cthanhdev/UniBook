@@ -1,16 +1,20 @@
-# UniBook UI Design Kit — 66 Màn hình Độc lập (`390 × 844 px`)
+# UniBook UI Design Kit — 66 Màn hình Độc lập (Light & Dark • `390 × 844 px`)
 
-> **Phiên bản Unified Design System v2.0 (Academic Cloud & Ink) • 100% Offline Ready**
+> **Phiên bản Unified Design System v2.0 (Academic Cloud & Ink + Midnight Academic Ink & Slate) • 100% Offline Ready**
 
-Thư mục này chứa toàn bộ **66 màn hình giao diện độc lập** thuộc 8 phân hệ của ứng dụng di động **UniBook Campus Exchange**, đã được đồng bộ hóa 100% theo tiêu chuẩn **UniBook Design System v2.0**:
-- **Bảng màu hợp nhất:** `--brand-primary: #596CAD`, `--text-primary: #1E2438`, tuyệt đối không dùng đen thuần `#000000`.
-- **Khung & Điều hướng chuẩn hóa:** Toàn bộ 66 màn hình thống nhất viewport `390 × 844 px` (`rounded-[36px]`, Safe Area `54px` trên / `34px` dưới), Canonical Back Button `44 × 44 px` (`arrow_back`), và Canonical 5-Tab Bottom Navigation Bar (`explore`, `auto_awesome`, `add`, `chat_bubble`/`chat_bubble_outline`, `person`).
-- **100% Offline-Ready Assets:** Sử dụng logo vector nội bộ [`unibook-logo.svg`](./unibook-logo.svg) và thẻ bìa giáo trình pastel CSS/HTML cục bộ — **0 URL ảnh ngoài có nguy cơ hết hạn** khi mở ngoại tuyến hoặc import Figma.
+Thư mục này chứa toàn bộ **66 màn hình giao diện độc lập** (mỗi màn hình gồm 1 bản Sáng `*.html` và 1 bản Tối `*-dark.html` đối xứng — tổng **132 file HTML**) thuộc 8 phân hệ của ứng dụng di động **UniBook Campus Exchange**, đã được đồng bộ hóa 100% theo tiêu chuẩn **UniBook Design System v2.0**:
+- **Bảng màu hợp nhất (Light & Dark):**
+  - *Light Mode (Academic Cloud & Ink):* `--brand-primary: #596CAD`, `--text-primary: #1E2438`, nền `#F7F8FC` / `#FFFFFF`.
+  - *Dark Mode (Midnight Academic Ink & Slate):* nền `#0E121E` / `#151B2C`, chữ `#EDF0F7`, brand CTA `#596CAD`, brand accent `#7B8FD1` — tuyệt đối không dùng đen thuần `#000000`.
+- **Khung & Điều hướng chuẩn hóa:** Toàn bộ 66 màn hình (Light & Dark) thống nhất viewport `390 × 844 px` (`rounded-[36px]`, Safe Area `54px` trên / `34px` dưới), Canonical Back Button `44 × 44 px` (`arrow_back`), và Canonical 5-Tab Bottom Navigation Bar (`explore`, `auto_awesome`, `add`, `chat_bubble`/`chat_bubble_outline`, `person`).
+- **100% Offline-Ready Assets:** Sử dụng logo vector nội bộ [`unibook-logo.svg`](./unibook-logo.svg) (Light), [`unibook-logo-dark.svg`](./unibook-logo-dark.svg) (Dark), và thẻ bìa giáo trình CSS/HTML cục bộ — **0 URL ảnh ngoài có nguy cơ hết hạn** khi mở ngoại tuyến hoặc import Figma.
 
 ## Cách xem & sử dụng để thiết kế UI
-1. **Mở thư viện xem nhanh toàn bộ 66 màn hình:** Mở trực tiếp file [`index.html`](./index.html) bằng Chrome / Edge / Live Server để duyệt theo 8 phân hệ, tìm kiếm, lọc theo 9 trạng thái (`Core`, `Modal`, `Success`, `Loading`, `Skeleton`, `Empty`, `Error`, `Safety`, `Offline`) và xem trước ở tỷ lệ `55%` / `70%` / `100%`.
-2. **Mở riêng từng màn hình / Import vào Figma:** Mở bất kỳ file `.html` nào trong các thư mục `01-` đến `08-`, hoặc thêm `?embed=1` vào cuối URL để xuất khung sạch đúng `390 × 844 px` cho plugin *Figma `html.to.design`*.
-3. **Tài liệu quy chuẩn v2.0:** Xem chi tiết toàn bộ tokens, typography (`Plus Jakarta Sans` + `tabular-nums`), ma trận trạng thái và nhật ký đồng bộ tại [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md).
+1. **Mở thư viện xem nhanh toàn bộ 66 màn hình (Light / Dark / So sánh 2-up):** Mở trực tiếp file [`index.html`](./index.html) bằng Chrome / Edge / Live Server để chuyển đổi giữa **Sáng / Tối / So sánh (2-up)** trên thanh header, duyệt theo 8 phân hệ, tìm kiếm, lọc theo 9 trạng thái (`Core`, `Modal`, `Success`, `Loading`, `Skeleton`, `Empty`, `Error`, `Safety`, `Offline`) và xem trước ở tỷ lệ `55%` / `70%` / `100%`.
+2. **Mở riêng từng màn hình / Import vào Figma:** Mở bất kỳ file `.html` (Sáng) hoặc `*-dark.html` (Tối) nào trong các thư mục `01-` đến `08-`, hoặc thêm `?embed=1` vào cuối URL để xuất khung sạch đúng `390 × 844 px` cho plugin *Figma `html.to.design`*.
+3. **Tài liệu quy chuẩn v2.0 & Dark Mode:** Xem chi tiết toàn bộ tokens Light & Dark, typography (`Plus Jakarta Sans` + `tabular-nums`), ma trận trạng thái và nhật ký đồng bộ tại [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md).
+
+> **Quy ước file Dark Mode:** Mỗi file `*.html` trong bảng danh mục bên dưới đều có bản Dark Mode tương ứng nằm cùng thư mục với hậu tố `-dark.html` (ví dụ: `01-animated-brand-splash.html` ↔ `01-animated-brand-splash-dark.html`).
 
 ---
 
