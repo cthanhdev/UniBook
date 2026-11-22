@@ -1,17 +1,20 @@
 # UniBook UI Design Kit — 66 Màn hình Độc lập (`390 × 844 px`)
 
-Bộ thư viện UI tách độc lập từ Google Stitch Project [`13414493714440656526`](https://stitch.google.com/projects/13414493714440656526) (**UniBook Mobile Design System** — Hệ thống **Academic Cloud & Ink**, font **Plus Jakarta Sans**, bộ icon **Material Symbols Outlined**).
+> **Phiên bản Unified Design System v2.0 (Academic Cloud & Ink) • 100% Offline Ready**
 
-## Hướng dẫn sử dụng để thiết kế UI & Import Figma
-1. **Duyệt toàn bộ giao diện trực quan:** Mở trực tiếp file [`index.html`](./index.html) bằng Chrome / Edge / Live Server để xem lưới thu nhỏ toàn bộ 66 màn hình, lọc theo phân hệ hoặc trạng thái (`Core`, `Modal`, `Success`, `Loading`, `Skeleton`, `Empty`, `Error`, `Safety`, `Offline`), đổi tỷ lệ phóng (`55% / 70% / 100%`) và sao chép nhanh đường dẫn.
-2. **Xem riêng từng màn hình / Đưa vào Figma (`html.to.design`):** Mở bất kỳ file `.html` nào trong `01-` đến `08-`. Thêm tham số `?embed=1` vào cuối URL (ví dụ `03-discovery-recommendations/01-home-explore-feed.html?embed=1`) để loại bỏ nền ngoài và bóng đổ khung, xuất đúng kích thước sát viền **`390 × 844 px`** giúp import thẳng vào Figma chuẩn frame iOS.
-3. **Quy chuẩn Design Tokens & Logo:** Xem [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md), vector logo [`unibook-logo.svg`](./unibook-logo.svg) và bản PNG [`unibook-logo.png`](./unibook-logo.png).
+Thư mục này chứa toàn bộ **66 màn hình giao diện độc lập** thuộc 8 phân hệ của ứng dụng di động **UniBook Campus Exchange**, đã được đồng bộ hóa 100% theo tiêu chuẩn **UniBook Design System v2.0**:
+- **Bảng màu hợp nhất:** `--brand-primary: #596CAD`, `--text-primary: #1E2438`, tuyệt đối không dùng đen thuần `#000000`.
+- **Khung & Điều hướng chuẩn hóa:** Toàn bộ 66 màn hình thống nhất viewport `390 × 844 px` (`rounded-[36px]`, Safe Area `54px` trên / `34px` dưới), Canonical Back Button `44 × 44 px` (`arrow_back`), và Canonical 5-Tab Bottom Navigation Bar (`explore`, `auto_awesome`, `add`, `chat_bubble`/`chat_bubble_outline`, `person`).
+- **100% Offline-Ready Assets:** Sử dụng logo vector nội bộ [`unibook-logo.svg`](./unibook-logo.svg) và thẻ bìa giáo trình pastel CSS/HTML cục bộ — **0 URL ảnh ngoài có nguy cơ hết hạn** khi mở ngoại tuyến hoặc import Figma.
 
-> **Ghi chú lọc trùng:** Project gốc trên Stitch có 26 item trên canvas, trong đó gồm 4 ảnh PNG asset rời và 4 board phiên bản V1 cũ bị trùng lặp (`3dcc82a2`, `4ef73ebb`, `c290c2f1`, `b70ac24f`). Bộ thư viện này giữ trọn **18 board chuẩn mới nhất** và tách thành **66 màn hình độc lập** không trùng lặp.
+## Cách xem & sử dụng để thiết kế UI
+1. **Mở thư viện xem nhanh toàn bộ 66 màn hình:** Mở trực tiếp file [`index.html`](./index.html) bằng Chrome / Edge / Live Server để duyệt theo 8 phân hệ, tìm kiếm, lọc theo 9 trạng thái (`Core`, `Modal`, `Success`, `Loading`, `Skeleton`, `Empty`, `Error`, `Safety`, `Offline`) và xem trước ở tỷ lệ `55%` / `70%` / `100%`.
+2. **Mở riêng từng màn hình / Import vào Figma:** Mở bất kỳ file `.html` nào trong các thư mục `01-` đến `08-`, hoặc thêm `?embed=1` vào cuối URL để xuất khung sạch đúng `390 × 844 px` cho plugin *Figma `html.to.design`*.
+3. **Tài liệu quy chuẩn v2.0:** Xem chi tiết toàn bộ tokens, typography (`Plus Jakarta Sans` + `tabular-nums`), ma trận trạng thái và nhật ký đồng bộ tại [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md).
 
 ---
 
-## Danh mục 66 màn hình theo 8 phân hệ
+## Cấu trúc thư mục theo 8 phân hệ (66 màn hình)
 
 ### 01. Brand Splash & Onboarding (`01-splash-onboarding/` — 5 màn hình)
 Màn hình khởi chạy thương hiệu có hiệu ứng (Animated Splash) và chuỗi giới thiệu 3 bước (Onboarding Carousel).
@@ -25,7 +28,7 @@ Màn hình khởi chạy thương hiệu có hiệu ứng (Animated Splash) và 
 | 5 | [`05-onboarding-3-campus-verify.html`](./01-splash-onboarding/05-onboarding-3-campus-verify.html) | Onboarding 3/3: Sẵn sàng kết nối & Cấp quyền | `Core` | Xin quyền thông báo gợi ý sách kỳ mới & điều hướng sang Xác minh sinh viên |
 
 ### 02. Onboarding & Xác minh Sinh viên (`02-auth-student-verification/` — 11 màn hình)
-Chào mừng, đăng ký email .edu.vn / MSSV, OTP, dự phòng chụp Thẻ SV, đăng nhập lại, ngoại tuyến & xử lý lỗi.
+Chào mừng, đăng ký email `.edu.vn` / MSSV, OTP, dự phòng chụp Thẻ SV, đăng nhập lại, ngoại tuyến & xử lý lỗi.
 
 | STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
 | :---: | :--- | :--- | :---: | :--- |
