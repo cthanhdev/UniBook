@@ -261,3 +261,10 @@ Bảng tổng hợp 8 nhóm chuẩn hóa đã áp dụng xuyên suốt trên to�
 - **Offline-First Book Covers (Dark):** Đổi sang các mặt bìa tối (`#1E2740`, `#192D26`, `#2F221D`, `#2C2618`, `#151B2C`) kèm viền `#2F3A57` và chữ `#EDF0F7` / `#A6B0C9`.
 - **Trình soi Highlight (`04-book-detail-transparency/02-highlight-page-inspector-dark.html`):** Giữ nguyên vùng soi ảnh chống chói `#1E2438`, cập nhật outer standalone `#090C14`, viền `#232B42` và drawer/panel `#151B2C`.
 - **Quy ước file & Thư viện xem trước (`index.html`):** Mỗi màn hình có 1 file Light (`*.html`) và 1 file Dark (`*-dark.html`) đặt song song tại `screens/light/01-..08-` và `screens/dark/01-..08-` (logo trong `brand/`, tài liệu trong `docs/`) (tổng `66 Light + 66 Dark = 132` file HTML). `index.html` cung cấp bộ chuyển **Sáng / Tối / So sánh (2-up)** trực tiếp trên thanh header cố định.
+
+---
+
+## 12. Bộ SVG Icon Chuẩn hóa (**Apple HIG × UniBook SVG System**)
+
+- **Đường dẫn:** [`assets/icons/`](../icons/index.html) (`120` UI icons trong `icons/svg/`, `6` semantic icons trong `icons/semantic/`, `icons/manifest.json`, và gallery `icons/index.html`).
+- **Quy cách:** Lưới `24 × 24 px` (`2px` safe padding theo Apple HIG), nét `1.75px` bo tròn (`round` cap/join), màu mặc định `color="#1E2438"` (Deep Navy Ink, không dùng `#000000`), cấu trúc 3 lớp (`#shadow` dịch `dy="0.85"` `#0E121E` `12%`, `#tint` `14%`, `#icon`) tương thích hoàn toàn với `flutter_svg` trên iOS/Android, Web và Figma.
