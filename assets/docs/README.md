@@ -7,7 +7,7 @@ Thư mục này chứa toàn bộ **76 màn hình giao diện độc lập** (m�
   - *Light Mode (Academic Cloud & Ink):* `--brand-primary: #596CAD`, `--text-primary: #1E2438`, nền `#F7F8FC` / `#FFFFFF`.
   - *Dark Mode (Midnight Academic Ink & Slate):* nền `#0E121E` / `#151B2C`, chữ `#EDF0F7`, brand CTA `#596CAD`, brand accent `#7B8FD1` — tuyệt đối không dùng đen thuần `#000000`.
 - **Khung & Điều hướng chuẩn hóa:** Toàn bộ 76 màn hình (Light & Dark) thống nhất viewport `390 × 844 px` (`rounded-[36px]`, Safe Area `54px` trên / `34px` dưới), Canonical Back Button `44 × 44 px` (`arrow_back`), và Canonical 5-Tab Bottom Navigation Bar (`explore`, `auto_awesome`, `add`, `chat_bubble`/`chat_bubble_outline`, `person`).
-- **100% Offline-Ready Assets:** Sử dụng logo vector nội bộ [`unibook-logo.svg`](../brand/unibook-logo.svg) (Light), [`unibook-logo-dark.svg`](../brand/unibook-logo-dark.svg) (Dark), và thẻ bìa giáo trình CSS/HTML cục bộ — **0 URL ảnh ngoài có nguy cơ hết hạn** khi mở ngoại tuyến hoặc import Figma.
+- **100% Offline-Ready Assets:** Sử dụng logo vector nội bộ [`unibook-logo.svg`](../brand/unibook-logo.svg) (Light), [`unibook-logo-dark.svg`](../brand/unibook-logo-dark.svg) (Dark), bộ **144 SVG Icons** tại [`assets/icons/`](../icons/index.html) (`138` UI icons + `6` semantic icons), ảnh tổng hợp [`unibook-ui-showcase.png`](../unibook-ui-showcase.png) (`3840 × 8475 px`, đầy đủ `76` cặp Sáng/Tối = `152` màn hình), và thẻ bìa giáo trình CSS/HTML cục bộ — **0 URL ảnh ngoài có nguy cơ hết hạn** khi mở ngoại tuyến hoặc import Figma.
 
 ## Cách xem & sử dụng để thiết kế UI
 1. **Mở thư viện xem nhanh toàn bộ 76 màn hình (Light / Dark / So sánh 2-up):** Mở trực tiếp file [`index.html`](../index.html) bằng Chrome / Edge / Live Server để chuyển đổi giữa **Sáng / Tối / So sánh (2-up)** trên thanh header, duyệt theo 8 phân hệ, tìm kiếm, lọc theo 9 trạng thái (`Core`, `Modal`, `Success`, `Loading`, `Skeleton`, `Empty`, `Error`, `Safety`, `Offline`) và xem trước ở tỷ lệ `55%` / `70%` / `100%`.
@@ -20,9 +20,11 @@ Thư mục này chứa toàn bộ **76 màn hình giao diện độc lập** (m�
 
 ```text
 assets/
-├── index.html                 # Gallery Sáng / Tối / So sánh (2-up)
+├── index.html                 # Gallery Sáng / Tối / So sánh (2-up) — 76 màn hình
+├── unibook-ui-showcase.png    # Poster tổng hợp 76 cặp Light/Dark = 152 màn hình (3840 × 8475 px)
 ├── brand/                     # unibook-logo.svg, unibook-logo-dark.svg, unibook-logo.png
 ├── docs/                      # DESIGN-SYSTEM.md, README.md
+├── icons/                     # 138 UI icons (svg/) + 6 semantic icons (semantic/), manifest.json, index.html
 └── screens/
     ├── light/                 # 76 màn hình Light (*.html)
     │   ├── 01-splash-onboarding/ … 08-notifications-settings-reviews/

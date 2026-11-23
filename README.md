@@ -5,7 +5,7 @@ Bộ thư viện UI tách độc lập từ Google Stitch Project [`134144937144
 ## Hướng dẫn sử dụng để thiết kế UI & Import Figma
 1. **Duyệt toàn bộ giao diện trực quan (Sáng / Tối / So sánh 2-up):** Mở trực tiếp file [`index.html`](./assets/index.html) bằng Chrome / Edge / Live Server để chuyển đổi chế độ **Sáng / Tối / So sánh (2-up)** trên header, xem lưới thu nhỏ toàn bộ 76 màn hình (76 Light `*.html` + 76 Dark `*-dark.html` = **152 file HTML**), lọc theo phân hệ hoặc trạng thái (`Core`, `Modal`, `Success`, `Loading`, `Skeleton`, `Empty`, `Error`, `Safety`, `Offline`), đổi tỷ lệ phóng (`55% / 70% / 100%`) và sao chép nhanh đường dẫn.
 2. **Xem riêng từng màn hình / Đưa vào Figma (`html.to.design`):** Mở bất kỳ file `.html` (Light) hoặc `*-dark.html` (Dark) nào trong `assets/screens/light/<phân hệ>/` hoặc `assets/screens/dark/<phân hệ>/`. Thêm tham số `?embed=1` vào cuối URL (ví dụ `assets/screens/light/03-discovery-recommendations/01-home-explore-feed.html?embed=1` hoặc `assets/screens/dark/03-discovery-recommendations/01-home-explore-feed-dark.html?embed=1`) để loại bỏ nền ngoài và bóng đổ khung, xuất đúng kích thước sát viền **`390 × 844 px`** giúp import thẳng vào Figma chuẩn frame iOS.
-3. **Quy chuẩn Design Tokens & Logo:** Xem [`DESIGN-SYSTEM.md`](./assets/docs/DESIGN-SYSTEM.md), vector logo Light [`unibook-logo.svg`](./assets/brand/unibook-logo.svg), vector logo Dark [`unibook-logo-dark.svg`](./assets/brand/unibook-logo-dark.svg) và bản PNG [`unibook-logo.png`](./assets/brand/unibook-logo.png).
+3. **Quy chuẩn Design Tokens, SVG Icons & Poster tổng hợp:** Xem [`DESIGN-SYSTEM.md`](./assets/docs/DESIGN-SYSTEM.md), vector logo Light [`unibook-logo.svg`](./assets/brand/unibook-logo.svg), vector logo Dark [`unibook-logo-dark.svg`](./assets/brand/unibook-logo-dark.svg), bản PNG [`unibook-logo.png`](./assets/brand/unibook-logo.png), thư viện **144 SVG Icons** chuẩn Apple HIG (`138` UI + `6` Semantic) tại [`assets/icons/index.html`](./assets/icons/index.html), và ảnh tổng hợp [`unibook-ui-showcase.png`](./assets/unibook-ui-showcase.png) (`3840 × 8475 px`, `76` cặp Sáng/Tối = `152` màn hình).
 
 > **Quy ước file Dark Mode:** Mỗi file `*.html` trong danh mục 76 màn hình dưới đây đều có bản Dark Mode đối xứng nằm tại `assets/screens/dark/<cùng phân hệ>/` mang hậu tố `-dark.html` (ví dụ `01-animated-brand-splash-dark.html`).
 
@@ -15,9 +15,11 @@ Bộ thư viện UI tách độc lập từ Google Stitch Project [`134144937144
 
 ```text
 assets/
-├── index.html                 # Gallery Sáng / Tối / So sánh (2-up)
+├── index.html                 # Gallery Sáng / Tối / So sánh (2-up) — 76 màn hình
+├── unibook-ui-showcase.png    # Poster tổng hợp 76 cặp Light/Dark = 152 màn hình (3840 × 8475 px)
 ├── brand/                     # unibook-logo.svg, unibook-logo-dark.svg, unibook-logo.png
 ├── docs/                      # DESIGN-SYSTEM.md, README.md
+├── icons/                     # 138 UI icons (svg/) + 6 semantic icons (semantic/), manifest.json, index.html
 └── screens/
     ├── light/                 # 76 màn hình Light (*.html)
     │   ├── 01-splash-onboarding/ … 08-notifications-settings-reviews/

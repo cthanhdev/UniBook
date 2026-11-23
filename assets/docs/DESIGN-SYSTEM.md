@@ -1,6 +1,6 @@
 # UniBook Design System v2.0 — Unified Academic Cloud & Ink
 
-> Tiêu chuẩn giao diện hợp nhất phiên bản **v2.0** cho toàn bộ **66 màn hình độc lập (`390 × 844 px`)** của ứng dụng di động **UniBook Campus Exchange** (nguồn gốc Stitch Project `13414493714440656526`, đã chuẩn hóa đồng bộ 100% token, thành phần điều hướng và tài nguyên ngoại tuyến).
+> Tiêu chuẩn giao diện hợp nhất phiên bản **v2.0** cho toàn bộ **76 màn hình độc lập (`390 × 844 px` — 76 Light + 76 Dark = 152 file HTML)** của ứng dụng di động **UniBook Campus Exchange** (nguồn gốc Stitch Project `13414493714440656526` và bộ mở rộng Anti-Stuck & Rollback, đã chuẩn hóa đồng bộ 100% token, thành phần điều hướng và tài nguyên ngoại tuyến).
 
 ---
 
@@ -34,7 +34,7 @@
 ## 3. Bảng màu Chuẩn (Unified Color Tokens)
 
 > [!IMPORTANT]
-> Phiên bản **v2.0** hợp nhất toàn bộ 66 màn hình về một cặp màu thương hiệu & mực chính duy nhất: **`--brand-primary: #596CAD`** (thay thế hoàn toàn alias Stitch M3 `#405393`) và **`--text-primary: #1E2438`** (thay thế hoàn toàn `#151b2e`).
+> Phiên bản **v2.0** hợp nhất toàn bộ **76 màn hình** (152 file HTML Light & Dark) về một cặp màu thương hiệu & mực chính duy nhất: **`--brand-primary: #596CAD`** (thay thế hoàn toàn alias Stitch M3 `#405393`) và **`--text-primary: #1E2438`** (thay thế hoàn toàn `#151b2e`).
 
 ### 3.1. Canvas, Surface & Brand
 
@@ -100,17 +100,17 @@ Font duy nhất trên toàn ứng dụng: **`Plus Jakarta Sans`** (`400`, `500`,
   font-variant-numeric: tabular-nums;
 }
 ```
-Áp dụng bắt buộc trên **tất cả 66 màn hình** cho: giá tiền (`45.000đ`, `0đ`, `±15.000đ`), `%` độ mới (`92%`, `85%`), điểm sao (`4.9★`), MSSV (`2112345`), mã vận đơn/hồ sơ (`#UB-902`), đếm ngược OTP (`01:59`), số trang highlight (`tr. 42–48`), và mọi bộ đếm số lượng.
+Áp dụng bắt buộc trên **tất cả 76 màn hình** cho: giá tiền (`45.000đ`, `0đ`, `±15.000đ`), `%` độ mới (`92%`, `85%`), điểm sao (`4.9★`), MSSV (`2112345`), mã vận đơn/hồ sơ (`#UB-902`), đếm ngược OTP/lockout (`01:59`), hoàn tác `8s` / hạn Thùng rác `30 ngày`, số trang highlight (`tr. 42–48`), và mọi bộ đếm số lượng.
 
 ---
 
 ## 5. Khung Viewport, Safe Area & Bo góc (Layout & Geometry)
 
 - **Kích thước Viewport chuẩn:** `390 × 844 px` (iOS Portrait).
-- **Khung ngoài thống nhất (66/66 màn hình):** `rounded-[36px]` + viền hairline `border border-[#ECEFF7]` (bỏ hoàn toàn các biến thể cũ `28px` / `32px` / `40px`).
+- **Khung ngoài thống nhất (76/76 màn hình):** `rounded-[36px]` + viền hairline `border border-[#ECEFF7]` (bỏ hoàn toàn các biến thể cũ `28px` / `32px` / `40px`).
 - **Vùng an toàn (Safe Areas):**
-  - **Top Safe Area:** `54px` (`h-[54px]` / `pt-[54px]`) — kể cả trên các màn hình có backdrop dim của Bottom Sheet (`05-08`, `06-09`). Không đặt nút tương tác hoặc chữ quan trọng vào vùng này.
-  - **Bottom Safe Area:** `34px` (`h-[34px]` / `pb-[34px]`) — bắt buộc hiện diện trên toàn bộ 66 màn hình (bao gồm các màn hình có Bottom Nav hoặc Modal tiến trình).
+  - **Top Safe Area:** `54px` (`h-[54px]` / `pt-[54px]`) — kể cả trên các màn hình có backdrop dim của Bottom Sheet (`02-13`, `05-08`, `06-09`, `06-14`, `06-16`). Không đặt nút tương tác hoặc chữ quan trọng vào vùng này.
+  - **Bottom Safe Area:** `34px` (`h-[34px]` / `pb-[34px]`) — bắt buộc hiện diện trên toàn bộ 76 màn hình (bao gồm các màn hình có Bottom Nav, sticky action bar hoặc Modal tiến trình).
 - **Chế độ Figma `?embed=1`:** Mọi màn hình HTML hỗ trợ tham số `?embed=1` giúp loại bỏ nền padding ngoài và giữ khung sạch đúng `390 × 844 px` để chụp màn hình hoặc import trực tiếp qua plugin **Figma `html.to.design`**.
 - **Lề ngang & Vùng chạm:**
   - Lề màn hình chính: `16px` (`px-4`); khoảng cách cột lưới sách: `12px` (`gap-3`).
@@ -129,8 +129,8 @@ Font duy nhất trên toàn ứng dụng: **`Plus Jakarta Sans`** (`400`, `500`,
 
 ## 6. Thành phần Điều hướng Chuẩn hóa (Standardized Navigation)
 
-### 6.1. Canonical Back Button (Nút Quay lại chuẩn — 30/30 màn hình)
-Mọi màn hình con có nút quay lại đều dùng chung 1 đặc tả duy nhất:
+### 6.1. Canonical Back Button (Nút Quay lại chuẩn — `43/43` màn hình có nút Back)
+Mọi màn hình con có nút quay lại (`36` màn hình nền tảng + `7` màn hình mở rộng `02-12`, `04-07`, `05-11`, `06-13`, `06-15`, `08-05`, `08-06`; tổng `43` màn hình) đều dùng chung 1 đặc tả duy nhất:
 - **Kích thước:** `44 × 44 px` (`w-11 h-11`) — đạt chuẩn Touch Target tối thiểu (loại bỏ các bản cũ `36px`/`40px`).
 - **Hình dáng & Màu sắc:** `rounded-full bg-white border border-[#ECEFF7] shadow-xs flex items-center justify-center text-[#1E2438]`.
 - **Icon:** Material Symbols Outlined **`arrow_back`** kích thước `20px` (`text-[20px]`) — loại bỏ hoàn toàn `arrow_back_ios_new`.
@@ -160,7 +160,7 @@ Mọi màn hình con có nút quay lại đều dùng chung 1 đặc tả duy nh
 
 ## 7. Chính sách Tài nguyên Ngoại tuyến (Offline-First Asset Policy)
 
-Để toàn bộ **66 màn hình** hiển thị nhất quán **100% khi không có mạng** và **không bao giờ gặp lỗi ảnh chết** khi import vào Figma:
+Để toàn bộ **76 màn hình** (152 file HTML Light & Dark) hiển thị nhất quán **100% khi không có mạng** và **không bao giờ gặp lỗi ảnh chết** khi import vào Figma:
 1. **Logo thương hiệu:** Luôn tải từ file vector nội bộ `../../../brand/unibook-logo.svg`.
 2. **Ảnh bìa giáo trình (Pastel CSS/HTML Book Cover Cards):**
    - **0 URL ảnh ngoài** (đã loại bỏ hoàn toàn 8 liên kết `lh3.googleusercontent.com/aida-public/...` ở `03-08`, `04-05`, `04-06`).
@@ -184,25 +184,25 @@ Mọi màn hình con có nút quay lại đều dùng chung 1 đặc tả duy nh
 
 ## 9. Ma trận Trạng thái Thành phần (Component States Matrix)
 
-Toàn bộ 66 màn hình phủ đủ **9 trạng thái UX chuẩn hóa**:
+Toàn bộ 76 màn hình phủ đủ **9 trạng thái UX chuẩn hóa**:
 
 | Trạng thái (`State`) | Badge màu | Quy chuẩn hiển thị & Tương tác | Màn hình tiêu biểu |
 | :--- | :--- | :--- | :--- |
-| **`Core`** | `#E8ECF7` / `#596CAD` | Luồng chính đầy đủ dữ liệu thật, tuân thủ `tabular-nums` & `line-clamp-2`. | `01-01`, `03-01`, `04-01`, `05-01`, `06-02`, `07-01` |
-| **`Modal`** | `#EBEDFF` / `#36466B` | Bottom Sheet `rounded-t-[24px]` hoặc trình soi toàn màn, nền scrim `bg-[#1E2438]/30..60`, giữ nguyên Safe Area `54px`/`34px`. | `02-06`, `03-02`, `04-02`, `05-08`, `05-09`, `06-04`, `06-09` |
+| **`Core`** | `#E8ECF7` / `#596CAD` | Luồng chính đầy đủ dữ liệu thật, tuân thủ `tabular-nums` & `line-clamp-2`. | `01-01`, `03-01`, `04-01`, `05-11`, `06-13`, `06-14`, `08-05` |
+| **`Modal`** | `#EBEDFF` / `#36466B` | Bottom Sheet `rounded-t-[24px]` hoặc trình soi toàn màn, nền scrim `bg-[#1E2438]/30..60`, giữ nguyên Safe Area `54px`/`34px`. | `02-06`, `02-13`, `03-02`, `04-02`, `05-08`, `05-09`, `06-04`, `06-09`, `06-16` |
 | **`Success`** | `#E3F1E8` / `#194D33` | Xác nhận hoàn tất bằng cặp màu Mint (`#E3F1E8`/`#194D33`), kèm CTA đi tiếp luồng tiếp theo. | `02-04`, `05-03`, `07-05` |
 | **`Loading`** | `#F0F3FA` / `#485994` | Tiến trình đang xử lý (duyệt thẻ 24h, nén/tải ảnh WebP) với thanh tiến trình `#596CAD` & `%` `tabular-nums`. | `02-10`, `05-05` |
 | **`Skeleton (CLS=0)`** | `#F0F3FA` / `#5A627A` | Khung xương shimmer tỷ lệ 1:1 khớp tuyệt đối kích thước thẻ thật & giữ nguyên Bottom Nav, đảm bảo **CLS = 0**. | `03-05`, `04-04`, `06-06`, `07-08` |
-| **`Empty`** | `#FBF5E8` / `#4A3B18` | Minh họa squircle `22px` nền pastel nhẹ, thông điệp khích lệ & 1 CTA chính rõ ràng. | `03-04`, `03-06`, `03-07`, `06-07`, `07-09` |
-| **`Error`** | `#FDE8E8` / `#912018` | Báo lỗi inline hoặc trạng thái sách đã bán: giọng văn bình tĩnh, luôn cung cấp lối thoát / gợi ý thay thế. | `02-05`, `02-09`, `02-11`, `04-05`, `05-04` |
-| **`Safety (Level 3)`** | `#FDE8E8` / `#912018` | Cảnh báo chống lừa đảo STK/QR, phản ánh sai lệch, chặn tài khoản ở Elevation Level 3 (`#B42318`). | `06-03`, `06-12`, `07-04`, `08-03` |
+| **`Empty`** | `#FBF5E8` / `#4A3B18` | Minh họa squircle `22px` nền pastel nhẹ, thông điệp khích lệ & 1 CTA chính rõ ràng. | `03-04`, `03-06`, `03-07`, `06-07`, `07-09`, `08-06` |
+| **`Error`** | `#FDE8E8` / `#912018` | Báo lỗi inline, sách đã bán/`404`, lỗi tải từng phần hoặc lockout OTP: giọng văn bình tĩnh, luôn cung cấp lối thoát / gợi ý thay thế. | `02-05`, `02-09`, `02-11`, `02-12`, `04-05`, `04-07`, `05-04` |
+| **`Safety (Level 3)`** | `#FDE8E8` / `#912018` | Cảnh báo chống lừa đảo STK/QR, phản ánh sai lệch, từ chối hoàn trả COD & chặn tài khoản ở Elevation Level 3 (`#B42318`). | `06-03`, `06-12`, `06-15`, `07-04`, `08-03` |
 | **`Offline Cache`** | `#F7E3D8` / `#5C2B1B` | Bảo toàn bản nháp cục bộ / hàng đợi gửi tin / xem cache read-only; mục cần mạng làm mờ `opacity-50..60` + nút Thử lại. | `02-07`, `03-08`, `04-06`, `05-06`, `06-08`, `07-10` |
 
 ---
 
 ## 10. Nhật ký Đồng bộ UI v2.0 (v2.0 Synchronization Changelog)
 
-Bảng tổng hợp 8 nhóm chuẩn hóa đã áp dụng xuyên suốt trên toàn bộ **66 màn hình** từ bản xuất Stitch ban đầu lên chuẩn **UniBook Design System v2.0**:
+Bảng tổng hợp 8 nhóm chuẩn hóa đã áp dụng xuyên suốt trên toàn bộ **66 màn hình nền tảng** từ bản xuất Stitch ban đầu lên chuẩn **UniBook Design System v2.0** (và tiếp tục được tuân thủ 100% trên **10 màn hình mở rộng Anti-Stuck & Rollback** bổ sung ngày 2026-11-23, nâng tổng lên **76 màn hình / 152 file HTML**):
 
 | # | Hạng mục kiểm toán | Trạng thái trước (v1.x Stitch Export) | Chuẩn hóa sau đồng bộ (**v2.0 Unified**) | Phạm vi tác động |
 | :---: | :--- | :--- | :--- | :--- |
@@ -219,7 +219,7 @@ Bảng tổng hợp 8 nhóm chuẩn hóa đã áp dụng xuyên suốt trên to�
 
 ## 11. Chế độ Tối — Dark Mode (**Midnight Academic Ink & Slate**)
 
-> Hệ thống **Dark Mode** mở rộng toàn bộ **66 màn hình** (`*-dark.html`) với **100% layout parity** (giữ nguyên cấu trúc DOM, khung `390 × 844 px`, `rounded-[36px]`, Safe Area `54px`/`34px`, `Plus Jakarta Sans`, `tabular-nums`, `line-clamp-2`, `?embed=1`, và toàn bộ nội dung tiếng Việt). Tuyệt đối **không dùng `#000000`** (`#000`, `bg-black`, `text-black`).
+> Hệ thống **Dark Mode** mở rộng toàn bộ **76 màn hình** (`*-dark.html`) với **100% layout parity** (giữ nguyên cấu trúc DOM, khung `390 × 844 px`, `rounded-[36px]`, Safe Area `54px`/`34px`, `Plus Jakarta Sans`, `tabular-nums`, `line-clamp-2`, `?embed=1`, và toàn bộ nội dung tiếng Việt). Tuyệt đối **không dùng `#000000`** (`#000`, `bg-black`, `text-black`).
 
 ### 11.1. Bảng màu Dark Mode (Midnight Academic Ink & Slate)
 
@@ -260,11 +260,11 @@ Bảng tổng hợp 8 nhóm chuẩn hóa đã áp dụng xuyên suốt trên to�
 - **Canonical Back Button & Bottom Nav:** Back Button dùng `bg-[#151B2C] border-[#232B42] text-[#EDF0F7]`; Bottom Nav dùng tab active `#7B8FD1`, inactive `#7C86A3`, nút `+` giữ `bg-[#596CAD] text-white`.
 - **Offline-First Book Covers (Dark):** Đổi sang các mặt bìa tối (`#1E2740`, `#192D26`, `#2F221D`, `#2C2618`, `#151B2C`) kèm viền `#2F3A57` và chữ `#EDF0F7` / `#A6B0C9`.
 - **Trình soi Highlight (`04-book-detail-transparency/02-highlight-page-inspector-dark.html`):** Giữ nguyên vùng soi ảnh chống chói `#1E2438`, cập nhật outer standalone `#090C14`, viền `#232B42` và drawer/panel `#151B2C`.
-- **Quy ước file & Thư viện xem trước (`index.html`):** Mỗi màn hình có 1 file Light (`*.html`) và 1 file Dark (`*-dark.html`) đặt song song tại `screens/light/01-..08-` và `screens/dark/01-..08-` (logo trong `brand/`, tài liệu trong `docs/`) (tổng `66 Light + 66 Dark = 132` file HTML). `index.html` cung cấp bộ chuyển **Sáng / Tối / So sánh (2-up)** trực tiếp trên thanh header cố định.
+- **Quy ước file & Thư viện xem trước (`index.html`):** Mỗi màn hình có 1 file Light (`*.html`) và 1 file Dark (`*-dark.html`) đặt song song tại `screens/light/01-..08-` và `screens/dark/01-..08-` (logo trong `brand/`, tài liệu trong `docs/`) (tổng `76 Light + 76 Dark = 152` file HTML). `index.html` cung cấp bộ chuyển **Sáng / Tối / So sánh (2-up)** trực tiếp trên thanh header cố định.
 
 ---
 
 ## 12. Bộ SVG Icon Chuẩn hóa (**Apple HIG × UniBook SVG System**)
 
-- **Đường dẫn:** [`assets/icons/`](../icons/index.html) (`120` UI icons trong `icons/svg/`, `6` semantic icons trong `icons/semantic/`, `icons/manifest.json`, và gallery `icons/index.html`).
+- **Đường dẫn:** [`assets/icons/`](../icons/index.html) (`138` UI icons trong `icons/svg/`, `6` semantic icons trong `icons/semantic/` — tổng **`144` SVG icons** trích xuất đầy đủ từ `76/76` màn hình Light, kèm `icons/manifest.json` và gallery `icons/index.html`).
 - **Quy cách:** Lưới `24 × 24 px` (`2px` safe padding theo Apple HIG), nét `1.75px` bo tròn (`round` cap/join), màu mặc định `color="#1E2438"` (Deep Navy Ink, không dùng `#000000`), cấu trúc 3 lớp (`#shadow` dịch `dy="0.85"` `#0E121E` `12%`, `#tint` `14%`, `#icon`) tương thích hoàn toàn với `flutter_svg` trên iOS/Android, Web và Figma.
