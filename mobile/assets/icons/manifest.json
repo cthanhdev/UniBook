@@ -1,0 +1,1017 @@
+{
+    "name": "UniBook SVG Icon System",
+    "version": "1.0.0",
+    "designStandard": "Apple Human Interface Guidelines (HIG) + UniBook Design System v2.0",
+    "grid": "24x24",
+    "safePadding": "2px",
+    "strokeWidth": 1.75,
+    "shadowSpec": "Layered vector shadow (translate(0 0.85), #0E121E at 12% opacity) - flutter_svg compatible",
+    "totalUiIcons": 138,
+    "totalSemanticIcons": 6,
+    "icons": [
+        {
+            "materialName": "add",
+            "file": "svg/add.svg",
+            "category": "actions",
+            "usageCount": 18,
+            "screenCount": 18
+        },
+        {
+            "materialName": "add_a_photo",
+            "file": "svg/add-a-photo.svg",
+            "category": "media_controls",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "add_alert",
+            "file": "svg/add-alert.svg",
+            "category": "communication",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "add_box",
+            "file": "svg/add-box.svg",
+            "category": "actions",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "add_circle",
+            "file": "svg/add-circle.svg",
+            "category": "actions",
+            "usageCount": 3,
+            "screenCount": 3
+        },
+        {
+            "materialName": "add_photo_alternate",
+            "file": "svg/add-photo-alternate.svg",
+            "category": "media_controls",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "arrow_back",
+            "file": "svg/arrow-back.svg",
+            "category": "navigation",
+            "usageCount": 44,
+            "screenCount": 44
+        },
+        {
+            "materialName": "arrow_drop_down",
+            "file": "svg/arrow-drop-down.svg",
+            "category": "navigation",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "arrow_forward",
+            "file": "svg/arrow-forward.svg",
+            "category": "navigation",
+            "usageCount": 9,
+            "screenCount": 8
+        },
+        {
+            "materialName": "attach_file",
+            "file": "svg/attach-file.svg",
+            "category": "communication",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "auto_awesome",
+            "file": "svg/auto-awesome.svg",
+            "category": "academic",
+            "usageCount": 19,
+            "screenCount": 16
+        },
+        {
+            "materialName": "auto_stories",
+            "file": "svg/auto-stories.svg",
+            "category": "academic",
+            "usageCount": 8,
+            "screenCount": 8
+        },
+        {
+            "materialName": "badge",
+            "file": "svg/badge.svg",
+            "category": "trust",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "block",
+            "file": "svg/block.svg",
+            "category": "trust",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "bolt",
+            "file": "svg/bolt.svg",
+            "category": "actions",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "bookmark_add",
+            "file": "svg/bookmark-add.svg",
+            "category": "academic",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "calculate",
+            "file": "svg/calculate.svg",
+            "category": "academic",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "calendar_clock",
+            "file": "svg/calendar-clock.svg",
+            "category": "communication",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "calendar_month",
+            "file": "svg/calendar-month.svg",
+            "category": "communication",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "card_giftcard",
+            "file": "svg/card-giftcard.svg",
+            "category": "commerce",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "chat",
+            "file": "svg/chat.svg",
+            "category": "communication",
+            "usageCount": 4,
+            "screenCount": 2
+        },
+        {
+            "materialName": "chat_bubble",
+            "file": "svg/chat-bubble.svg",
+            "category": "communication",
+            "usageCount": 4,
+            "screenCount": 4
+        },
+        {
+            "materialName": "chat_bubble_outline",
+            "file": "svg/chat-bubble-outline.svg",
+            "category": "communication",
+            "usageCount": 12,
+            "screenCount": 12
+        },
+        {
+            "materialName": "check",
+            "file": "svg/check.svg",
+            "category": "actions",
+            "usageCount": 11,
+            "screenCount": 8
+        },
+        {
+            "materialName": "check_circle",
+            "file": "svg/check-circle.svg",
+            "category": "actions",
+            "usageCount": 21,
+            "screenCount": 18
+        },
+        {
+            "materialName": "chevron_right",
+            "file": "svg/chevron-right.svg",
+            "category": "navigation",
+            "usageCount": 8,
+            "screenCount": 3
+        },
+        {
+            "materialName": "close",
+            "file": "svg/close.svg",
+            "category": "navigation",
+            "usageCount": 29,
+            "screenCount": 17
+        },
+        {
+            "materialName": "cloud_done",
+            "file": "svg/cloud-done.svg",
+            "category": "media_controls",
+            "usageCount": 5,
+            "screenCount": 3
+        },
+        {
+            "materialName": "cloud_off",
+            "file": "svg/cloud-off.svg",
+            "category": "media_controls",
+            "usageCount": 11,
+            "screenCount": 7
+        },
+        {
+            "materialName": "cloud_upload",
+            "file": "svg/cloud-upload.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "compare_arrows",
+            "file": "svg/compare-arrows.svg",
+            "category": "navigation",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "data_object",
+            "file": "svg/data-object.svg",
+            "category": "academic",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "delete_forever",
+            "file": "svg/delete-forever.svg",
+            "category": "actions",
+            "usageCount": 4,
+            "screenCount": 3
+        },
+        {
+            "materialName": "delete_outline",
+            "file": "svg/delete-outline.svg",
+            "category": "actions",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "delete_sweep",
+            "file": "svg/delete-sweep.svg",
+            "category": "actions",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "done",
+            "file": "svg/done.svg",
+            "category": "actions",
+            "usageCount": 2,
+            "screenCount": 1
+        },
+        {
+            "materialName": "done_all",
+            "file": "svg/done-all.svg",
+            "category": "actions",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "download",
+            "file": "svg/download.svg",
+            "category": "actions",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "draw",
+            "file": "svg/draw.svg",
+            "category": "actions",
+            "usageCount": 2,
+            "screenCount": 1
+        },
+        {
+            "materialName": "edit",
+            "file": "svg/edit.svg",
+            "category": "actions",
+            "usageCount": 4,
+            "screenCount": 3
+        },
+        {
+            "materialName": "edit_calendar",
+            "file": "svg/edit-calendar.svg",
+            "category": "communication",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "edit_note",
+            "file": "svg/edit-note.svg",
+            "category": "actions",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "electric_bolt",
+            "file": "svg/electric-bolt.svg",
+            "category": "academic",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "emergency_home",
+            "file": "svg/emergency-home.svg",
+            "category": "commerce",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "error",
+            "file": "svg/error.svg",
+            "category": "trust",
+            "usageCount": 3,
+            "screenCount": 3
+        },
+        {
+            "materialName": "error_outline",
+            "file": "svg/error-outline.svg",
+            "category": "trust",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "event_available",
+            "file": "svg/event-available.svg",
+            "category": "communication",
+            "usageCount": 5,
+            "screenCount": 5
+        },
+        {
+            "materialName": "event_busy",
+            "file": "svg/event-busy.svg",
+            "category": "communication",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "expand_more",
+            "file": "svg/expand-more.svg",
+            "category": "navigation",
+            "usageCount": 4,
+            "screenCount": 4
+        },
+        {
+            "materialName": "explore",
+            "file": "svg/explore.svg",
+            "category": "commerce",
+            "usageCount": 14,
+            "screenCount": 14
+        },
+        {
+            "materialName": "face",
+            "file": "svg/face.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "face_3",
+            "file": "svg/face-3.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "favorite",
+            "file": "svg/favorite.svg",
+            "category": "commerce",
+            "usageCount": 10,
+            "screenCount": 7
+        },
+        {
+            "materialName": "featured_seasonal_and_gifts",
+            "file": "svg/featured-seasonal-and-gifts.svg",
+            "category": "commerce",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "filter_alt",
+            "file": "svg/filter-alt.svg",
+            "category": "actions",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "flag",
+            "file": "svg/flag.svg",
+            "category": "trust",
+            "usageCount": 8,
+            "screenCount": 8
+        },
+        {
+            "materialName": "flare",
+            "file": "svg/flare.svg",
+            "category": "academic",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "flip_camera_ios",
+            "file": "svg/flip-camera-ios.svg",
+            "category": "media_controls",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "fullscreen",
+            "file": "svg/fullscreen.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "gpp_maybe",
+            "file": "svg/gpp-maybe.svg",
+            "category": "trust",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "grade",
+            "file": "svg/grade.svg",
+            "category": "academic",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "handshake",
+            "file": "svg/handshake.svg",
+            "category": "commerce",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "help_outline",
+            "file": "svg/help-outline.svg",
+            "category": "trust",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "history",
+            "file": "svg/history.svg",
+            "category": "communication",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "history_edu",
+            "file": "svg/history-edu.svg",
+            "category": "academic",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "home",
+            "file": "svg/home.svg",
+            "category": "navigation",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "hourglass_top",
+            "file": "svg/hourglass-top.svg",
+            "category": "communication",
+            "usageCount": 3,
+            "screenCount": 2
+        },
+        {
+            "materialName": "image",
+            "file": "svg/image.svg",
+            "category": "media_controls",
+            "usageCount": 4,
+            "screenCount": 1
+        },
+        {
+            "materialName": "image_search",
+            "file": "svg/image-search.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "info",
+            "file": "svg/info.svg",
+            "category": "trust",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "ink_highlighter",
+            "file": "svg/ink-highlighter.svg",
+            "category": "actions",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "inventory_2",
+            "file": "svg/inventory-2.svg",
+            "category": "commerce",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "ios_share",
+            "file": "svg/ios-share.svg",
+            "category": "actions",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "keyboard_arrow_down",
+            "file": "svg/keyboard-arrow-down.svg",
+            "category": "navigation",
+            "usageCount": 3,
+            "screenCount": 3
+        },
+        {
+            "materialName": "laptop_mac",
+            "file": "svg/laptop-mac.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "library_books",
+            "file": "svg/library-books.svg",
+            "category": "academic",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "lightbulb",
+            "file": "svg/lightbulb.svg",
+            "category": "academic",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "local_shipping",
+            "file": "svg/local-shipping.svg",
+            "category": "commerce",
+            "usageCount": 6,
+            "screenCount": 5
+        },
+        {
+            "materialName": "location_city",
+            "file": "svg/location-city.svg",
+            "category": "commerce",
+            "usageCount": 3,
+            "screenCount": 3
+        },
+        {
+            "materialName": "location_on",
+            "file": "svg/location-on.svg",
+            "category": "commerce",
+            "usageCount": 8,
+            "screenCount": 5
+        },
+        {
+            "materialName": "lock",
+            "file": "svg/lock.svg",
+            "category": "trust",
+            "usageCount": 4,
+            "screenCount": 4
+        },
+        {
+            "materialName": "lock_clock",
+            "file": "svg/lock-clock.svg",
+            "category": "trust",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "lock_open",
+            "file": "svg/lock-open.svg",
+            "category": "trust",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "lock_reset",
+            "file": "svg/lock-reset.svg",
+            "category": "trust",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "logout",
+            "file": "svg/logout.svg",
+            "category": "trust",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "mail",
+            "file": "svg/mail.svg",
+            "category": "communication",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "menu_book",
+            "file": "svg/menu-book.svg",
+            "category": "academic",
+            "usageCount": 13,
+            "screenCount": 13
+        },
+        {
+            "materialName": "money_off",
+            "file": "svg/money-off.svg",
+            "category": "commerce",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "more_vert",
+            "file": "svg/more-vert.svg",
+            "category": "navigation",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "north_west",
+            "file": "svg/north-west.svg",
+            "category": "navigation",
+            "usageCount": 2,
+            "screenCount": 1
+        },
+        {
+            "materialName": "notifications",
+            "file": "svg/notifications.svg",
+            "category": "communication",
+            "usageCount": 6,
+            "screenCount": 6
+        },
+        {
+            "materialName": "notifications_active",
+            "file": "svg/notifications-active.svg",
+            "category": "communication",
+            "usageCount": 7,
+            "screenCount": 7
+        },
+        {
+            "materialName": "notifications_none",
+            "file": "svg/notifications-none.svg",
+            "category": "communication",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "payments",
+            "file": "svg/payments.svg",
+            "category": "commerce",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "person",
+            "file": "svg/person.svg",
+            "category": "media_controls",
+            "usageCount": 15,
+            "screenCount": 15
+        },
+        {
+            "materialName": "person_cancel",
+            "file": "svg/person-cancel.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "person_off",
+            "file": "svg/person-off.svg",
+            "category": "trust",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "photo_camera",
+            "file": "svg/photo-camera.svg",
+            "category": "media_controls",
+            "usageCount": 9,
+            "screenCount": 9
+        },
+        {
+            "materialName": "photo_library",
+            "file": "svg/photo-library.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "pin_drop",
+            "file": "svg/pin-drop.svg",
+            "category": "commerce",
+            "usageCount": 3,
+            "screenCount": 3
+        },
+        {
+            "materialName": "pinch",
+            "file": "svg/pinch.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "priority_high",
+            "file": "svg/priority-high.svg",
+            "category": "trust",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "publish",
+            "file": "svg/publish.svg",
+            "category": "actions",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "radio_button_checked",
+            "file": "svg/radio-button-checked.svg",
+            "category": "media_controls",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "radio_button_unchecked",
+            "file": "svg/radio-button-unchecked.svg",
+            "category": "media_controls",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "refresh",
+            "file": "svg/refresh.svg",
+            "category": "navigation",
+            "usageCount": 6,
+            "screenCount": 5
+        },
+        {
+            "materialName": "restore_from_trash",
+            "file": "svg/restore-from-trash.svg",
+            "category": "actions",
+            "usageCount": 2,
+            "screenCount": 1
+        },
+        {
+            "materialName": "save",
+            "file": "svg/save.svg",
+            "category": "actions",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "schedule",
+            "file": "svg/schedule.svg",
+            "category": "communication",
+            "usageCount": 5,
+            "screenCount": 5
+        },
+        {
+            "materialName": "school",
+            "file": "svg/school.svg",
+            "category": "academic",
+            "usageCount": 9,
+            "screenCount": 9
+        },
+        {
+            "materialName": "search",
+            "file": "svg/search.svg",
+            "category": "actions",
+            "usageCount": 9,
+            "screenCount": 8
+        },
+        {
+            "materialName": "search_off",
+            "file": "svg/search-off.svg",
+            "category": "actions",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "send",
+            "file": "svg/send.svg",
+            "category": "communication",
+            "usageCount": 7,
+            "screenCount": 7
+        },
+        {
+            "materialName": "send_and_archive",
+            "file": "svg/send-and-archive.svg",
+            "category": "communication",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "settings",
+            "file": "svg/settings.svg",
+            "category": "communication",
+            "usageCount": 4,
+            "screenCount": 4
+        },
+        {
+            "materialName": "share",
+            "file": "svg/share.svg",
+            "category": "actions",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "shield",
+            "file": "svg/shield.svg",
+            "category": "trust",
+            "usageCount": 4,
+            "screenCount": 4
+        },
+        {
+            "materialName": "signal_cellular_connected_no_internet_0_bar",
+            "file": "svg/signal-cellular-connected-no-internet-0-bar.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "smartphone",
+            "file": "svg/smartphone.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "star",
+            "file": "svg/star.svg",
+            "category": "commerce",
+            "usageCount": 18,
+            "screenCount": 6
+        },
+        {
+            "materialName": "storefront",
+            "file": "svg/storefront.svg",
+            "category": "commerce",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "stylus",
+            "file": "svg/stylus.svg",
+            "category": "actions",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "support_agent",
+            "file": "svg/support-agent.svg",
+            "category": "trust",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "swap_horiz",
+            "file": "svg/swap-horiz.svg",
+            "category": "navigation",
+            "usageCount": 4,
+            "screenCount": 3
+        },
+        {
+            "materialName": "swap_vert",
+            "file": "svg/swap-vert.svg",
+            "category": "navigation",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "sync",
+            "file": "svg/sync.svg",
+            "category": "navigation",
+            "usageCount": 3,
+            "screenCount": 3
+        },
+        {
+            "materialName": "sync_alt",
+            "file": "svg/sync-alt.svg",
+            "category": "navigation",
+            "usageCount": 3,
+            "screenCount": 3
+        },
+        {
+            "materialName": "task_alt",
+            "file": "svg/task-alt.svg",
+            "category": "actions",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "timer",
+            "file": "svg/timer.svg",
+            "category": "communication",
+            "usageCount": 2,
+            "screenCount": 2
+        },
+        {
+            "materialName": "tips_and_updates",
+            "file": "svg/tips-and-updates.svg",
+            "category": "academic",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "tune",
+            "file": "svg/tune.svg",
+            "category": "actions",
+            "usageCount": 3,
+            "screenCount": 3
+        },
+        {
+            "materialName": "verified",
+            "file": "svg/verified.svg",
+            "category": "trust",
+            "usageCount": 17,
+            "screenCount": 17
+        },
+        {
+            "materialName": "verified_user",
+            "file": "svg/verified-user.svg",
+            "category": "trust",
+            "usageCount": 12,
+            "screenCount": 12
+        },
+        {
+            "materialName": "videocam",
+            "file": "svg/videocam.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "visibility",
+            "file": "svg/visibility.svg",
+            "category": "trust",
+            "usageCount": 3,
+            "screenCount": 3
+        },
+        {
+            "materialName": "visibility_off",
+            "file": "svg/visibility-off.svg",
+            "category": "trust",
+            "usageCount": 1,
+            "screenCount": 1
+        },
+        {
+            "materialName": "warning",
+            "file": "svg/warning.svg",
+            "category": "trust",
+            "usageCount": 7,
+            "screenCount": 5
+        },
+        {
+            "materialName": "zoom_in",
+            "file": "svg/zoom-in.svg",
+            "category": "media_controls",
+            "usageCount": 1,
+            "screenCount": 1
+        }
+    ],
+    "semantic": [
+        {
+            "id": "shield-anti-scam",
+            "file": "semantic/shield-anti-scam.svg",
+            "token": "alert",
+            "description": "Lá chắn Anti-Scam chặn STK/QR đòi cọc"
+        },
+        {
+            "id": "verified-student",
+            "file": "semantic/verified-student.svg",
+            "token": "mint",
+            "description": "Huy hiệu Sinh viên đã xác minh .edu.vn"
+        },
+        {
+            "id": "bundled-freebie",
+            "file": "semantic/bundled-freebie.svg",
+            "token": "peach",
+            "description": "Đồ tặng kèm miễn phí (slide, đề cương)"
+        },
+        {
+            "id": "highlight-inspector",
+            "file": "semantic/highlight-inspector.svg",
+            "token": "sand",
+            "description": "Trình soi trang highlight 1.5x"
+        },
+        {
+            "id": "swap-1on1",
+            "file": "semantic/swap-1on1.svg",
+            "token": "brand",
+            "description": "Đổi giáo trình 1-1"
+        },
+        {
+            "id": "campus-meetup",
+            "file": "semantic/campus-meetup.svg",
+            "token": "brand",
+            "description": "Điểm hẹn giao nhận an toàn tại campus"
+        }
+    ]
+}

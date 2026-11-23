@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" color="#1E2438" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <g id="shadow" transform="translate(0 0.85)" color="#0E121E" opacity="0.12">
+    <path d="M18 10.5L3.5 4.5l2.5 7-2.5 7 8-3.8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="17" cy="16.5" r="4" stroke="currentColor" stroke-width="1.8"/>
+  </g>
+  <g id="tint" fill="currentColor" opacity="0.14">
+    <path d="M18.5 11.5L3.5 4.5l2.5 7-2.5 7 9-4.2"/><circle cx="17" cy="16.5" r="4"/>
+  </g>  <g id="icon" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18.5 10.5L3.5 4.5l2.5 7-2.5 7 8.2-3.9"/><path d="M6 11.5h5.5" stroke-width="1.5"/><circle cx="17" cy="16.5" r="4"/><path d="M17 14.8v3.4M15.4 16.7l1.6 1.5 1.6-1.5" stroke-width="1.45"/>
+  </g>
+</svg>
