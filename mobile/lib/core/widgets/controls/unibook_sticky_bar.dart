@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/unibook_colors.dart';
+import '../../theme/unibook_motion.dart';
 import '../../theme/unibook_spacing.dart';
 import '../../theme/unibook_theme.dart';
 
@@ -154,7 +155,9 @@ class UniBookStickyBottomBar extends StatelessWidget {
       ),
     );
 
-    if (!enableBlur) {
+    final useBlur =
+        enableBlur && UniBookMotionPolicy.of(context).enableGlassBlur;
+    if (!useBlur) {
       return barContent;
     }
 

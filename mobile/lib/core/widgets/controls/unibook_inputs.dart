@@ -1,11 +1,17 @@
+import 'dart:math' as math;
+
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/unibook_colors.dart';
+import '../../theme/unibook_motion.dart';
 import '../../theme/unibook_spacing.dart';
 import '../../theme/unibook_theme.dart';
 import '../../theme/unibook_typography.dart';
 import '../icons/unibook_icon.dart';
+import '../motion/unibook_error_shake.dart';
+import '../motion/unibook_spring_pressable.dart';
 
 /// Standard labeled text input enforcing `FORM-01` (always-visible label above
 /// field), `48dp` min height, `r12` corners, focus halo ring, and `A11Y-04`
@@ -172,7 +178,7 @@ class _UniBookTextFieldState extends State<UniBookTextField> {
     final tokens = context.uniTokens;
     final text = context.uniText;
     final surfaceCard = Theme.of(context).colorScheme.surface;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
 
     final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
 
@@ -239,83 +245,86 @@ class _UniBookTextFieldState extends State<UniBookTextField> {
           ],
         ),
         const SizedBox(height: 6),
-        AnimatedContainer(
-          duration: reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 160),
-          curve: Curves.easeOut,
-          constraints: const BoxConstraints(
-            minHeight: UniBookSpacing.controlHeight,
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: UniBookSpacing.inputHorizontalPadding,
-          ),
-          decoration: BoxDecoration(
-            color: fillColor,
-            borderRadius: UniBookRadius.inputBorderRadius,
-            border: Border.all(color: borderColor, width: borderWidth),
-            boxShadow: boxShadow,
-          ),
-          alignment: Alignment.center,
-          child: Row(
-            children: <Widget>[
-              if (widget.prefix != null) ...<Widget>[
-                widget.prefix!,
-                const SizedBox(width: 8),
-              ] else if (widget.prefixIconName != null) ...<Widget>[
-                UniBookIcon(
-                  widget.prefixIconName!,
-                  size: 18,
-                  color: hasError
-                      ? tokens.alert.text
-                      : (_hasFocus ? tokens.brandPrimary : tokens.textMuted),
-                ),
-                const SizedBox(width: 8),
-              ],
-              Expanded(
-                child: TextField(
-                  controller: widget.controller,
-                  focusNode: _effectiveFocusNode,
-                  keyboardType: widget.keyboardType,
-                  textInputAction: widget.textInputAction,
-                  inputFormatters: widget.inputFormatters,
-                  obscureText: widget.obscureText,
-                  enabled: widget.enabled,
-                  readOnly: widget.readOnly,
-                  autofocus: widget.autofocus,
-                  maxLines: widget.maxLines,
-                  maxLength: widget.maxLength,
-                  onChanged: widget.onChanged,
-                  onSubmitted: widget.onSubmitted,
-                  onTap: widget.onTap,
-                  style: baseStyle.copyWith(
-                    color: widget.enabled
-                        ? tokens.textPrimary
-                        : tokens.textMuted,
+        UniBookErrorShake(
+          shakeKey: hasError ? widget.errorText : null,
+          child: AnimatedContainer(
+            duration: reduceMotion
+                ? Duration.zero
+                : UniBookMotionTokens.fadeQuick,
+            curve: UniBookMotionTokens.fadeQuickCurve,
+            constraints: const BoxConstraints(
+              minHeight: UniBookSpacing.controlHeight,
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: UniBookSpacing.inputHorizontalPadding,
+            ),
+            decoration: BoxDecoration(
+              color: fillColor,
+              borderRadius: UniBookRadius.inputBorderRadius,
+              border: Border.all(color: borderColor, width: borderWidth),
+              boxShadow: boxShadow,
+            ),
+            alignment: Alignment.center,
+            child: Row(
+              children: <Widget>[
+                if (widget.prefix != null) ...<Widget>[
+                  widget.prefix!,
+                  const SizedBox(width: 8),
+                ] else if (widget.prefixIconName != null) ...<Widget>[
+                  UniBookIcon(
+                    widget.prefixIconName!,
+                    size: 18,
+                    color: hasError
+                        ? tokens.alert.text
+                        : (_hasFocus ? tokens.brandPrimary : tokens.textMuted),
                   ),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    filled: false,
-                    hintText: widget.hintText,
-                    hintStyle: baseStyle.copyWith(color: tokens.textMuted),
-                    counterText: '',
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: widget.maxLines > 1 ? 12 : 10,
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: TextField(
+                    controller: widget.controller,
+                    focusNode: _effectiveFocusNode,
+                    keyboardType: widget.keyboardType,
+                    textInputAction: widget.textInputAction,
+                    inputFormatters: widget.inputFormatters,
+                    obscureText: widget.obscureText,
+                    enabled: widget.enabled,
+                    readOnly: widget.readOnly,
+                    autofocus: widget.autofocus,
+                    maxLines: widget.maxLines,
+                    maxLength: widget.maxLength,
+                    onChanged: widget.onChanged,
+                    onSubmitted: widget.onSubmitted,
+                    onTap: widget.onTap,
+                    style: baseStyle.copyWith(
+                      color: widget.enabled
+                          ? tokens.textPrimary
+                          : tokens.textMuted,
+                    ),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      filled: false,
+                      hintText: widget.hintText,
+                      hintStyle: baseStyle.copyWith(color: tokens.textMuted),
+                      counterText: '',
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(
+                        vertical: widget.maxLines > 1 ? 12 : 10,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (widget.suffix != null) ...<Widget>[
-                const SizedBox(width: 8),
-                widget.suffix!,
+                if (widget.suffix != null) ...<Widget>[
+                  const SizedBox(width: 8),
+                  widget.suffix!,
+                ],
               ],
-            ],
+            ),
           ),
         ),
         if (hasError) ...<Widget>[
@@ -715,7 +724,7 @@ class UniBookFilterChip extends StatelessWidget {
     final tokens = context.uniTokens;
     final text = context.uniText;
     final surfaceCard = Theme.of(context).colorScheme.surface;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
 
     final displayLabel = count != null ? '$label ($count)' : label;
     final fg = selected ? tokens.brandPrimary : tokens.textPrimary;
@@ -726,9 +735,17 @@ class UniBookFilterChip extends StatelessWidget {
       button: true,
       selected: selected,
       label: semanticsLabel ?? displayLabel,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: UniBookRadius.pillBorderRadius,
+      child: UniBookSpringPressable(
+        enabled: onTap != null,
+        spring: UniBookMotionTokens.springSnappy,
+        pressedScale: UniBookMotionTokens.pressScaleButton,
+        enableHaptic: false,
+        onTap: onTap == null
+            ? null
+            : () {
+                UniBookHaptics.selectionClick();
+                onTap!();
+              },
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minWidth: UniBookSpacing.minVisualTarget,
@@ -740,8 +757,8 @@ class UniBookFilterChip extends StatelessWidget {
             child: AnimatedContainer(
               duration: reduceMotion
                   ? Duration.zero
-                  : const Duration(milliseconds: 160),
-              curve: Curves.easeOut,
+                  : UniBookMotionTokens.fadeQuick,
+              curve: UniBookMotionTokens.fadeQuickCurve,
               height: UniBookSpacing.chipHeight,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
@@ -806,7 +823,7 @@ enum _SegmentedTabsVariant { segmented, scrollablePills }
 ///   (e.g. `05-01` listing mode, `05-10` My Listings tabs).
 /// - [UniBookSegmentedTabs.scrollablePills]: Horizontal scrollable pill tab bar
 ///   with optional count badges (e.g. `05-11` trash/listings tabs).
-class UniBookSegmentedTabs extends StatelessWidget {
+class UniBookSegmentedTabs extends StatefulWidget {
   /// Equal-width segmented control inside a `surfaceSubtle` pill container.
   const UniBookSegmentedTabs.segmented({
     super.key,
@@ -847,12 +864,74 @@ class UniBookSegmentedTabs extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
+  State<UniBookSegmentedTabs> createState() => _UniBookSegmentedTabsState();
+}
+
+class _UniBookSegmentedTabsState extends State<UniBookSegmentedTabs>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pillController;
+
+  int get _clampedSelectedIndex => widget.items.isEmpty
+      ? 0
+      : widget.selectedIndex.clamp(0, widget.items.length - 1);
+
+  @override
+  void initState() {
+    super.initState();
+    _pillController = AnimationController.unbounded(
+      vsync: this,
+      value: _clampedSelectedIndex.toDouble(),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant UniBookSegmentedTabs oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.items.isEmpty) {
+      return;
+    }
+
+    final target = _clampedSelectedIndex.toDouble();
+    final selectionChanged = widget.selectedIndex != oldWidget.selectedIndex;
+    final lengthChanged = widget.items.length != oldWidget.items.length;
+
+    if (!selectionChanged && !lengthChanged) {
+      return;
+    }
+
+    if (widget._variant != _SegmentedTabsVariant.segmented ||
+        UniBookMotionPolicy.shouldReduceMotion(context)) {
+      _pillController.value = target;
+      return;
+    }
+
+    final simulation = SpringSimulation(
+      UniBookMotionTokens.springSnappy,
+      _pillController.value,
+      target,
+      _pillController.velocity,
+    );
+    _pillController.animateWith(simulation);
+  }
+
+  @override
+  void dispose() {
+    _pillController.dispose();
+    super.dispose();
+  }
+
+  void _selectIndex(int index) {
+    UniBookHaptics.selectionClick();
+    widget.onChanged(index);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) {
+    if (widget.items.isEmpty) {
       return const SizedBox.shrink();
     }
 
-    return switch (_variant) {
+    return switch (widget._variant) {
       _SegmentedTabsVariant.segmented => _buildSegmented(context),
       _SegmentedTabsVariant.scrollablePills => _buildScrollablePills(context),
     };
@@ -861,14 +940,27 @@ class UniBookSegmentedTabs extends StatelessWidget {
   Widget _buildSegmented(BuildContext context) {
     final tokens = context.uniTokens;
     final text = context.uniText;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
+    final disableSystemAnimations = MediaQuery.disableAnimationsOf(context);
 
-    final outerRadius = roundedPill
+    final outerRadius = widget.roundedPill
         ? UniBookRadius.pillBorderRadius
         : UniBookRadius.inputBorderRadius;
-    final innerRadius = roundedPill
+    final innerRadius = widget.roundedPill
         ? UniBookRadius.pillBorderRadius
         : BorderRadius.circular(10);
+
+    final pillDecoration = BoxDecoration(
+      color: tokens.brandCta,
+      borderRadius: innerRadius,
+      boxShadow: <BoxShadow>[
+        BoxShadow(
+          color: tokens.brandCta.withValues(alpha: 0.22),
+          blurRadius: 6,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    );
 
     return Container(
       height: UniBookSpacing.minVisualTarget,
@@ -877,79 +969,109 @@ class UniBookSegmentedTabs extends StatelessWidget {
         color: tokens.surfaceSubtle,
         borderRadius: outerRadius,
       ),
-      child: Row(
-        children: List<Widget>.generate(items.length, (index) {
-          final item = items[index];
-          final selected = index == selectedIndex;
-          final displayLabel =
-              item.count != null ? '${item.label} (${item.count})' : item.label;
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final segmentWidth = constraints.maxWidth / widget.items.length;
+          final maxLeft = math.max(0.0, constraints.maxWidth - segmentWidth);
 
-          return Expanded(
-            child: Semantics(
-              button: true,
-              selected: selected,
-              label: displayLabel,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onChanged(index),
-                child: AnimatedContainer(
-                  duration: reduceMotion
-                      ? Duration.zero
-                      : const Duration(milliseconds: 180),
-                  curve: Curves.easeOut,
-                  decoration: BoxDecoration(
-                    color: selected ? tokens.brandCta : Colors.transparent,
-                    borderRadius: innerRadius,
-                    boxShadow: selected
-                        ? <BoxShadow>[
-                            BoxShadow(
-                              color: tokens.brandCta.withValues(alpha: 0.22),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      if (item.iconName != null) ...<Widget>[
-                        UniBookIcon(
-                          item.iconName!,
-                          size: 14,
-                          color: selected
-                              ? UniBookColors.surfaceCard
-                              : tokens.textSecondary,
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      Flexible(
-                        child: Text(
-                          displayLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.badgeMetadata
-                              .copyWith(
-                                color: selected
-                                    ? UniBookColors.surfaceCard
-                                    : tokens.textSecondary,
-                                fontWeight: selected
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                              )
-                              .tabularNums,
-                        ),
-                      ),
-                    ],
-                  ),
+          return Stack(
+            children: <Widget>[
+              if (!reduceMotion)
+                AnimatedBuilder(
+                  animation: _pillController,
+                  builder: (context, child) {
+                    final left =
+                        (_pillController.value * segmentWidth).clamp(0.0, maxLeft);
+                    return Positioned(
+                      left: left,
+                      top: 0,
+                      bottom: 0,
+                      width: segmentWidth,
+                      child: child!,
+                    );
+                  },
+                  child: DecoratedBox(decoration: pillDecoration),
                 ),
+              Row(
+                children: List<Widget>.generate(widget.items.length, (index) {
+                  final item = widget.items[index];
+                  final selected = index == _clampedSelectedIndex;
+                  final displayLabel = item.count != null
+                      ? '${item.label} (${item.count})'
+                      : item.label;
+
+                  final segmentContent = Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        if (item.iconName != null) ...<Widget>[
+                          UniBookIcon(
+                            item.iconName!,
+                            size: 14,
+                            color: selected
+                                ? UniBookColors.surfaceCard
+                                : tokens.textSecondary,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Flexible(
+                          child: Text(
+                            displayLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.badgeMetadata
+                                .copyWith(
+                                  color: selected
+                                      ? UniBookColors.surfaceCard
+                                      : tokens.textSecondary,
+                                  fontWeight: selected
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                )
+                                .tabularNums,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+
+                  return Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: selected,
+                      label: displayLabel,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _selectIndex(index),
+                        child: reduceMotion
+                            ? AnimatedContainer(
+                                duration: disableSystemAnimations
+                                    ? Duration.zero
+                                    : UniBookMotionTokens.fadeQuick,
+                                curve: UniBookMotionTokens.fadeQuickCurve,
+                                decoration: selected
+                                    ? pillDecoration
+                                    : BoxDecoration(
+                                        color: Colors.transparent,
+                                        borderRadius: innerRadius,
+                                      ),
+                                alignment: Alignment.center,
+                                child: segmentContent,
+                              )
+                            : Container(
+                                alignment: Alignment.center,
+                                child: segmentContent,
+                              ),
+                      ),
+                    ),
+                  );
+                }),
               ),
-            ),
+            ],
           );
-        }),
+        },
       ),
     );
   }
@@ -958,27 +1080,30 @@ class UniBookSegmentedTabs extends StatelessWidget {
     final tokens = context.uniTokens;
     final text = context.uniText;
     final surfaceCard = Theme.of(context).colorScheme.surface;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: padding,
+      padding: widget.padding,
       child: Row(
-        children: List<Widget>.generate(items.length, (index) {
-          final item = items[index];
-          final selected = index == selectedIndex;
+        children: List<Widget>.generate(widget.items.length, (index) {
+          final item = widget.items[index];
+          final selected = index == _clampedSelectedIndex;
 
           return Padding(
-            padding: EdgeInsets.only(right: index < items.length - 1 ? 8 : 0),
+            padding:
+                EdgeInsets.only(right: index < widget.items.length - 1 ? 8 : 0),
             child: Semantics(
               button: true,
               selected: selected,
               label: item.count != null
                   ? '${item.label} (${item.count})'
                   : item.label,
-              child: InkWell(
-                onTap: () => onChanged(index),
-                borderRadius: UniBookRadius.pillBorderRadius,
+              child: UniBookSpringPressable(
+                spring: UniBookMotionTokens.springSnappy,
+                pressedScale: UniBookMotionTokens.pressScaleButton,
+                enableHaptic: false,
+                onTap: () => _selectIndex(index),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     minHeight: UniBookSpacing.minVisualTarget,
@@ -989,8 +1114,8 @@ class UniBookSegmentedTabs extends StatelessWidget {
                     child: AnimatedContainer(
                       duration: reduceMotion
                           ? Duration.zero
-                          : const Duration(milliseconds: 180),
-                      curve: Curves.easeOut,
+                          : UniBookMotionTokens.fadeQuick,
+                      curve: UniBookMotionTokens.fadeQuickCurve,
                       height: UniBookSpacing.chipHeight,
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
@@ -1028,9 +1153,8 @@ class UniBookSegmentedTabs extends StatelessWidget {
                               color: selected
                                   ? UniBookColors.surfaceCard
                                   : tokens.textSecondary,
-                              fontWeight: selected
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
+                              fontWeight:
+                                  selected ? FontWeight.w600 : FontWeight.w500,
                             ),
                           ),
                           if (item.count != null) ...<Widget>[
@@ -1049,9 +1173,7 @@ class UniBookSegmentedTabs extends StatelessWidget {
                                     )
                                   : null,
                               child: Text(
-                                selected
-                                    ? '${item.count}'
-                                    : '(${item.count})',
+                                selected ? '${item.count}' : '(${item.count})',
                                 style: text.captionTimestamp
                                     .copyWith(
                                       color: selected
@@ -1114,7 +1236,7 @@ class UniBookCheckboxTile extends StatelessWidget {
     final tokens = context.uniTokens;
     final text = context.uniText;
     final surfaceCard = Theme.of(context).colorScheme.surface;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
 
     final isInteractive = enabled && onChanged != null;
 
@@ -1131,14 +1253,22 @@ class UniBookCheckboxTile extends StatelessWidget {
       checked: value,
       enabled: isInteractive,
       label: label,
-      child: InkWell(
-        onTap: isInteractive ? () => onChanged!(!value) : null,
-        borderRadius: UniBookRadius.inputBorderRadius,
+      child: UniBookSpringPressable(
+        enabled: isInteractive,
+        spring: UniBookMotionTokens.springSnappy,
+        pressedScale: UniBookMotionTokens.pressScaleCard,
+        enableHaptic: false,
+        onTap: isInteractive
+            ? () {
+                UniBookHaptics.selectionClick();
+                onChanged!(!value);
+              }
+            : null,
         child: AnimatedContainer(
           duration: reduceMotion
               ? Duration.zero
-              : const Duration(milliseconds: 160),
-          curve: Curves.easeOut,
+              : UniBookMotionTokens.fadeQuick,
+          curve: UniBookMotionTokens.fadeQuickCurve,
           constraints: const BoxConstraints(
             minHeight: UniBookSpacing.minTouchTarget,
           ),
@@ -1157,8 +1287,8 @@ class UniBookCheckboxTile extends StatelessWidget {
               AnimatedContainer(
                 duration: reduceMotion
                     ? Duration.zero
-                    : const Duration(milliseconds: 160),
-                curve: Curves.easeOut,
+                    : UniBookMotionTokens.fadeQuick,
+                curve: UniBookMotionTokens.fadeQuickCurve,
                 width: 20,
                 height: 20,
                 decoration: BoxDecoration(

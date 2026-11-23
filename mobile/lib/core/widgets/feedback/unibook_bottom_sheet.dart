@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,7 +68,10 @@ class UniBookBottomSheet extends StatelessWidget {
   final VoidCallback? onClose;
 
   /// Opens a [UniBookBottomSheet] modally with `context.uniTokens.scrim`,
-  /// `rounded-t-[24px]` shape, and `Reduce Motion` awareness.
+  /// `rounded-t-[24px]` shape, [UniBookMotionTokens.springSheet] entrance/exit,
+  /// 1:1 vertical drag-to-dismiss with [UniBookMotionTokens.springRelease],
+  /// and [UniBookMotionPolicy.shouldReduceMotion] fallback to
+  /// [UniBookMotionTokens.fadeQuick].
   static Future<T?> show<T>({
     required BuildContext context,
     required WidgetBuilder builder,
@@ -87,30 +93,29 @@ class UniBookBottomSheet extends StatelessWidget {
     RouteSettings? routeSettings,
   }) {
     final tokens = context.uniTokens;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
+    final motionPolicy = UniBookMotionPolicy.maybeOf(context);
+    final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
+    final capturedThemes = InheritedTheme.capture(
+      from: context,
+      to: navigator.context,
+    );
+    final barrierLabel =
+        MaterialLocalizations.of(context).modalBarrierDismissLabel;
+    final barrierColor = tokens.scrim.a == 0 ? null : tokens.scrim;
 
-    return showModalBottomSheet<T>(
-      context: context,
-      useRootNavigator: useRootNavigator,
-      isScrollControlled: true,
-      isDismissible: isDismissible,
-      enableDrag: enableDrag,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: tokens.scrim,
-      elevation: 0,
-      routeSettings: routeSettings,
-      sheetAnimationStyle: disableAnimations
-          ? const AnimationStyle(
-              duration: Duration(milliseconds: 150),
-              reverseDuration: Duration(milliseconds: 120),
-            )
-          : const AnimationStyle(
-              duration: Duration(milliseconds: 360),
-              reverseDuration: Duration(milliseconds: 260),
-            ),
-      builder: (sheetContext) {
-        return UniBookBottomSheet(
+    return navigator.push<T>(
+      _UniBookBottomSheetRoute<T>(
+        builder: builder,
+        capturedThemes: capturedThemes,
+        motionPolicy: motionPolicy,
+        reduceMotion: reduceMotion,
+        barrierLabel: barrierLabel,
+        barrierColor: barrierColor,
+        barrierDismissible: isDismissible,
+        enableDrag: enableDrag && isDismissible,
+        routeSettings: routeSettings,
+        sheetBuilder: (sheetContext, child) => UniBookBottomSheet(
           title: title,
           subtitle: subtitle,
           showDragHandle: showDragHandle,
@@ -119,9 +124,9 @@ class UniBookBottomSheet extends StatelessWidget {
           scrollable: scrollable,
           padding: padding,
           maxHeightFactor: maxHeightFactor,
-          child: builder(sheetContext),
-        );
-      },
+          child: child,
+        ),
+      ),
     );
   }
 
@@ -254,12 +259,332 @@ class UniBookBottomSheet extends StatelessWidget {
       child: Focus(
         autofocus: true,
         child: AnimatedPadding(
-          duration: MediaQuery.disableAnimationsOf(context)
+          duration: UniBookMotionPolicy.shouldReduceMotion(context)
               ? Duration.zero
-              : const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
+              : UniBookMotionTokens.fadeQuick,
+          curve: UniBookMotionTokens.fadeQuickCurve,
           padding: EdgeInsets.only(bottom: viewInsetsBottom),
           child: sheetSurface,
+        ),
+      ),
+    );
+  }
+}
+
+class _UniBookBottomSheetRoute<T> extends PopupRoute<T> {
+  _UniBookBottomSheetRoute({
+    required this.builder,
+    required this.sheetBuilder,
+    required this.capturedThemes,
+    required this.motionPolicy,
+    required this.reduceMotion,
+    required this.barrierLabel,
+    required this.barrierColor,
+    required this.barrierDismissible,
+    required this.enableDrag,
+    RouteSettings? routeSettings,
+  }) : super(settings: routeSettings);
+
+  final WidgetBuilder builder;
+  final Widget Function(BuildContext context, Widget child) sheetBuilder;
+  final CapturedThemes capturedThemes;
+  final UniBookMotionPolicy? motionPolicy;
+  final bool reduceMotion;
+  final bool enableDrag;
+
+  @override
+  final String? barrierLabel;
+
+  @override
+  final Color? barrierColor;
+
+  @override
+  final bool barrierDismissible;
+
+  double? _pendingDragVelocity;
+
+  void prepareDragDismiss({
+    required double progress,
+    required double velocity,
+  }) {
+    _pendingDragVelocity = velocity;
+    controller?.value = progress;
+  }
+
+  @override
+  Duration get transitionDuration => UniBookMotionTokens.fadeQuick;
+
+  @override
+  Duration get reverseTransitionDuration => UniBookMotionTokens.fadeQuick;
+
+  @override
+  Simulation? createSimulation({required bool forward}) {
+    if (reduceMotion) {
+      return null;
+    }
+    if (forward) {
+      return SpringSimulation(
+        UniBookMotionTokens.springSheet,
+        0.0,
+        1.0,
+        0.0,
+      );
+    }
+    final pendingVelocity = _pendingDragVelocity;
+    _pendingDragVelocity = null;
+    final currentValue = controller?.value ?? 1.0;
+    if (pendingVelocity != null) {
+      return SpringSimulation(
+        UniBookMotionTokens.springRelease,
+        currentValue,
+        0.0,
+        pendingVelocity,
+      );
+    }
+    return SpringSimulation(
+      UniBookMotionTokens.springSheet,
+      currentValue,
+      0.0,
+      controller?.velocity ?? 0.0,
+    );
+  }
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    Widget content = _UniBookBottomSheetHost(
+      route: this,
+      enableDrag: enableDrag,
+      reduceMotion: reduceMotion,
+      child: Builder(
+        builder: (sheetContext) => sheetBuilder(
+          sheetContext,
+          builder(sheetContext),
+        ),
+      ),
+    );
+
+    if (motionPolicy != null) {
+      content = UniBookMotionPolicy(
+        reduceMotionOverride: motionPolicy!.reduceMotionOverride,
+        enableGlassBlur: motionPolicy!.enableGlassBlur,
+        child: content,
+      );
+    }
+
+    return capturedThemes.wrap(content);
+  }
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final effectiveReduceMotion =
+        reduceMotion || UniBookMotionPolicy.shouldReduceMotion(context);
+
+    final Widget transitioned = effectiveReduceMotion
+        ? FadeTransition(
+            opacity: CurvedAnimation(
+              parent: animation,
+              curve: UniBookMotionTokens.fadeQuickCurve,
+            ),
+            child: child,
+          )
+        : FractionalTranslation(
+            translation: Offset(0.0, 1.0 - animation.value),
+            child: child,
+          );
+
+    return SafeArea(
+      left: true,
+      top: true,
+      right: true,
+      bottom: false,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: transitioned,
+      ),
+    );
+  }
+}
+
+class _UniBookBottomSheetHost extends StatefulWidget {
+  const _UniBookBottomSheetHost({
+    required this.route,
+    required this.enableDrag,
+    required this.reduceMotion,
+    required this.child,
+  });
+
+  final _UniBookBottomSheetRoute<dynamic> route;
+  final bool enableDrag;
+  final bool reduceMotion;
+  final Widget child;
+
+  @override
+  State<_UniBookBottomSheetHost> createState() =>
+      _UniBookBottomSheetHostState();
+}
+
+class _UniBookBottomSheetHostState extends State<_UniBookBottomSheetHost>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _dragController;
+  final GlobalKey _sheetKey = GlobalKey();
+  bool _isDismissing = false;
+
+  static const double _dismissVelocityThreshold = 700.0;
+  static const double _cancelUpwardVelocityThreshold = -300.0;
+  static const double _maxDistanceThreshold = 160.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _dragController = AnimationController.unbounded(
+      vsync: this,
+      value: 0.0,
+    );
+  }
+
+  @override
+  void dispose() {
+    _dragController.dispose();
+    super.dispose();
+  }
+
+  double _resolveSheetHeight(BuildContext context) {
+    final renderBox =
+        _sheetKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox != null && renderBox.hasSize && renderBox.size.height > 0) {
+      return renderBox.size.height;
+    }
+    return math.max(MediaQuery.sizeOf(context).height * 0.5, 1.0);
+  }
+
+  void _handleDragStart(DragStartDetails details) {
+    if (!widget.enableDrag || _isDismissing) {
+      return;
+    }
+    _dragController.stop();
+  }
+
+  void _handleDragUpdate(DragUpdateDetails details) {
+    if (!widget.enableDrag || _isDismissing) {
+      return;
+    }
+    final delta = details.primaryDelta ?? 0.0;
+    _dragController.value = math.max(0.0, _dragController.value + delta);
+  }
+
+  void _handleDragEnd(DragEndDetails details) {
+    if (!widget.enableDrag || _isDismissing) {
+      return;
+    }
+    final velocity = details.primaryVelocity ?? 0.0;
+    final dragOffset = _dragController.value;
+    final sheetHeight = _resolveSheetHeight(context);
+    final distanceThreshold =
+        math.min(sheetHeight * 0.35, _maxDistanceThreshold);
+    final shouldDismiss = velocity > _dismissVelocityThreshold ||
+        (dragOffset > distanceThreshold &&
+            velocity >= _cancelUpwardVelocityThreshold);
+
+    final effectiveReduceMotion =
+        widget.reduceMotion || UniBookMotionPolicy.shouldReduceMotion(context);
+
+    if (shouldDismiss) {
+      _isDismissing = true;
+      if (effectiveReduceMotion) {
+        Navigator.of(context).maybePop();
+        return;
+      }
+      final progress = (1.0 - (dragOffset / sheetHeight)).clamp(0.02, 1.0);
+      final normalizedVelocity = -velocity / sheetHeight;
+      widget.route.prepareDragDismiss(
+        progress: progress,
+        velocity: normalizedVelocity,
+      );
+      _dragController.value = 0.0;
+      Navigator.of(context).pop();
+      return;
+    }
+
+    if (effectiveReduceMotion) {
+      _dragController.value = 0.0;
+      return;
+    }
+
+    if (dragOffset == 0.0 && velocity == 0.0) {
+      return;
+    }
+
+    _dragController.animateWith(
+      SpringSimulation(
+        UniBookMotionTokens.springRelease,
+        dragOffset,
+        0.0,
+        velocity,
+      ),
+    );
+  }
+
+  void _handleDragCancel() {
+    if (!widget.enableDrag || _isDismissing) {
+      return;
+    }
+    if (_dragController.value == 0.0) {
+      return;
+    }
+    final effectiveReduceMotion =
+        widget.reduceMotion || UniBookMotionPolicy.shouldReduceMotion(context);
+    if (effectiveReduceMotion) {
+      _dragController.value = 0.0;
+      return;
+    }
+    _dragController.animateWith(
+      SpringSimulation(
+        UniBookMotionTokens.springRelease,
+        _dragController.value,
+        0.0,
+        0.0,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sheetChild = KeyedSubtree(
+      key: _sheetKey,
+      child: widget.child,
+    );
+
+    if (!widget.enableDrag) {
+      return sheetChild;
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragStart: _handleDragStart,
+      onVerticalDragUpdate: _handleDragUpdate,
+      onVerticalDragEnd: _handleDragEnd,
+      onVerticalDragCancel: _handleDragCancel,
+      child: IgnorePointer(
+        ignoring: _isDismissing,
+        child: AnimatedBuilder(
+          animation: _dragController,
+          builder: (context, child) {
+            final dy = math.max(0.0, _dragController.value);
+            return Transform.translate(
+              offset: Offset(0.0, dy),
+              child: child,
+            );
+          },
+          child: sheetChild,
         ),
       ),
     );

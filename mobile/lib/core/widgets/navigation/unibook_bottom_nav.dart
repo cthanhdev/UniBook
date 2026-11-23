@@ -3,10 +3,12 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/unibook_colors.dart';
+import '../../theme/unibook_motion.dart';
 import '../../theme/unibook_spacing.dart';
 import '../../theme/unibook_theme.dart';
 import '../../theme/unibook_typography.dart';
 import '../icons/unibook_icon.dart';
+import '../motion/unibook_spring_pressable.dart';
 
 /// Canonical 5-tab bottom navigation bar (`64dp` content height + dynamic
 /// bottom [SafeArea]) matching DESIGN.md Sec 6 & UX.md Sec 1.1:
@@ -64,14 +66,17 @@ class UniBookBottomNav5Tab extends StatelessWidget {
       ],
     );
 
-    final Widget glassBackdrop = ClipRect(
-      child: enableBlur
-          ? BackdropFilter(
+    final useBlur =
+        enableBlur && UniBookMotionPolicy.of(context).enableGlassBlur;
+
+    final Widget glassBackdrop = useBlur
+        ? ClipRect(
+            child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
               child: DecoratedBox(decoration: barDecoration),
-            )
-          : DecoratedBox(decoration: barDecoration),
-    );
+            ),
+          )
+        : DecoratedBox(decoration: barDecoration);
 
     return SizedBox(
       height: UniBookSpacing.bottomNavHeight + bottomInset,
@@ -163,7 +168,7 @@ class _NavTabButton extends StatelessWidget {
     final text = context.uniText;
     final surfaceCard = Theme.of(context).colorScheme.surface;
     final color = selected ? tokens.brandPrimary : tokens.textMuted;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
 
     final badgeText = badgeCount > 99 ? '99+' : '$badgeCount';
     final semanticsLabel = badgeCount > 0
@@ -174,9 +179,13 @@ class _NavTabButton extends StatelessWidget {
       button: true,
       selected: selected,
       label: semanticsLabel,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(UniBookRadius.input),
+      child: UniBookSpringPressable(
+        spring: UniBookMotionTokens.springSnappy,
+        enableHaptic: false,
+        onTap: () {
+          UniBookHaptics.selectionClick();
+          onTap();
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Column(
@@ -186,8 +195,8 @@ class _NavTabButton extends StatelessWidget {
                 scale: selected && !reduceMotion ? 1.06 : 1.0,
                 duration: reduceMotion
                     ? Duration.zero
-                    : const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
+                    : UniBookMotionTokens.fadeQuick,
+                curve: UniBookMotionTokens.fadeQuickCurve,
                 child: Stack(
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
@@ -277,30 +286,39 @@ class _CenterPostButtonState extends State<_CenterPostButton> {
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final text = context.uniText;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
 
     return Semantics(
       button: true,
       label: 'Đăng sách',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: UniBookSpringPressable(
+        spring: UniBookMotionTokens.springSnappy,
+        enableHaptic: true,
         onTap: widget.onTap,
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) => setState(() => _pressed = false),
-        onTapCancel: () => setState(() => _pressed = false),
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: <Widget>[
-            Positioned(
-              top: -16,
-              child: AnimatedScale(
-                scale: _pressed && !reduceMotion ? 0.95 : 1.0,
-                duration: reduceMotion
-                    ? Duration.zero
-                    : const Duration(milliseconds: 140),
-                curve: Curves.easeOut,
-                child: Container(
+        child: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => setState(() => _pressed = true),
+          onPointerUp: (_) {
+            if (_pressed) {
+              setState(() => _pressed = false);
+            }
+          },
+          onPointerCancel: (_) {
+            if (_pressed) {
+              setState(() => _pressed = false);
+            }
+          },
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: <Widget>[
+              Positioned(
+                top: -16,
+                child: AnimatedContainer(
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : UniBookMotionTokens.fadeQuick,
+                  curve: UniBookMotionTokens.fadeQuickCurve,
                   width: UniBookSpacing.minTouchTarget,
                   height: UniBookSpacing.minTouchTarget,
                   decoration: BoxDecoration(
@@ -322,23 +340,23 @@ class _CenterPostButtonState extends State<_CenterPostButton> {
                   ),
                 ),
               ),
-            ),
-            Positioned(
-              bottom: 6,
-              left: 0,
-              right: 0,
-              child: Text(
-                'Đăng sách',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: text.captionTimestamp.copyWith(
-                  color: tokens.textMuted,
-                  fontWeight: FontWeight.w500,
+              Positioned(
+                bottom: 6,
+                left: 0,
+                right: 0,
+                child: Text(
+                  'Đăng sách',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: text.captionTimestamp.copyWith(
+                    color: tokens.textMuted,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -383,16 +384,15 @@ class _AnimatedUndoSnackbarOverlay extends StatefulWidget {
 
 class _AnimatedUndoSnackbarOverlayState
     extends State<_AnimatedUndoSnackbarOverlay>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _controller;
+  late final AnimationController _dragController;
   bool _isClosing = false;
 
-  static final SpringDescription _sheetSpring =
-      SpringDescription.withDampingRatio(
-    mass: 1.0,
-    stiffness: 171,
-    ratio: 0.88,
-  );
+  static const double _swipeDismissDistance = 120.0;
+  static const double _swipeDismissThreshold = 36.0;
+  static const double _swipeFlingVelocityThreshold = 500.0;
+  static const double _swipeCancelUpVelocityThreshold = -200.0;
 
   @override
   void initState() {
@@ -401,16 +401,28 @@ class _AnimatedUndoSnackbarOverlayState
       vsync: this,
       value: 0,
     );
+    _dragController = AnimationController.unbounded(
+      vsync: this,
+      value: 0,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
       }
-      final disableAnimations = MediaQuery.disableAnimationsOf(context);
-      if (disableAnimations) {
-        _controller.value = 1;
+      final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
+      if (reduceMotion) {
+        if (MediaQuery.disableAnimationsOf(context)) {
+          _controller.value = 1;
+        } else {
+          _controller.animateTo(
+            1,
+            duration: UniBookMotionTokens.fadeQuick,
+            curve: UniBookMotionTokens.fadeQuickCurve,
+          );
+        }
       } else {
         _controller.animateWith(
-          SpringSimulation(_sheetSpring, 0, 1, 0),
+          SpringSimulation(UniBookMotionTokens.springSheet, 0, 1, 0),
         );
       }
     });
@@ -421,21 +433,120 @@ class _AnimatedUndoSnackbarOverlayState
       return;
     }
     _isClosing = true;
-    final disableAnimations =
+    final disableSystemAnimations =
         mounted ? MediaQuery.disableAnimationsOf(context) : true;
-    if (!disableAnimations && mounted) {
+    if (!disableSystemAnimations && mounted) {
       await _controller.animateTo(
         0,
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
+        duration: UniBookMotionTokens.fadeQuick,
+        curve: UniBookMotionTokens.fadeQuickCurve,
       );
     }
+    if (!mounted) {
+      return;
+    }
     widget.onFinished();
+  }
+
+  void _handleDragStart(DragStartDetails details) {
+    if (_isClosing) {
+      return;
+    }
+    _dragController.stop();
+  }
+
+  void _handleDragUpdate(DragUpdateDetails details) {
+    if (_isClosing) {
+      return;
+    }
+    final delta = details.primaryDelta ?? 0.0;
+    _dragController.value = math.max(0.0, _dragController.value + delta);
+  }
+
+  Future<void> _handleDragEnd(DragEndDetails details) async {
+    if (_isClosing) {
+      return;
+    }
+    final velocity = details.primaryVelocity ?? 0.0;
+    final offset = _dragController.value;
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
+    final shouldDismiss = velocity > _swipeFlingVelocityThreshold ||
+        (offset > _swipeDismissThreshold &&
+            velocity >= _swipeCancelUpVelocityThreshold);
+
+    if (shouldDismiss) {
+      _isClosing = true;
+      if (reduceMotion) {
+        if (!MediaQuery.disableAnimationsOf(context) && mounted) {
+          await _controller.animateTo(
+            0,
+            duration: UniBookMotionTokens.fadeQuick,
+            curve: UniBookMotionTokens.fadeQuickCurve,
+          );
+        }
+        if (!mounted) {
+          return;
+        }
+        widget.onFinished();
+        return;
+      }
+
+      await _dragController.animateWith(
+        SpringSimulation(
+          UniBookMotionTokens.springRelease,
+          offset,
+          _swipeDismissDistance,
+          velocity,
+        ),
+      );
+      if (!mounted) {
+        return;
+      }
+      widget.onFinished();
+      return;
+    }
+
+    if (reduceMotion) {
+      _dragController.value = 0.0;
+      return;
+    }
+
+    if (offset == 0.0 && velocity == 0.0) {
+      return;
+    }
+
+    _dragController.animateWith(
+      SpringSimulation(
+        UniBookMotionTokens.springRelease,
+        offset,
+        0.0,
+        velocity,
+      ),
+    );
+  }
+
+  void _handleDragCancel() {
+    if (_isClosing || _dragController.value == 0.0) {
+      return;
+    }
+    if (UniBookMotionPolicy.shouldReduceMotion(context)) {
+      _dragController.value = 0.0;
+      return;
+    }
+    _dragController.animateWith(
+      SpringSimulation(
+        UniBookMotionTokens.springRelease,
+        _dragController.value,
+        0.0,
+        0.0,
+      ),
+    );
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _dragController.dispose();
     super.dispose();
   }
 
@@ -443,32 +554,35 @@ class _AnimatedUndoSnackbarOverlayState
   Widget build(BuildContext context) {
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
 
     return Positioned(
       left: UniBookSpacing.gutter,
       right: UniBookSpacing.gutter,
       bottom: safeBottom + viewInsetsBottom + widget.bottomMargin,
       child: AnimatedBuilder(
-        animation: _controller,
+        animation: Listenable.merge(<Listenable>[_controller, _dragController]),
         builder: (context, child) {
-          final t = _controller.value.clamp(0.0, 1.0);
+          final entranceOpacity = _controller.value.clamp(0.0, 1.0);
+          final dragDy = math.max(0.0, _dragController.value);
+          final dragOpacity =
+              (1.0 - (dragDy / _swipeDismissDistance)).clamp(0.0, 1.0);
+          final opacity = (entranceOpacity * dragOpacity).clamp(0.0, 1.0);
+          final entranceDy = reduceMotion ? 0.0 : (1 - _controller.value) * 28;
           return Opacity(
-            opacity: t,
+            opacity: opacity,
             child: Transform.translate(
-              offset: Offset(0, (1 - _controller.value) * 28),
+              offset: Offset(0, entranceDy + dragDy),
               child: child,
             ),
           );
         },
-        child: Dismissible(
-          key: const ValueKey<String>('unibook_undo_snackbar'),
-          direction: DismissDirection.down,
-          onDismissed: (_) {
-            if (!_isClosing) {
-              _isClosing = true;
-              widget.onFinished();
-            }
-          },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onVerticalDragStart: _handleDragStart,
+          onVerticalDragUpdate: _handleDragUpdate,
+          onVerticalDragEnd: _handleDragEnd,
+          onVerticalDragCancel: _handleDragCancel,
           child: UniBookUndoSnackbar(
             message: widget.message,
             subtitle: widget.subtitle,
