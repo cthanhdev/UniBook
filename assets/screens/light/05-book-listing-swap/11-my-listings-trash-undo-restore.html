@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="web_standard" name="shell-type"/>
+  <title>UniBook • Thùng rác Tin đăng (30 ngày) &amp; Hoàn tác 8s</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:1;}.material-symbols-outlined.fill-1{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;}</style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"bg-canvas":"#F7F8FC","brand-primary-soft":"#E8ECF7","surface-container-high":"#e3e7ff","alert-bg":"#FDE8E8","on-error":"#ffffff","accent-mint-soft":"#E3F1E8","surface-dim":"#d4d9f4","on-primary-container":"#f2f2ff","badge-mint-text":"#194D33","on-tertiary":"#ffffff","tertiary":"#7b4b36","tertiary-container":"#97624d","accent-peach-soft":"#F7E3D8","error":"#ba1a1a","accent-sand-soft":"#FBF5E8","text-secondary":"#5A627A","surface-container-low":"#f2f3ff","badge-peach-text":"#5C2B1B","background":"#faf8ff","on-primary-fixed":"#00164e","tertiary-fixed":"#ffdbce","accent-mint":"#B9D9C5","surface-tint":"#485b9b","surface-subtle":"#F0F3FA","primary":"#596CAD","primary-fixed":"#dce1ff","border-subtle":"#ECEFF7","inverse-surface":"#2a3044","surface-container-highest":"#dce1fd","on-primary":"#ffffff","on-primary-fixed-variant":"#2f4381","on-tertiary-fixed-variant":"#683b28","surface-card":"#FFFFFF","secondary-fixed":"#d9e2ff","inverse-on-surface":"#eff0ff","on-secondary-container":"#49597f","primary-container":"#596cad","tertiary-fixed-dim":"#f9b89e","on-secondary-fixed":"#071a3d","surface-variant":"#dce1fd","on-surface-variant":"#454650","surface-container":"#ebedff","surface-bright":"#faf8ff","secondary":"#4e5e84","badge-sand-text":"#4A3B18","on-surface":"#1E2438","inverse-primary":"#b5c4ff","on-secondary-fixed-variant":"#36466b","on-tertiary-container":"#fff0ec","alert-border":"#B42318","text-muted":"#6E768F","on-tertiary-fixed":"#331103","border-default":"#D8DEEE","error-container":"#ffdad6","on-error-container":"#93000a","primary-fixed-dim":"#b5c4ff","secondary-fixed-dim":"#b6c6f1","on-background":"#1E2438","secondary-container":"#c1d1fd","surface-container-lowest":"#ffffff","brand-primary-pressed":"#485994","surface":"#faf8ff","accent-sand":"#E7D3AA","accent-peach":"#E8A990","alert-text":"#912018","on-secondary":"#ffffff","outline-variant":"#c5c6d2","outline":"#757681"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"12px","space-2xl":"24px","space-sm":"8px","margin-safe-top":"54px","space-xs":"4px","space-lg":"16px","margin-safe-bottom":"34px","gutter-sm":"12px","space-xl":"20px","gutter":"16px","margin":"16px"},"fontFamily":{"button-destructive":["Plus Jakarta Sans"],"screen-title":["Plus Jakarta Sans"],"card-title":["Plus Jakarta Sans"],"body-regular":["Plus Jakarta Sans"],"badge-metadata":["Plus Jakarta Sans"],"section-header":["Plus Jakarta Sans"],"price-exchange":["Plus Jakarta Sans"],"caption-timestamp":["Plus Jakarta Sans"],"button-primary":["Plus Jakarta Sans"],"display-hero":["Plus Jakarta Sans"]},"fontSize":{"button-destructive":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"screen-title":["20px",{"lineHeight":"28px","letterSpacing":"-0.015em","fontWeight":"700"}],"card-title":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"body-regular":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"400"}],"badge-metadata":["12px",{"lineHeight":"16px","letterSpacing":"0","fontWeight":"600"}],"section-header":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"price-exchange":["15px",{"lineHeight":"20px","letterSpacing":"-0.01em","fontWeight":"700"}],"caption-timestamp":["11px",{"lineHeight":"14px","letterSpacing":"0.01em","fontWeight":"500"}],"button-primary":["15px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"display-hero":["24px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}]}}}}</script>
+  <style id="unibook-standalone-shell">
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.unibook-standalone {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      background: #EBF0F8 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+    }
+    body.unibook-embed {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 390px !important;
+      height: 844px !important;
+      min-height: 844px !important;
+      overflow: hidden !important;
+    }
+    body.unibook-embed > div:first-child {
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+  <script id="unibook-embed-toggle">
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      function applyMode() {
+        if (document.body) {
+          document.body.className = isEmbed ? 'unibook-embed' : 'unibook-standalone';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+      } else {
+        applyMode();
+      }
+    })();
+  </script>
+</head>
+<body class="unibook-standalone">
+<div class="w-[390px] h-[844px] bg-[#F7F8FC] rounded-[36px] border border-[#ECEFF7] shadow-[0_12px_40px_rgba(30,36,56,0.08)] overflow-hidden flex flex-col relative text-[#1E2438] select-none">
+  <!-- 1. Top Safe Area (54px empty, background continues) -->
+  <div aria-hidden="true" class="h-[54px] w-full shrink-0"></div>
+
+  <!-- 2. Top Bar (48px height) -->
+  <div class="h-[48px] px-4 flex items-center justify-between shrink-0 z-10">
+    <button aria-label="Quay lại" class="w-11 h-11 rounded-full bg-white border border-[#ECEFF7] shadow-[0_2px_8px_rgba(30,36,56,0.05)] flex items-center justify-center text-[#1E2438] active:scale-95 transition-transform shrink-0" type="button">
+      <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+    </button>
+    <h1 class="text-[19px] font-bold text-[#1E2438] tracking-tight">Gian hàng của tôi</h1>
+    <button class="h-11 px-2.5 flex items-center justify-center text-[13.5px] font-semibold text-[#912018] active:opacity-75 transition-opacity" type="button">
+      Dọn sạch
+    </button>
+  </div>
+
+  <!-- Main Scrollable Content Area -->
+  <div class="flex-1 overflow-y-auto no-scrollbar px-4 pt-3 pb-[108px] space-y-3">
+    <!-- 3. Horizontal Segmented Pill Tabs -->
+    <nav aria-label="Phân loại tin đăng" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+      <button class="h-9 px-3.5 rounded-full bg-white border border-[#ECEFF7] text-[12.5px] font-medium text-[#5A627A] whitespace-nowrap active:bg-[#F0F3FA] transition-colors" type="button">
+        Đang mở bán <span class="tabular-nums font-semibold">(4)</span>
+      </button>
+      <button class="h-9 px-3.5 rounded-full bg-white border border-[#ECEFF7] text-[12.5px] font-medium text-[#5A627A] whitespace-nowrap active:bg-[#F0F3FA] transition-colors" type="button">
+        Bản nháp <span class="tabular-nums font-semibold">(1)</span>
+      </button>
+      <button class="h-9 px-3.5 rounded-full bg-white border border-[#ECEFF7] text-[12.5px] font-medium text-[#5A627A] whitespace-nowrap active:bg-[#F0F3FA] transition-colors" type="button">
+        Đã bán / Đổi <span class="tabular-nums font-semibold">(12)</span>
+      </button>
+      <button aria-current="page" class="h-9 px-4 rounded-full bg-[#596CAD] text-white text-[12.5px] font-semibold whitespace-nowrap shadow-[0_2px_8px_rgba(89,108,173,0.25)] flex items-center gap-1.5 transition-colors" type="button">
+        <span>Thùng rác</span>
+        <span class="tabular-nums bg-white/20 px-1.5 py-0.5 rounded-full text-[11px] font-bold">2</span>
+      </button>
+    </nav>
+
+    <!-- 4. Calm Retention Info Banner (Sand Alert #FBF5E8) -->
+    <div class="bg-[#FBF5E8] border border-[#E7D3AA] rounded-[14px] p-3 flex items-start gap-2.5 shadow-sm">
+      <span class="material-symbols-outlined text-[#4A3B18] text-[22px] shrink-0 mt-0.5">delete_sweep</span>
+      <p class="text-[12.5px] leading-relaxed text-[#4A3B18] font-medium">
+        Tin trong thùng rác được lưu giữ <strong class="font-bold tabular-nums">30 ngày</strong> để bạn khôi phục bất cứ lúc nào trước khi tự động xóa vĩnh viễn.
+      </p>
+    </div>
+
+    <!-- 5. Trashed Listing Cards List -->
+    <div aria-label="Danh sách tin trong thùng rác" class="space-y-3">
+      <!-- Card 1: MT1005 - Giải tích 2 -->
+      <div class="bg-white border border-[#ECEFF7] rounded-[16px] p-3.5 shadow-[0_4px_16px_rgba(30,36,56,0.05)]">
+        <div class="flex gap-3 items-start">
+          <!-- Pastel CSS Book Cover MT1005 (64x80px, 75% opacity) -->
+          <div class="w-[64px] h-[80px] rounded-[12px] bg-[#E8ECF7] border border-[#D8DEEE] flex flex-col justify-between p-1.5 shrink-0 opacity-75 relative overflow-hidden">
+            <div class="w-full flex items-center justify-between">
+              <span class="text-[8px] font-bold tracking-wider text-[#596CAD] bg-white/80 px-1 py-0.5 rounded">ĐHQG</span>
+              <span class="material-symbols-outlined text-[13px] text-[#596CAD]">menu_book</span>
+            </div>
+            <div class="my-auto text-center">
+              <p class="text-[10.5px] font-bold text-[#1E2438] leading-tight tabular-nums">MT1005</p>
+              <p class="text-[8px] text-[#5A627A] font-medium leading-none mt-0.5">Giải tích 2</p>
+            </div>
+            <div class="w-full bg-[#596CAD] h-1.5 rounded-full opacity-55"></div>
+          </div>
+
+          <!-- Card Content -->
+          <div class="flex-1 min-w-0">
+            <h2 class="text-[14px] font-bold text-[#1E2438] leading-snug line-clamp-2">Giáo trình Giải tích 2 — NXB ĐHQG</h2>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="text-[15px] font-bold text-[#1E2438] tabular-nums">45.000đ</span>
+              <span class="text-[11px] font-medium text-[#5A627A] bg-[#F0F3FA] px-1.5 py-0.5 rounded tabular-nums">Mới 90%</span>
+            </div>
+            <div class="inline-flex items-center gap-1.5 mt-2 bg-[#FBF5E8] border border-[#E7D3AA]/80 px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#4A3B18]/70"></span>
+              <span class="text-[11px] font-semibold text-[#4A3B18] tabular-nums">Còn 29 ngày để khôi phục</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Row (2 buttons, 44px height) -->
+        <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-[#ECEFF7]">
+          <button class="h-11 rounded-[12px] bg-[#E3F1E8] text-[#194D33] text-[13px] font-bold flex items-center justify-center gap-1.5 active:brightness-95 transition-all" type="button">
+            <span class="material-symbols-outlined text-[18px]">restore_from_trash</span>
+            <span>Khôi phục tin</span>
+          </button>
+          <button class="h-11 rounded-[12px] bg-[#FDE8E8] border border-[#B42318] text-[#912018] text-[13px] font-bold flex items-center justify-center gap-1.5 active:brightness-95 transition-all" type="button">
+            <span class="material-symbols-outlined text-[18px]">delete_forever</span>
+            <span>Xóa vĩnh viễn</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2: PH1003 - Vật lý Đại cương 1 -->
+      <div class="bg-white border border-[#ECEFF7] rounded-[16px] p-3.5 shadow-[0_4px_16px_rgba(30,36,56,0.05)]">
+        <div class="flex gap-3 items-start">
+          <!-- Pastel CSS Book Cover PH1003 (64x80px, 75% opacity) -->
+          <div class="w-[64px] h-[80px] rounded-[12px] bg-[#F7E3D8] border border-[#E8A990] flex flex-col justify-between p-1.5 shrink-0 opacity-75 relative overflow-hidden">
+            <div class="w-full flex items-center justify-between">
+              <span class="text-[8px] font-bold tracking-wider text-[#5C2B1B] bg-white/80 px-1 py-0.5 rounded">BK</span>
+              <span class="material-symbols-outlined text-[13px] text-[#5C2B1B]">auto_stories</span>
+            </div>
+            <div class="my-auto text-center">
+              <p class="text-[10.5px] font-bold text-[#5C2B1B] leading-tight tabular-nums">PH1003</p>
+              <p class="text-[8px] text-[#5C2B1B] font-medium leading-none mt-0.5">Vật lý 1</p>
+            </div>
+            <div class="w-full bg-[#5C2B1B] h-1.5 rounded-full opacity-45"></div>
+          </div>
+
+          <!-- Card Content -->
+          <div class="flex-1 min-w-0">
+            <h2 class="text-[14px] font-bold text-[#1E2438] leading-snug line-clamp-2">Vật lý Đại cương 1 — ĐH Bách Khoa</h2>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="inline-flex items-center text-[11px] font-bold text-[#5C2B1B] bg-[#F7E3D8] border border-[#E8A990] px-2 py-0.5 rounded-full">
+                Trao đổi
+              </span>
+              <span class="text-[11px] font-medium text-[#6E768F] tabular-nums">Highlight Ch. 1–4</span>
+            </div>
+            <div class="inline-flex items-center gap-1.5 mt-2 bg-[#FBF5E8] border border-[#E7D3AA]/80 px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#4A3B18]/70"></span>
+              <span class="text-[11px] font-semibold text-[#4A3B18] tabular-nums">Còn 12 ngày để khôi phục</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Row (2 buttons, 44px height) -->
+        <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-[#ECEFF7]">
+          <button class="h-11 rounded-[12px] bg-[#E3F1E8] text-[#194D33] text-[13px] font-bold flex items-center justify-center gap-1.5 active:brightness-95 transition-all" type="button">
+            <span class="material-symbols-outlined text-[18px]">restore_from_trash</span>
+            <span>Khôi phục tin</span>
+          </button>
+          <button class="h-11 rounded-[12px] bg-[#FDE8E8] border border-[#B42318] text-[#912018] text-[13px] font-bold flex items-center justify-center gap-1.5 active:brightness-95 transition-all" type="button">
+            <span class="material-symbols-outlined text-[18px]">delete_forever</span>
+            <span>Xóa vĩnh viễn</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Compact Friction Note / Level-3 Safeguard Guide -->
+    <div class="bg-white border border-[#ECEFF7] rounded-[14px] p-3 flex items-start gap-2.5">
+      <div class="w-7 h-7 rounded-full bg-[#FDE8E8] border border-[#B42318]/40 flex items-center justify-center shrink-0 mt-0.5">
+        <span class="material-symbols-outlined text-[#912018] text-[15px]">lock_reset</span>
+      </div>
+      <div class="space-y-0.5">
+        <h3 class="text-[12px] font-bold text-[#1E2438] tabular-nums">Bảo vệ chống xóa nhầm (Rollback Level-3)</h3>
+        <p class="text-[11.5px] leading-relaxed text-[#5A627A]">
+          Khi bấm <strong class="text-[#912018] font-semibold">"Xóa vĩnh viễn"</strong>: yêu cầu nhập chính xác mã môn <span class="bg-[#F0F3FA] px-1.5 py-0.5 rounded text-[11px] text-[#1E2438] font-bold tabular-nums">MT1005</span> để xác nhận hành động không thể hoàn tác.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Floating 8-Second Undo Snackbar (Anchored 12px above 34px bottom safe area) -->
+  <div class="absolute left-4 right-4 bottom-[46px] z-30">
+    <div class="bg-[#1E2438] rounded-[14px] p-3 flex items-center justify-between shadow-[0_8px_24px_rgba(30,36,56,0.22)] border border-white/10">
+      <div class="flex items-center gap-2.5 min-w-0 pr-2">
+        <span class="material-symbols-outlined text-[#8ED4B0] text-[22px] shrink-0">check_circle</span>
+        <div class="min-w-0">
+          <p class="text-[12.5px] font-semibold text-white leading-tight truncate tabular-nums">
+            Đã chuyển 'Giải tích 2 (MT1005)' vào thùng rác
+          </p>
+          <p class="text-[11px] text-[#A6B0C9] mt-0.5 flex items-center gap-1.5 tabular-nums">
+            <span>Được lưu giữ 30 ngày</span>
+            <span class="inline-block w-1 h-1 rounded-full bg-[#A6B0C9]/60"></span>
+            <span class="text-[#8ED4B0] font-bold tabular-nums">Tự ẩn sau 08s</span>
+          </p>
+        </div>
+      </div>
+      <button class="h-11 px-3.5 rounded-[10px] bg-white/10 hover:bg-white/20 active:bg-white/25 text-[#E8ECF7] font-bold text-[13px] shrink-0 flex items-center justify-center transition-colors" type="button">
+        Hoàn tác
+      </button>
+    </div>
+  </div>
+
+  <!-- 8. Bottom Safe Area (34px empty, background continues) -->
+  <div aria-hidden="true" class="h-[34px] w-full shrink-0 bg-transparent"></div>
+</div>
+</body>
+</html>

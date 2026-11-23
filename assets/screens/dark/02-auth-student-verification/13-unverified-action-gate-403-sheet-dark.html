@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="web_standard" name="shell-type"/>
+  <title>UniBook • Cổng Kiểm soát Quyền Sinh viên chưa Xác minh (403)</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:1;}.material-symbols-outlined.fill-1{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24;}</style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"bg-canvas":"#0E121E","brand-primary-soft":"#202945","surface-container-high":"#232B42","alert-bg":"#331719","on-error":"#FFFFFF","accent-mint-soft":"#162B24","surface-dim":"#090C14","on-primary-container":"#EDF0F7","badge-mint-text":"#8ED4B0","on-tertiary":"#FFFFFF","tertiary":"#E8A990","tertiary-container":"#5E3C30","accent-peach-soft":"#2E201B","error":"#FCA5A5","accent-sand-soft":"#2B2517","text-secondary":"#A6B0C9","surface-container-low":"#1C2338","badge-peach-text":"#F2B69D","background":"#0E121E","on-primary-fixed":"#EDF0F7","tertiary-fixed":"#2E201B","accent-mint":"#2A5947","surface-tint":"#7B8FD1","surface-subtle":"#1C2338","primary":"#7B8FD1","primary-fixed":"#202945","border-subtle":"#232B42","inverse-surface":"#EDF0F7","surface-container-highest":"#232B42","on-primary":"#FFFFFF","on-primary-fixed-variant":"#A6B0C9","on-tertiary-fixed-variant":"#F2B69D","surface-card":"#151B2C","secondary-fixed":"#202945","inverse-on-surface":"#151B2C","on-secondary-container":"#EDF0F7","primary-container":"#596CAD","tertiary-fixed-dim":"#E8A990","on-secondary-fixed":"#EDF0F7","surface-variant":"#232B42","on-surface-variant":"#A6B0C9","surface-container":"#1C2338","surface-bright":"#151B2C","secondary":"#8A99BF","badge-sand-text":"#EDD59B","on-surface":"#EDF0F7","inverse-primary":"#596CAD","on-secondary-fixed-variant":"#A6B0C9","on-tertiary-container":"#F2B69D","alert-border":"#D94A4A","text-muted":"#7C86A3","on-tertiary-fixed":"#EDF0F7","border-default":"#2F3A57","error-container":"#472023","on-error-container":"#FCA5A5","primary-fixed-dim":"#7B8FD1","secondary-fixed-dim":"#7B8FD1","on-background":"#EDF0F7","secondary-container":"#232B42","surface-container-lowest":"#151B2C","brand-primary-pressed":"#6579BD","surface":"#0E121E","accent-sand":"#594A2A","accent-peach":"#5E3C30","alert-text":"#FCA5A5","on-secondary":"#FFFFFF","outline-variant":"#2F3A57","outline":"#7C86A3"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"12px","space-2xl":"24px","space-sm":"8px","margin-safe-top":"54px","space-xs":"4px","space-lg":"16px","margin-safe-bottom":"34px","gutter-sm":"12px","space-xl":"20px","gutter":"16px","margin":"16px"},"fontFamily":{"button-destructive":["Plus Jakarta Sans"],"screen-title":["Plus Jakarta Sans"],"card-title":["Plus Jakarta Sans"],"body-regular":["Plus Jakarta Sans"],"badge-metadata":["Plus Jakarta Sans"],"section-header":["Plus Jakarta Sans"],"price-exchange":["Plus Jakarta Sans"],"caption-timestamp":["Plus Jakarta Sans"],"button-primary":["Plus Jakarta Sans"],"display-hero":["Plus Jakarta Sans"]},"fontSize":{"button-destructive":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"screen-title":["20px",{"lineHeight":"28px","letterSpacing":"-0.015em","fontWeight":"700"}],"card-title":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"body-regular":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"400"}],"badge-metadata":["12px",{"lineHeight":"16px","letterSpacing":"0","fontWeight":"600"}],"section-header":["16px",{"lineHeight":"22px","letterSpacing":"-0.01em","fontWeight":"600"}],"price-exchange":["15px",{"lineHeight":"20px","letterSpacing":"-0.01em","fontWeight":"700"}],"caption-timestamp":["11px",{"lineHeight":"14px","letterSpacing":"0.01em","fontWeight":"500"}],"button-primary":["15px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"display-hero":["24px",{"lineHeight":"32px","letterSpacing":"-0.02em","fontWeight":"700"}]}}}}</script>
+  <style id="unibook-standalone-shell">
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.unibook-standalone {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      background: #090C14 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+      overflow: auto !important;
+    }
+    body.unibook-embed {
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 390px !important;
+      height: 844px !important;
+      min-height: 844px !important;
+      overflow: hidden !important;
+    }
+    body.unibook-embed > div:first-child {
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+  <script id="unibook-embed-toggle">
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      function applyMode() {
+        if (document.body) {
+          document.body.className = isEmbed ? 'unibook-embed' : 'unibook-standalone';
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+      } else {
+        applyMode();
+      }
+    })();
+  </script>
+</head>
+<body class="unibook-standalone">
+<div class="w-[390px] h-[844px] bg-[#0E121E] rounded-[36px] border border-[#232B42] shadow-[0_12px_40px_rgba(5,7,14,0.55)] overflow-hidden flex flex-col relative text-[#EDF0F7] select-none">
+  <!-- Safe Area Top (54px empty, no status bar elements) -->
+  <div class="w-full h-[54px] absolute top-0 left-0 z-30 pointer-events-none"></div>
+
+  <!-- Underlying Home Feed (Dimmed Behind Scrim) -->
+  <div class="w-full h-full pt-[54px] pb-[34px] px-4 flex flex-col bg-[#0E121E] pointer-events-none">
+    <!-- Mock Header -->
+    <div class="flex items-center justify-between py-2 mb-3">
+      <div class="flex items-center gap-2">
+        <img alt="UniBook" class="w-9 h-9 rounded-[10px] shrink-0" src="../../../brand/unibook-logo-dark.svg"/>
+        <span class="text-[17px] font-bold text-[#EDF0F7]">Sách Bách Khoa</span>
+      </div>
+      <div class="w-11 h-11 rounded-full bg-[#151B2C] border border-[#232B42] shadow-[0_2px_8px_rgba(5,7,14,0.35)] flex items-center justify-center">
+        <span class="material-symbols-outlined text-[#EDF0F7] text-[20px]">tune</span>
+      </div>
+    </div>
+
+    <!-- Search Bar Placeholder -->
+    <div class="w-full h-11 rounded-[12px] bg-[#1C2338] flex items-center px-3 gap-2 mb-3">
+      <span class="material-symbols-outlined text-[#7C86A3] text-[20px]">search</span>
+      <span class="text-[13px] text-[#7C86A3]">Tìm giáo trình, mã môn...</span>
+    </div>
+
+    <!-- Segment Chips -->
+    <div class="flex items-center gap-2 mb-3 overflow-hidden">
+      <span class="px-3 py-1 rounded-full bg-[#596CAD] text-white text-[12px] font-semibold">Tất cả môn</span>
+      <span class="px-3 py-1 rounded-full bg-[#151B2C] border border-[#2F3A57] text-[#A6B0C9] text-[12px] font-medium">Đại cương</span>
+      <span class="px-3 py-1 rounded-full bg-[#151B2C] border border-[#2F3A57] text-[#A6B0C9] text-[12px] font-medium">Chuyên ngành</span>
+    </div>
+
+    <!-- Book Cards Stream -->
+    <div class="space-y-3">
+      <div class="bg-[#151B2C] border border-[#232B42] p-3.5 rounded-[16px] shadow-[0_4px_16px_rgba(5,7,14,0.35)] flex gap-3">
+        <div class="w-20 h-24 rounded-[12px] bg-[#1E2740] border border-[#2F3A57] flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[#7B8FD1] text-[32px]">menu_book</span>
+        </div>
+        <div class="flex-1 flex flex-col justify-between py-0.5 min-w-0">
+          <div>
+            <span class="text-[11px] text-[#7B8FD1] font-bold tabular-nums">CO2003</span>
+            <div class="text-[15px] font-bold text-[#EDF0F7] line-clamp-1">Hệ Điều Hành (OS)</div>
+            <p class="text-[12.5px] text-[#A6B0C9]">Khoa KH&amp;KT Máy Tính</p>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[15px] font-bold text-[#EDF0F7] tabular-nums">52.000đ</span>
+            <span class="text-[11px] font-semibold text-[#8ED4B0] bg-[#162B24] px-2 py-0.5 rounded-md tabular-nums">95% mới</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[#151B2C] border border-[#232B42] p-3.5 rounded-[16px] shadow-[0_4px_16px_rgba(5,7,14,0.35)] flex gap-3">
+        <div class="w-20 h-24 rounded-[12px] bg-[#1C2338] border border-[#2F3A57] flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[#A6B0C9] text-[32px]">auto_stories</span>
+        </div>
+        <div class="flex-1 flex flex-col justify-between py-0.5 min-w-0">
+          <div>
+            <span class="text-[11px] text-[#7B8FD1] font-bold tabular-nums">MT1005</span>
+            <div class="text-[15px] font-bold text-[#EDF0F7] line-clamp-1">Giải Tích 2 Bài Tập</div>
+            <p class="text-[12.5px] text-[#A6B0C9]">Có lời giải chi tiết</p>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[15px] font-bold text-[#EDF0F7] tabular-nums">38.000đ</span>
+            <span class="text-[11px] font-semibold text-[#EDD59B] bg-[#2B2517] px-2 py-0.5 rounded-md tabular-nums">88% mới</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dimmed Scrim Overlay (rgba(7,9,16,0.72)) -->
+  <div class="absolute inset-0 bg-[#070910]/72 z-40 backdrop-blur-[2px]"></div>
+
+  <!-- Bottom Sheet Modal anchored above safe area -->
+  <div class="absolute bottom-0 left-0 right-0 z-50 flex flex-col justify-end">
+    <div class="bg-[#151B2C] rounded-t-[24px] p-4 shadow-[0_-8px_24px_rgba(5,7,14,0.55)] flex flex-col max-h-[756px] border-t border-[#232B42]">
+      <!-- 1. Drag Handle -->
+      <div class="w-full flex justify-center pb-2">
+        <div class="w-9 h-1 rounded-full bg-[#2F3A57]"></div>
+      </div>
+
+      <!-- 2. Header Row -->
+      <div class="mt-1 mb-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-[16px] bg-[#2B2517] border border-[#594A2A]/70 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined fill-1 text-[#EDD59B] text-[24px]">verified_user</span>
+          </div>
+          <div>
+            <h1 class="text-[17px] font-bold text-[#EDF0F7] leading-tight">Cần xác minh Sinh viên</h1>
+            <p class="text-[11.5px] font-semibold text-[#A6B0C9] tabular-nums">Cổng quyền 403 • Guard ST-09</p>
+          </div>
+        </div>
+        <button aria-label="Đóng bảng" class="w-11 h-11 rounded-full bg-[#1C2338] text-[#A6B0C9] flex items-center justify-center hover:bg-[#202945] transition-colors" type="button">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <!-- 3. Explicit 403 Status Card -->
+      <div class="bg-[#1C2338] rounded-[16px] p-3.5 mb-3.5 flex flex-col">
+        <!-- Sand Status Pill -->
+        <div class="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full bg-[#2B2517] border border-[#594A2A]/80 text-[#EDD59B] text-[11.5px] font-semibold mb-2">
+          <span class="material-symbols-outlined text-[15px]">hourglass_top</span>
+          <span>Đang duyệt Thẻ SV • Còn ~<span class="tabular-nums font-bold">04:15</span></span>
+        </div>
+
+        <!-- Plain Language Explanation -->
+        <p class="text-[13px] text-[#EDF0F7] leading-relaxed mb-3">
+          Để bảo vệ sinh viên khỏi tin ảo và lừa đảo cọc, chỉ thành viên đã xác minh mới được <strong>Đăng bán</strong> hoặc <strong>Nhắn tin chốt hẹn</strong>.
+        </p>
+
+        <!-- Non-blocking: What still works right now -->
+        <div class="bg-[#151B2C] rounded-[12px] border border-[#232B42] p-2.5 space-y-2">
+          <div class="text-[11.5px] text-[#EDF0F7] font-bold">
+            Quyền bạn vẫn được dùng lúc này:
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="material-symbols-outlined text-[#8ED4B0] text-[17px] shrink-0 mt-0.5">check_circle</span>
+            <span class="text-[12.5px] leading-tight text-[#A6B0C9]">Xem toàn bộ giáo trình &amp; soi từng trang highlight</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="material-symbols-outlined text-[#8ED4B0] text-[17px] shrink-0 mt-0.5">check_circle</span>
+            <span class="text-[12.5px] leading-tight text-[#A6B0C9]">Lưu sách vào Danh sách thả tim &amp; Soạn sẵn bản nháp</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Primary & Secondary Actions Stack -->
+      <div class="flex flex-col gap-2">
+        <button class="w-full h-12 rounded-[14px] bg-[#596CAD] active:bg-[#485994] text-white text-[14.5px] font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-all" type="button">
+          <span class="material-symbols-outlined text-[19px]">bolt</span>
+          <span>Xác minh tức thì bằng Email .edu.vn</span>
+        </button>
+        <button class="w-full h-12 rounded-[14px] bg-[#202945] text-[#EDF0F7] active:bg-[#2F3A57] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors" type="button">
+          <span class="material-symbols-outlined text-[19px] text-[#7B8FD1]">edit_note</span>
+          <span>Lưu bản nháp tin đăng trước (Draft Mode)</span>
+        </button>
+        <button class="w-full h-11 rounded-[14px] bg-[#151B2C] border border-[#2F3A57] text-[#A6B0C9] active:text-[#EDF0F7] text-[12.5px] font-semibold flex items-center justify-center gap-1.5 transition-colors tabular-nums" type="button">
+          <span class="material-symbols-outlined text-[17px]">schedule</span>
+          <span>Xem tiến trình duyệt thẻ sinh viên (24h)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Safe Area Bottom (34px empty, no home indicator) -->
+    <div class="w-full h-[34px] bg-[#151B2C] shrink-0"></div>
+  </div>
+</div>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UniBook UI Design Kit • 66 Màn hình Độc lập (390 × 844)</title>
+  <title>UniBook UI Design Kit • 76 Màn hình Độc lập (390 × 844)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -157,7 +157,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-[18px] sm:text-[20px] font-bold tracking-tight gallery-ink-primary">UniBook UI Design Kit</h1>
-              <span class="px-2.5 py-0.5 rounded-full gallery-brand-soft-box text-[11px] font-bold tabular-nums">66 Screens • Light &amp; Dark</span>
+              <span class="px-2.5 py-0.5 rounded-full gallery-brand-soft-box text-[11px] font-bold tabular-nums">76 Screens • Light &amp; Dark (152 HTML)</span>
             </div>
             <p class="text-[12.5px] gallery-ink-secondary">
               Unified Design System v2.0 • 100% Offline Ready • Academic Cloud &amp; Ink
@@ -405,6 +405,24 @@
         "state": "Error",
         "flow": "Ảnh lóa sáng mất MSSV -> 3 mẹo chụp rõ hoặc chuyển sang email .edu.vn",
         "stitchId": "b9e347aaa15a499e912c4fcbb43fa99e"
+      },
+      {
+        "index": 12,
+        "path": "screens/light/02-auth-student-verification/12-session-expired-reauth-lockout.html",
+        "file": "12-session-expired-reauth-lockout.html",
+        "title": "Hết hạn Phiên & Khóa tạm OTP (Bảo toàn bản nháp)",
+        "state": "Error",
+        "flow": "Phiên hết hạn (401) / sai OTP quá ngưỡng -> Đếm ngược khóa tạm tabular-nums, giữ ngữ cảnh & lối thoát tái xác thực / chụp Thẻ SV",
+        "stitchId": "anti-stuck-rollback"
+      },
+      {
+        "index": 13,
+        "path": "screens/light/02-auth-student-verification/13-unverified-action-gate-403-sheet.html",
+        "file": "13-unverified-action-gate-403-sheet.html",
+        "title": "Cổng Kiểm soát Quyền Sinh viên chưa Xác minh (403)",
+        "state": "Modal",
+        "flow": "Chạm hành động cần Verified Student khi đang chỉ đọc -> Bottom Sheet 403 giải thích điều kiện, bảo toàn thao tác & dẫn tới xác minh",
+        "stitchId": "anti-stuck-rollback"
       }
     ]
   },
@@ -547,6 +565,15 @@
         "state": "Offline",
         "flow": "Xem offline dữ liệu đã lưu (highlight, quà kèm), khóa nút gửi chat",
         "stitchId": "12f6486c2f9d41e7b79c7362d37b472b"
+      },
+      {
+        "index": 7,
+        "path": "screens/light/04-book-detail-transparency/07-book-removed-404-and-partial-error.html",
+        "file": "07-book-removed-404-and-partial-error.html",
+        "title": "Giáo trình đã gỡ (404) & Lỗi tải từng phần",
+        "state": "Error",
+        "flow": "Tin đã xóa (404) -> Gợi ý sách thay thế cùng Course Code; lỗi từng khối (ảnh/đánh giá) -> Giữ dữ liệu hợp lệ & nút Thử tải lại mục lỗi",
+        "stitchId": "anti-stuck-rollback"
       }
     ]
   },
@@ -645,6 +672,15 @@
         "state": "Core",
         "flow": "Mở lại bản nháp offline để đăng tiếp hoặc xem lịch sử đã bán/đổi",
         "stitchId": "853d30beec3a4fafb3c0a11f064770e1"
+      },
+      {
+        "index": 11,
+        "path": "screens/light/05-book-listing-swap/11-my-listings-trash-undo-restore.html",
+        "file": "11-my-listings-trash-undo-restore.html",
+        "title": "Thùng rác Tin đăng (30 ngày) & Hoàn tác 8s",
+        "state": "Core",
+        "flow": "Snackbar Hoàn tác 8s (Tier 1), danh sách tin xóa mềm còn hạn 30 ngày (tabular-nums), khôi phục (Tier 2) hoặc xóa vĩnh viễn (Tier 3)",
+        "stitchId": "anti-stuck-rollback"
       }
     ]
   },
@@ -761,6 +797,42 @@
         "state": "Safety",
         "flow": "Chọn lý do sai % độ mới / sách photo lậu & gửi ảnh đối chiếu BQT",
         "stitchId": "853d30beec3a4fafb3c0a11f064770e1"
+      },
+      {
+        "index": 13,
+        "path": "screens/light/06-safe-chat-cod-handover/13-swap-proposal-chat-card-states.html",
+        "file": "13-swap-proposal-chat-card-states.html",
+        "title": "Chat: Thẻ Đề xuất Đổi 1–1 Hai chiều & Đa trạng thái",
+        "state": "Core",
+        "flow": "Hiển thị thẻ đổi 1–1 hai chiều (Chờ / Chấp nhận / Counter-offer / Thu hồi / Hết hàng) với nút đổi cuốn khác chống kẹt",
+        "stitchId": "anti-stuck-rollback"
+      },
+      {
+        "index": 14,
+        "path": "screens/light/06-safe-chat-cod-handover/14-campus-meetup-reschedule-cancel-noshow.html",
+        "file": "14-campus-meetup-reschedule-cancel-noshow.html",
+        "title": "Ngoại lệ Lịch hẹn Campus: Đổi giờ, Hủy & Báo vắng mặt",
+        "state": "Core",
+        "flow": "Đổi giờ/điểm hẹn an toàn, hủy lịch hẹn mở lại tin, hoặc báo No-show quá giờ (tabular-nums)",
+        "stitchId": "anti-stuck-rollback"
+      },
+      {
+        "index": 15,
+        "path": "screens/light/06-safe-chat-cod-handover/15-cod-co-inspection-reject-return.html",
+        "file": "15-cod-co-inspection-reject-return.html",
+        "title": "COD Đồng kiểm: Từ chối nhận & Hoàn trả hàng 0đ",
+        "state": "Safety",
+        "flow": "Chọn lý do sai độ mới/thiếu quà/photo lậu, đính kèm tối đa 3 ảnh đối chiếu & hoàn trả 0đ (không mất cọc)",
+        "stitchId": "anti-stuck-rollback"
+      },
+      {
+        "index": 16,
+        "path": "screens/light/06-safe-chat-cod-handover/16-handover-friction-confirm-modal.html",
+        "file": "16-handover-friction-confirm-modal.html",
+        "title": "Modal Xác nhận Ma sát nhẹ Giao nhận",
+        "state": "Modal",
+        "flow": "Tóm tắt hậu quả giao dịch, checklist kiểm tra đồng kiểm/bàn giao trước khi mở khóa CTA xác nhận cuối (Tier 3)",
+        "stitchId": "anti-stuck-rollback"
       }
     ]
   },
@@ -903,6 +975,24 @@
         "state": "Core",
         "flow": "Phân bố sao đánh giá 4.9★ & bình luận chi tiết từ sinh viên đã mua/đổi",
         "stitchId": "ae9d532e36a74739bea35acc490a8152"
+      },
+      {
+        "index": 5,
+        "path": "screens/light/08-notifications-settings-reviews/05-security-sessions-privacy-data.html",
+        "file": "05-security-sessions-privacy-data.html",
+        "title": "Bảo mật Phiên đăng nhập & Quyền riêng tư Dữ liệu",
+        "state": "Core",
+        "flow": "Quản lý thiết bị đang đăng nhập, đăng xuất từ xa (Tier 2), xuất dữ liệu & yêu cầu xóa tài khoản (Tier 3)",
+        "stitchId": "anti-stuck-rollback"
+      },
+      {
+        "index": 6,
+        "path": "screens/light/08-notifications-settings-reviews/06-notifications-empty-and-activity-log.html",
+        "file": "06-notifications-empty-and-activity-log.html",
+        "title": "Thông báo Trống & Nhật ký Hoạt động",
+        "state": "Empty",
+        "flow": "Trạng thái chưa có thông báo mới kèm CTA khám phá sách kỳ tới & nhật ký lịch sử hoạt động",
+        "stitchId": "anti-stuck-rollback"
       }
     ]
   }
@@ -1093,7 +1183,7 @@
         : isCompare
           ? 'Chế độ So sánh (2-up): đối chiếu trực tiếp Light Mode và Dark Mode (390 × 844 px). Dùng nút "Figma" để mở khung ?embed=1.'
           : isDarkShell
-            ? 'Chế độ Dark Mode (Midnight Academic Ink & Slate) toàn bộ 66 màn hình 390 × 844 px. Dùng nút "Figma" để mở khung không viền.'
+            ? 'Chế độ Dark Mode (Midnight Academic Ink & Slate) toàn bộ 76 màn hình 390 × 844 px. Dùng nút "Figma" để mở khung không viền.'
             : 'Chế độ xem tổng hợp toàn bộ màn hình mobile chuẩn 390 × 844 px. Dùng nút "Figma" để mở khung không viền.';
 
       const items = [];
@@ -1109,8 +1199,8 @@
       }
 
       document.getElementById('result-counter').textContent = isCompare
-        ? `Hiển thị ${items.length} / 66 cặp Sáng – Tối (${items.length * 2} màn hình)`
-        : `Hiển thị ${items.length} / 66 màn hình (${isDarkShell ? 'Tối' : 'Sáng'})`;
+        ? `Hiển thị ${items.length} / 76 cặp Sáng – Tối (${items.length * 2} màn hình)`
+        : `Hiển thị ${items.length} / 76 màn hình (${isDarkShell ? 'Tối' : 'Sáng'})`;
 
       const grid = document.getElementById('screens-grid');
       const emptyEl = document.getElementById('empty-result');

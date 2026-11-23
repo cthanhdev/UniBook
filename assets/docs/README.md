@@ -1,16 +1,16 @@
-# UniBook UI Design Kit — 66 Màn hình Độc lập (Light & Dark • `390 × 844 px`)
+# UniBook UI Design Kit — 76 Màn hình Độc lập (Light & Dark • `390 × 844 px`)
 
 > **Phiên bản Unified Design System v2.0 (Academic Cloud & Ink + Midnight Academic Ink & Slate) • 100% Offline Ready**
 
-Thư mục này chứa toàn bộ **66 màn hình giao diện độc lập** (mỗi màn hình gồm 1 bản Sáng `*.html` và 1 bản Tối `*-dark.html` đối xứng — tổng **132 file HTML**) thuộc 8 phân hệ của ứng dụng di động **UniBook Campus Exchange**, đã được đồng bộ hóa 100% theo tiêu chuẩn **UniBook Design System v2.0**:
+Thư mục này chứa toàn bộ **76 màn hình giao diện độc lập** (mỗi màn hình gồm 1 bản Sáng `*.html` và 1 bản Tối `*-dark.html` đối xứng — tổng **152 file HTML**) thuộc 8 phân hệ của ứng dụng di động **UniBook Campus Exchange**, đã được đồng bộ hóa 100% theo tiêu chuẩn **UniBook Design System v2.0**:
 - **Bảng màu hợp nhất (Light & Dark):**
   - *Light Mode (Academic Cloud & Ink):* `--brand-primary: #596CAD`, `--text-primary: #1E2438`, nền `#F7F8FC` / `#FFFFFF`.
   - *Dark Mode (Midnight Academic Ink & Slate):* nền `#0E121E` / `#151B2C`, chữ `#EDF0F7`, brand CTA `#596CAD`, brand accent `#7B8FD1` — tuyệt đối không dùng đen thuần `#000000`.
-- **Khung & Điều hướng chuẩn hóa:** Toàn bộ 66 màn hình (Light & Dark) thống nhất viewport `390 × 844 px` (`rounded-[36px]`, Safe Area `54px` trên / `34px` dưới), Canonical Back Button `44 × 44 px` (`arrow_back`), và Canonical 5-Tab Bottom Navigation Bar (`explore`, `auto_awesome`, `add`, `chat_bubble`/`chat_bubble_outline`, `person`).
+- **Khung & Điều hướng chuẩn hóa:** Toàn bộ 76 màn hình (Light & Dark) thống nhất viewport `390 × 844 px` (`rounded-[36px]`, Safe Area `54px` trên / `34px` dưới), Canonical Back Button `44 × 44 px` (`arrow_back`), và Canonical 5-Tab Bottom Navigation Bar (`explore`, `auto_awesome`, `add`, `chat_bubble`/`chat_bubble_outline`, `person`).
 - **100% Offline-Ready Assets:** Sử dụng logo vector nội bộ [`unibook-logo.svg`](../brand/unibook-logo.svg) (Light), [`unibook-logo-dark.svg`](../brand/unibook-logo-dark.svg) (Dark), và thẻ bìa giáo trình CSS/HTML cục bộ — **0 URL ảnh ngoài có nguy cơ hết hạn** khi mở ngoại tuyến hoặc import Figma.
 
 ## Cách xem & sử dụng để thiết kế UI
-1. **Mở thư viện xem nhanh toàn bộ 66 màn hình (Light / Dark / So sánh 2-up):** Mở trực tiếp file [`index.html`](../index.html) bằng Chrome / Edge / Live Server để chuyển đổi giữa **Sáng / Tối / So sánh (2-up)** trên thanh header, duyệt theo 8 phân hệ, tìm kiếm, lọc theo 9 trạng thái (`Core`, `Modal`, `Success`, `Loading`, `Skeleton`, `Empty`, `Error`, `Safety`, `Offline`) và xem trước ở tỷ lệ `55%` / `70%` / `100%`.
+1. **Mở thư viện xem nhanh toàn bộ 76 màn hình (Light / Dark / So sánh 2-up):** Mở trực tiếp file [`index.html`](../index.html) bằng Chrome / Edge / Live Server để chuyển đổi giữa **Sáng / Tối / So sánh (2-up)** trên thanh header, duyệt theo 8 phân hệ, tìm kiếm, lọc theo 9 trạng thái (`Core`, `Modal`, `Success`, `Loading`, `Skeleton`, `Empty`, `Error`, `Safety`, `Offline`) và xem trước ở tỷ lệ `55%` / `70%` / `100%`.
 2. **Mở riêng từng màn hình / Import vào Figma:** Mở bất kỳ file `.html` (Sáng) hoặc `*-dark.html` (Tối) nào trong `screens/light/01-*` … `08-*` hoặc `screens/dark/01-*` … `08-*`, hoặc thêm `?embed=1` vào cuối URL để xuất khung sạch đúng `390 × 844 px` cho plugin *Figma `html.to.design`*.
 3. **Tài liệu quy chuẩn v2.0 & Dark Mode:** Xem chi tiết toàn bộ tokens Light & Dark, typography (`Plus Jakarta Sans` + `tabular-nums`), ma trận trạng thái và nhật ký đồng bộ tại [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md).
 
@@ -24,15 +24,15 @@ assets/
 ├── brand/                     # unibook-logo.svg, unibook-logo-dark.svg, unibook-logo.png
 ├── docs/                      # DESIGN-SYSTEM.md, README.md
 └── screens/
-    ├── light/                 # 66 màn hình Light (*.html)
+    ├── light/                 # 76 màn hình Light (*.html)
     │   ├── 01-splash-onboarding/ … 08-notifications-settings-reviews/
-    └── dark/                  # 66 màn hình Dark (*-dark.html), cùng 8 phân hệ
+    └── dark/                  # 76 màn hình Dark (*-dark.html), cùng 8 phân hệ
         ├── 01-splash-onboarding/ … 08-notifications-settings-reviews/
-```r
+```
 
 ---
 
-## Cấu trúc thư mục theo 8 phân hệ (66 màn hình)
+## Cấu trúc thư mục theo 8 phân hệ (76 màn hình)
 
 ### 01. Brand Splash & Onboarding (`01-splash-onboarding/` — 5 màn hình)
 Màn hình khởi chạy thương hiệu có hiệu ứng (Animated Splash) và chuỗi giới thiệu 3 bước (Onboarding Carousel).
@@ -45,8 +45,8 @@ Màn hình khởi chạy thương hiệu có hiệu ứng (Animated Splash) và 
 | 4 | [`04-onboarding-2-next-sem-safety.html`](../screens/light/01-splash-onboarding/04-onboarding-2-next-sem-safety.html) | Onboarding 2/3: Gợi ý sách kỳ tới & Giao dịch an toàn | `Core` | Giới thiệu gợi ý sách theo môn học kỳ sau & cơ chế hẹn gặp / COD không cọc |
 | 5 | [`05-onboarding-3-campus-verify.html`](../screens/light/01-splash-onboarding/05-onboarding-3-campus-verify.html) | Onboarding 3/3: Sẵn sàng kết nối & Cấp quyền | `Core` | Xin quyền thông báo gợi ý sách kỳ mới & điều hướng sang Xác minh sinh viên |
 
-### 02. Onboarding & Xác minh Sinh viên (`02-auth-student-verification/` — 11 màn hình)
-Chào mừng, đăng ký email `.edu.vn` / MSSV, OTP, dự phòng chụp Thẻ SV, đăng nhập lại, ngoại tuyến & xử lý lỗi.
+### 02. Onboarding & Xác minh Sinh viên (`02-auth-student-verification/` — 13 màn hình)
+Chào mừng, đăng ký email .edu.vn / MSSV, OTP, dự phòng chụp Thẻ SV, đăng nhập lại, ngoại tuyến, khôi phục phiên/khóa OTP & cổng quyền `403`.
 
 | STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
 | :---: | :--- | :--- | :---: | :--- |
@@ -61,6 +61,8 @@ Chào mừng, đăng ký email `.edu.vn` / MSSV, OTP, dự phòng chụp Thẻ S
 | 9 | [`09-otp-error-expired.html`](../screens/light/02-auth-student-verification/09-otp-error-expired.html) | Lỗi mã OTP không đúng / hết hạn | `Error` | OTP sai hoặc quá hạn 5 phút -> Hướng dẫn kiểm tra thư rác & gửi lại mã |
 | 10 | [`10-id-card-pending-24h.html`](../screens/light/02-auth-student-verification/10-id-card-pending-24h.html) | Đang xét duyệt Thẻ sinh viên (24h — chỉ đọc) | `Loading` | Timeline xét duyệt 24h & chế độ xem trước giáo trình (chỉ đọc) |
 | 11 | [`11-id-card-rejected-retry.html`](../screens/light/02-auth-student-verification/11-id-card-rejected-retry.html) | Ảnh Thẻ sinh viên bị từ chối (Chụp lại) | `Error` | Ảnh lóa sáng mất MSSV -> 3 mẹo chụp rõ hoặc chuyển sang email .edu.vn |
+| 12 | [`12-session-expired-reauth-lockout.html`](../screens/light/02-auth-student-verification/12-session-expired-reauth-lockout.html) | Hết hạn Phiên & Khóa tạm OTP (Bảo toàn bản nháp) | `Error` | Phiên hết hạn (401) / sai OTP quá ngưỡng -> Đếm ngược khóa tạm `tabular-nums`, giữ ngữ cảnh & lối thoát tái xác thực / chụp Thẻ SV |
+| 13 | [`13-unverified-action-gate-403-sheet.html`](../screens/light/02-auth-student-verification/13-unverified-action-gate-403-sheet.html) | Cổng Kiểm soát Quyền Sinh viên chưa Xác minh (403) | `Modal` | Chạm hành động cần Verified Student khi đang chỉ đọc -> Bottom Sheet 403 giải thích điều kiện, bảo toàn thao tác & dẫn tới xác minh |
 
 ### 03. Khám phá & Gợi ý Kỳ tới (`03-discovery-recommendations/` — 8 màn hình)
 Trang chủ Marketplace, tìm kiếm & bộ lọc nâng cao, gợi ý tự động theo môn học, skeleton, rỗng & ngoại tuyến.
@@ -76,8 +78,8 @@ Trang chủ Marketplace, tìm kiếm & bộ lọc nâng cao, gợi ý tự độ
 | 7 | [`07-no-next-semester-courses-empty.html`](../screens/light/03-discovery-recommendations/07-no-next-semester-courses-empty.html) | Chưa chọn môn học kỳ tới (Empty State) | `Empty` | Tab Gợi ý kỳ tới khi chưa thiết lập môn -> CTA chọn môn học kỳ sau |
 | 8 | [`08-discovery-offline-cache.html`](../screens/light/03-discovery-recommendations/08-discovery-offline-cache.html) | Khám phá ngoại tuyến (Cache / Cần mạng) | `Offline` | Phân tách sách đã lưu offline (100%) & sách cần mạng (làm mờ 50%) |
 
-### 04. Chi tiết Sách & Minh bạch (`04-book-detail-transparency/` — 6 màn hình)
-Chi tiết độ mới/trang highlight/quà kèm, trình soi trang đánh dấu, sách đã thả tim, đã bán & chế độ đọc offline.
+### 04. Chi tiết Sách & Minh bạch (`04-book-detail-transparency/` — 7 màn hình)
+Chi tiết độ mới/trang highlight/quà kèm, trình soi trang đánh dấu, sách đã thả tim, đã bán, gỡ `404`/lỗi từng phần & chế độ đọc offline.
 
 | STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
 | :---: | :--- | :--- | :---: | :--- |
@@ -87,9 +89,10 @@ Chi tiết độ mới/trang highlight/quà kèm, trình soi trang đánh dấu,
 | 4 | [`04-book-detail-loading-skeleton.html`](../screens/light/04-book-detail-transparency/04-book-detail-loading-skeleton.html) | Khung xương tải Chi tiết sách (CLS=0) | `Skeleton` | Skeleton khớp chính xác ảnh bìa & khối thông tin minh bạch |
 | 5 | [`05-book-sold-alternative-match.html`](../screens/light/04-book-detail-transparency/05-book-sold-alternative-match.html) | Sách đã bán & Gợi ý thay thế cùng mã môn CO2003 | `Error` | Sách đã hết -> Làm mờ thông tin cũ & gợi ý các cuốn CO2003 đang mở bán |
 | 6 | [`06-book-detail-offline-readonly.html`](../screens/light/04-book-detail-transparency/06-book-detail-offline-readonly.html) | Xem Chi tiết sách Ngoại tuyến (Read-only) | `Offline` | Xem offline dữ liệu đã lưu (highlight, quà kèm), khóa nút gửi chat |
+| 7 | [`07-book-removed-404-and-partial-error.html`](../screens/light/04-book-detail-transparency/07-book-removed-404-and-partial-error.html) | Giáo trình đã gỡ (404) & Lỗi tải từng phần | `Error` | Tin đã xóa (404) -> Gợi ý sách thay thế cùng Course Code; lỗi từng khối (ảnh/đánh giá) -> Giữ dữ liệu hợp lệ & nút Thử tải lại mục lỗi |
 
-### 05. Đăng sách, Đổi 1–1 & Gian hàng (`05-book-listing-swap/` — 10 màn hình)
-Luồng đăng sách 2 bước, chế độ trao đổi 1–1 & tặng 0đ, sửa/ẩn/xóa tin, bản nháp ngoại tuyến & đã bán.
+### 05. Đăng sách, Đổi 1–1 & Gian hàng (`05-book-listing-swap/` — 11 màn hình)
+Luồng đăng sách 2 bước, chế độ trao đổi 1–1 & tặng 0đ, sửa/ẩn/xóa tin, thùng rác 30 ngày & hoàn tác 8s, bản nháp ngoại tuyến & đã bán.
 
 | STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
 | :---: | :--- | :--- | :---: | :--- |
@@ -103,9 +106,10 @@ Luồng đăng sách 2 bước, chế độ trao đổi 1–1 & tặng 0đ, sử
 | 8 | [`08-propose-book-swap-sheet.html`](../screens/light/05-book-listing-swap/08-propose-book-swap-sheet.html) | Bottom Sheet Đề xuất đổi giáo trình 1–1 | `Modal` | Chọn 1 cuốn trong gian hàng để so sánh & gửi thẻ đề xuất đổi vào Chat |
 | 9 | [`09-edit-listing-hide-delete-modal.html`](../screens/light/05-book-listing-swap/09-edit-listing-hide-delete-modal.html) | Chỉnh sửa tin đăng & Sheet Tạm ẩn / Xóa tin | `Modal` | Chỉnh ảnh, tag highlight, giá bán & bottom sheet Tạm ẩn / Xóa tin đăng |
 | 10 | [`10-my-listings-drafts-and-sold.html`](../screens/light/05-book-listing-swap/10-my-listings-drafts-and-sold.html) | Gian hàng của tôi: Tab Bản nháp & Đã bán/Đổi | `Core` | Mở lại bản nháp offline để đăng tiếp hoặc xem lịch sử đã bán/đổi |
+| 11 | [`11-my-listings-trash-undo-restore.html`](../screens/light/05-book-listing-swap/11-my-listings-trash-undo-restore.html) | Thùng rác Tin đăng (30 ngày) & Hoàn tác 8s | `Core` | Snackbar Hoàn tác 8s (Tier 1), danh sách tin xóa mềm còn hạn 30 ngày (`tabular-nums`), khôi phục (Tier 2) hoặc xóa vĩnh viễn (Tier 3) |
 
-### 06. Chat An toàn, Anti-Scam & COD (`06-safe-chat-cod-handover/` — 12 màn hình)
-Hộp thư, chat ghim sách, lá chắn chặn STK/QR, hẹn điểm tại trường, COD đồng kiểm, góc nhìn người bán & báo cáo sai lệch.
+### 06. Chat An toàn, Anti-Scam & COD (`06-safe-chat-cod-handover/` — 16 màn hình)
+Hộp thư, chat ghim sách, lá chắn chặn STK/QR, thẻ đổi 1–1 hai chiều, hẹn điểm tại trường & xử lý đổi/hủy/vắng mặt, COD đồng kiểm & hoàn trả `0đ`, xác nhận ma sát nhẹ & báo cáo sai lệch.
 
 | STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
 | :---: | :--- | :--- | :---: | :--- |
@@ -121,6 +125,10 @@ Hộp thư, chat ghim sách, lá chắn chặn STK/QR, hẹn điểm tại trư�
 | 10 | [`10-cod-tracking-inspection-chat.html`](../screens/light/06-safe-chat-cod-handover/10-cod-tracking-inspection-chat.html) | Chat: Thẻ vận đơn COD & Xác nhận đồng kiểm mở hộp | `Core` | Theo dõi vận đơn COD, nhắc cấm chuyển cọc trước & xác nhận đồng kiểm |
 | 11 | [`11-seller-meetup-approval-buyer-rating.html`](../screens/light/06-safe-chat-cod-handover/11-seller-meetup-approval-buyer-rating.html) | Góc nhìn Người bán: Duyệt lịch hẹn & Đánh giá người mua | `Core` | Người bán chấp nhận / đổi giờ / hủy lịch hẹn & đánh giá 2 chiều |
 | 12 | [`12-report-inaccurate-listing.html`](../screens/light/06-safe-chat-cod-handover/12-report-inaccurate-listing.html) | Phản ánh sai lệch thông tin giáo trình (Kiểm duyệt 2h) | `Safety` | Chọn lý do sai % độ mới / sách photo lậu & gửi ảnh đối chiếu BQT |
+| 13 | [`13-swap-proposal-chat-card-states.html`](../screens/light/06-safe-chat-cod-handover/13-swap-proposal-chat-card-states.html) | Chat: Thẻ Đề xuất Đổi 1–1 Hai chiều & Đa trạng thái | `Core` | Hiển thị thẻ đổi 1–1 hai chiều (Chờ / Chấp nhận / Counter-offer / Thu hồi / Hết hàng) với nút đổi cuốn khác chống kẹt |
+| 14 | [`14-campus-meetup-reschedule-cancel-noshow.html`](../screens/light/06-safe-chat-cod-handover/14-campus-meetup-reschedule-cancel-noshow.html) | Ngoại lệ Lịch hẹn Campus: Đổi giờ, Hủy & Báo vắng mặt | `Core` | Đổi giờ/điểm hẹn an toàn, hủy lịch hẹn mở lại tin, hoặc báo No-show quá giờ (`tabular-nums`) |
+| 15 | [`15-cod-co-inspection-reject-return.html`](../screens/light/06-safe-chat-cod-handover/15-cod-co-inspection-reject-return.html) | COD Đồng kiểm: Từ chối nhận & Hoàn trả hàng 0đ | `Safety` | Chọn lý do sai độ mới/thiếu quà/photo lậu, đính kèm tối đa 3 ảnh đối chiếu & hoàn trả 0đ (không mất cọc) |
+| 16 | [`16-handover-friction-confirm-modal.html`](../screens/light/06-safe-chat-cod-handover/16-handover-friction-confirm-modal.html) | Modal Xác nhận Ma sát nhẹ Giao nhận | `Modal` | Tóm tắt hậu quả giao dịch, checklist kiểm tra đồng kiểm/bàn giao trước khi mở khóa CTA xác nhận cuối (Tier 3) |
 
 ### 07. Hồ sơ, Uy tín & Báo cáo (`07-profile-reputation-safety/` — 10 màn hình)
 Hồ sơ cá nhân, gian hàng đang mở, đánh giá 5 sao, báo cáo & chặn lừa đảo, hồ sơ công khai & cài đặt môn kỳ tới.
@@ -138,8 +146,8 @@ Hồ sơ cá nhân, gian hàng đang mở, đánh giá 5 sao, báo cáo & chặn
 | 9 | [`09-new-member-profile-empty.html`](../screens/light/07-profile-reputation-safety/09-new-member-profile-empty.html) | Hồ sơ Thành viên mới (Gian hàng trống) | `Empty` | Sinh viên mới xác minh chưa có sách đăng -> CTA Đăng sách ngay |
 | 10 | [`10-profile-offline-cache.html`](../screens/light/07-profile-reputation-safety/10-profile-offline-cache.html) | Hồ sơ Ngoại tuyến (Bộ nhớ cục bộ Cache) | `Offline` | Xem hồ sơ và danh sách đã lưu ngoại tuyến khi mất kết nối |
 
-### 08. Thông báo, Cài đặt & Đánh giá (`08-notifications-settings-reviews/` — 4 màn hình)
-Trung tâm thông báo có lọc chưa đọc, cài đặt hệ thống & chuyển cơ sở (bán kính 2km), trung tâm an toàn & tất cả đánh giá.
+### 08. Thông báo, Cài đặt & Đánh giá (`08-notifications-settings-reviews/` — 6 màn hình)
+Trung tâm thông báo có lọc chưa đọc & trạng thái rỗng/nhật ký hoạt động, cài đặt hệ thống & chuyển cơ sở (bán kính 2km), bảo mật phiên & quyền riêng tư dữ liệu, trung tâm an toàn & tất cả đánh giá.
 
 | STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
 | :---: | :--- | :--- | :---: | :--- |
@@ -147,3 +155,5 @@ Trung tâm thông báo có lọc chưa đọc, cài đặt hệ thống & chuy�
 | 2 | [`02-app-settings-campus-switcher.html`](../screens/light/08-notifications-settings-reviews/02-app-settings-campus-switcher.html) | Cài đặt Hệ thống & Chuyển cơ sở trường (2km) | `Core` | Chuyển cơ sở ưu tiên (CS1 / CS2 bán kính 2km), thông báo & đăng xuất |
 | 3 | [`03-safety-center-blocked-accounts.html`](../screens/light/08-notifications-settings-reviews/03-safety-center-blocked-accounts.html) | Trung tâm An toàn & Tài khoản đã chặn | `Safety` | Quản lý tài khoản đã chặn (2) & 3 nguyên tắc vàng giao dịch tại campus |
 | 4 | [`04-all-student-reviews.html`](../screens/light/08-notifications-settings-reviews/04-all-student-reviews.html) | Tất cả Đánh giá từ Sinh viên (18 đánh giá • 4.9★) | `Core` | Phân bố sao đánh giá 4.9★ & bình luận chi tiết từ sinh viên đã mua/đổi |
+| 5 | [`05-security-sessions-privacy-data.html`](../screens/light/08-notifications-settings-reviews/05-security-sessions-privacy-data.html) | Bảo mật Phiên đăng nhập & Quyền riêng tư Dữ liệu | `Core` | Quản lý thiết bị đang đăng nhập, đăng xuất từ xa (Tier 2), xuất dữ liệu & yêu cầu xóa tài khoản (Tier 3) |
+| 6 | [`06-notifications-empty-and-activity-log.html`](../screens/light/08-notifications-settings-reviews/06-notifications-empty-and-activity-log.html) | Thông báo Trống & Nhật ký Hoạt động | `Empty` | Trạng thái chưa có thông báo mới kèm CTA khám phá sách kỳ tới & nhật ký lịch sử hoạt động |
