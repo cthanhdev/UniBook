@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/unibook_colors.dart';
+import '../../theme/unibook_motion.dart';
 import '../../theme/unibook_spacing.dart';
 import '../../theme/unibook_theme.dart';
 import '../icons/unibook_icon.dart';
+import '../motion/unibook_spring_pressable.dart';
 
 /// Visual glyph variants for [UniBookBackButton].
 enum UniBookBackButtonVariant {
@@ -16,7 +18,7 @@ enum UniBookBackButtonVariant {
 
 /// Canonical circular navigation button (`44x44` visual container inside a
 /// `48x48dp` interactive touch target) matching DESIGN.md Sec 6 & UX.md Sec 1.2.
-class UniBookBackButton extends StatefulWidget {
+class UniBookBackButton extends StatelessWidget {
   /// Creates a back-navigation button (`arrow_back`).
   const UniBookBackButton({
     super.key,
@@ -51,19 +53,13 @@ class UniBookBackButton extends StatefulWidget {
   /// Whether the button responds to interaction.
   final bool enabled;
 
-  @override
-  State<UniBookBackButton> createState() => _UniBookBackButtonState();
-}
-
-class _UniBookBackButtonState extends State<UniBookBackButton> {
-  bool _pressed = false;
-
-  void _handleTap() {
-    if (!widget.enabled) {
+  void _handleTap(BuildContext context) {
+    if (!enabled) {
       return;
     }
-    if (widget.onPressed != null) {
-      widget.onPressed!();
+    UniBookHaptics.selectionClick();
+    if (onPressed != null) {
+      onPressed!();
       return;
     }
     Navigator.of(context).maybePop();
@@ -73,61 +69,46 @@ class _UniBookBackButtonState extends State<UniBookBackButton> {
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final isDark = context.isDarkMode;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final surfaceCard = Theme.of(context).colorScheme.surface;
 
-    final isClose = widget.variant == UniBookBackButtonVariant.close;
+    final isClose = variant == UniBookBackButtonVariant.close;
     final iconName = isClose ? 'close' : 'arrow_back';
-    final label = widget.semanticsLabel ?? (isClose ? 'Đóng' : 'Quay lại');
+    final label = semanticsLabel ?? (isClose ? 'Đóng' : 'Quay lại');
 
-    final visualButton = AnimatedScale(
-      scale: _pressed && !reduceMotion ? 0.95 : 1.0,
-      duration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 140),
-      curve: Curves.easeOut,
-      child: Container(
-        width: UniBookSpacing.minVisualTarget,
-        height: UniBookSpacing.minVisualTarget,
-        decoration: BoxDecoration(
-          color: surfaceCard,
-          shape: BoxShape.circle,
-          border: Border.all(color: tokens.borderSubtle, width: 1),
-          boxShadow: isDark
-              ? null
-              : const <BoxShadow>[
-                  BoxShadow(
-                    color: UniBookColors.shadowInkLight,
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-        ),
-        alignment: Alignment.center,
-        child: UniBookIcon(
-          iconName,
-          size: 20,
-          color: widget.enabled ? tokens.textPrimary : tokens.textMuted,
-        ),
+    final visualButton = Container(
+      width: UniBookSpacing.minVisualTarget,
+      height: UniBookSpacing.minVisualTarget,
+      decoration: BoxDecoration(
+        color: surfaceCard,
+        shape: BoxShape.circle,
+        border: Border.all(color: tokens.borderSubtle, width: 1),
+        boxShadow: isDark
+            ? null
+            : const <BoxShadow>[
+                BoxShadow(
+                  color: UniBookColors.shadowInkLight,
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
+                ),
+              ],
+      ),
+      alignment: Alignment.center,
+      child: UniBookIcon(
+        iconName,
+        size: 20,
+        color: enabled ? tokens.textPrimary : tokens.textMuted,
       ),
     );
 
     final interactive = Semantics(
       button: true,
-      enabled: widget.enabled,
+      enabled: enabled,
       label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.enabled ? _handleTap : null,
-        onTapDown: widget.enabled
-            ? (_) => setState(() => _pressed = true)
-            : null,
-        onTapUp: widget.enabled
-            ? (_) => setState(() => _pressed = false)
-            : null,
-        onTapCancel: widget.enabled
-            ? () => setState(() => _pressed = false)
-            : null,
+      child: UniBookSpringPressable(
+        enabled: enabled,
+        spring: UniBookMotionTokens.springSnappy,
+        enableHaptic: false,
+        onTap: enabled ? () => _handleTap(context) : null,
         child: SizedBox(
           width: UniBookSpacing.minTouchTarget,
           height: UniBookSpacing.minTouchTarget,
@@ -136,9 +117,9 @@ class _UniBookBackButtonState extends State<UniBookBackButton> {
       ),
     );
 
-    if (widget.tooltip != null && widget.tooltip!.isNotEmpty) {
+    if (tooltip != null && tooltip!.isNotEmpty) {
       return Tooltip(
-        message: widget.tooltip,
+        message: tooltip,
         child: interactive,
       );
     }

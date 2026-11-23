@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/unibook_motion.dart';
 import '../../theme/unibook_spacing.dart';
 import '../../theme/unibook_theme.dart';
 import '../icons/unibook_icon.dart';
@@ -140,7 +141,8 @@ class UniBookTopBar extends StatelessWidget {
       child: content,
     );
 
-    if (!frosted) {
+    final useBlur = frosted && UniBookMotionPolicy.of(context).enableGlassBlur;
+    if (!useBlur) {
       return bar;
     }
 

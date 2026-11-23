@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app.dart';
@@ -26,6 +27,11 @@ class _ComponentsShowcasePageState
   bool _checkboxConfirmed = false;
   bool _gridFavFirst = true;
   bool _gridFavSecond = false;
+  int _errorShakeCount = 0;
+  int _staggerEpoch = 0;
+  bool _isProbingMock = false;
+  String? _mockProbeOutcome;
+  bool _mockProbeError = false;
   String? _statusFeedback;
 
   late final TextEditingController _normalFieldController;
@@ -119,11 +125,74 @@ class _ComponentsShowcasePageState
     );
   }
 
+  void _triggerErrorShake() {
+    setState(() {
+      _errorShakeCount += 1;
+      _statusFeedback = 'Error Shake #$_errorShakeCount (260ms, no bounce)';
+    });
+  }
+
+  void _replayStaggerEntrance() {
+    setState(() {
+      _staggerEpoch += 1;
+      _statusFeedback = 'Phát lại UniBookStaggerEntrance (#$_staggerEpoch)';
+    });
+  }
+
+  Future<void> _runMockHarnessProbe() async {
+    if (_isProbingMock) return;
+    final mockEnv = ref.read(mockEnvProvider);
+    setState(() {
+      _isProbingMock = true;
+    });
+
+    try {
+      final result = await runMockCall<String>(
+        mockEnv,
+        () async => 'HTTP 200 • Mock API OK',
+        requiresAuth: true,
+        requiresVerified: true,
+      );
+      if (!mounted) return;
+      setState(() {
+        _isProbingMock = false;
+        _mockProbeError = false;
+        _mockProbeOutcome = result;
+        _statusFeedback = 'Mock Probe: $result';
+      });
+    } on AppApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isProbingMock = false;
+        _mockProbeError = true;
+        _mockProbeOutcome = '${error.code}: ${error.message}';
+        _statusFeedback = 'Mock Fault (${error.code})';
+      });
+    }
+  }
+
+  void _openMotionTransitionDetail() {
+    if (GoRouter.maybeOf(context) != null) {
+      context.push(devMotionDetailRoutePath);
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const MotionTransitionDetailPage(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final textTheme = context.uniText;
+    final colorScheme = Theme.of(context).colorScheme;
     final isDark = context.isDarkMode;
+    final reduceMotionOverride = ref.watch(reduceMotionOverrideProvider);
+    final glassBlurEnabled = ref.watch(glassBlurEnabledProvider);
+    final mockEnv = ref.watch(mockEnvProvider);
+    final effectiveReduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
     final bottomReserve =
         MediaQuery.paddingOf(context).bottom + UniBookSpacing.bottomNavHeight + 24;
 
@@ -839,6 +908,287 @@ class _ComponentsShowcasePageState
               ),
             ],
           ),
+          const SizedBox(height: 20),
+
+          // -----------------------------------------------------------------
+          // Layer 6: Apple-Spring Motion Lab & Mock Harness
+          // -----------------------------------------------------------------
+          const _SectionHeader(
+            title: '8. Apple-Spring Motion Lab & Mock Harness',
+            subtitle:
+                'UniBookMotionPolicy, ErrorShake (no bounce), StaggerEntrance & MockEnvironmentConfig',
+          ),
+          const SizedBox(height: 10),
+          _ShowcaseSurface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: <Widget>[
+                    UniBookBadge.courseCode(
+                      effectiveReduceMotion ? 'Reduce Motion: ON' : 'Spring Physics: ON',
+                      solid: effectiveReduceMotion,
+                    ),
+                    UniBookBadge.highlight(
+                      glassBlurEnabled ? 'Glass Blur: ON' : 'Glass Blur: OFF',
+                      iconName: 'tune',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _LabToggleRow(
+                  toggleKey: const ValueKey<String>('reduce_motion_toggle'),
+                  title: 'Reduce Motion',
+                  subtitle:
+                      'Ép UniBookMotionPolicy.shouldReduceMotion() về 180ms fade.',
+                  value: reduceMotionOverride,
+                  onChanged: (value) {
+                    ref
+                        .read(reduceMotionOverrideProvider.notifier)
+                        .setEnabled(value);
+                    _setFeedback(
+                      value
+                          ? 'Reduce Motion: BẬT (180ms fade fallback)'
+                          : 'Reduce Motion: TẮT (Apple-Spring)',
+                    );
+                  },
+                ),
+                Divider(height: 1, color: tokens.borderSubtle),
+                _LabToggleRow(
+                  toggleKey: const ValueKey<String>('glass_blur_toggle'),
+                  title: 'Glass Blur (PERF-05)',
+                  subtitle:
+                      'Bật/tắt BackdropFilter trên TopBar, BottomNav và StickyBar.',
+                  value: glassBlurEnabled,
+                  onChanged: (value) {
+                    ref
+                        .read(glassBlurEnabledProvider.notifier)
+                        .setEnabled(value);
+                    _setFeedback(
+                      value
+                          ? 'Glass Blur (PERF-05): BẬT'
+                          : 'Glass Blur (PERF-05): TẮT (solid surface fallback)',
+                    );
+                  },
+                ),
+                Divider(height: 1, color: tokens.borderSubtle),
+                _LabToggleRow(
+                  toggleKey: const ValueKey<String>('mock_offline_toggle'),
+                  title: 'Mock: simulateOffline',
+                  subtitle: 'Giả lập OfflineException (ST-08) trong runMockCall.',
+                  value: mockEnv.simulateOffline,
+                  onChanged: (value) {
+                    ref
+                        .read(mockEnvProvider.notifier)
+                        .setSimulateOffline(value);
+                    _setFeedback('Mock simulateOffline = $value');
+                  },
+                ),
+                Divider(height: 1, color: tokens.borderSubtle),
+                _LabToggleRow(
+                  toggleKey: const ValueKey<String>('mock_401_toggle'),
+                  title: 'Mock: simulate401Expired',
+                  subtitle:
+                      'Giả lập SessionExpired401Exception (FLOW-11) khi requiresAuth.',
+                  value: mockEnv.simulate401Expired,
+                  onChanged: (value) {
+                    ref
+                        .read(mockEnvProvider.notifier)
+                        .setSimulate401Expired(value);
+                    _setFeedback('Mock simulate401Expired = $value');
+                  },
+                ),
+                Divider(height: 1, color: tokens.borderSubtle),
+                _LabToggleRow(
+                  toggleKey: const ValueKey<String>('mock_403_toggle'),
+                  title: 'Mock: simulate403Unverified',
+                  subtitle:
+                      'Giả lập Unverified403Exception (ST-09) khi requiresVerified.',
+                  value: mockEnv.simulate403Unverified,
+                  onChanged: (value) {
+                    ref
+                        .read(mockEnvProvider.notifier)
+                        .setSimulate403Unverified(value);
+                    _setFeedback('Mock simulate403Unverified = $value');
+                  },
+                ),
+                const SizedBox(height: 12),
+                UniBookButton(
+                  key: const ValueKey<String>('mock_probe_button'),
+                  label: 'Chạy thử runMockCall',
+                  variant: UniBookButtonVariant.secondary,
+                  leadingIcon: 'cloud_off',
+                  isLoading: _isProbingMock,
+                  onPressed: _runMockHarnessProbe,
+                ),
+                if (_mockProbeOutcome != null) ...<Widget>[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: _mockProbeError
+                          ? colorScheme.errorContainer
+                          : tokens.mint.bg,
+                      borderRadius: UniBookRadius.inputBorderRadius,
+                      border: Border.all(
+                        color: _mockProbeError
+                            ? colorScheme.error.withValues(alpha: 0.4)
+                            : tokens.mint.accent,
+                      ),
+                    ),
+                    child: Text(
+                      _mockProbeOutcome!,
+                      style: textTheme.captionTimestamp.copyWith(
+                        color: _mockProbeError
+                            ? colorScheme.onErrorContainer
+                            : tokens.mint.text,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                Text(
+                  'UniBookErrorShake (260ms, no bounce)',
+                  style: textTheme.badgeMetadata.copyWith(
+                    color: tokens.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                UniBookErrorShake(
+                  triggerCount: _errorShakeCount,
+                  child: Container(
+                    key: const ValueKey<String>('error_shake_demo_card'),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: colorScheme.errorContainer,
+                      borderRadius: UniBookRadius.inputBorderRadius,
+                      border: Border.all(
+                        color: colorScheme.error.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        UniBookIcon(
+                          'warning',
+                          size: 20,
+                          color: colorScheme.error,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                'Mã OTP hoặc email .edu.vn không khớp',
+                                style: textTheme.bodyRegular.copyWith(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: colorScheme.onErrorContainer,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '3 dao động ngang tắt dần • Lần rung: $_errorShakeCount',
+                                style: textTheme.captionTimestamp.copyWith(
+                                  color: colorScheme.onErrorContainer,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('error_shake_trigger_button'),
+                  label: 'Kích hoạt Error Shake',
+                  variant: UniBookButtonVariant.destructive,
+                  leadingIcon: 'warning',
+                  onPressed: _triggerErrorShake,
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        'UniBookStaggerEntrance (35ms/item)',
+                        style: textTheme.badgeMetadata.copyWith(
+                          color: tokens.textSecondary,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      key: const ValueKey<String>('stagger_replay_button'),
+                      onPressed: _replayStaggerEntrance,
+                      child: const Text('Phát lại'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                for (var i = 0; i < 3; i++) ...<Widget>[
+                  UniBookStaggerEntrance(
+                    key: ValueKey<String>('stagger_preview_${_staggerEpoch}_$i'),
+                    index: i,
+                    child: Container(
+                      margin: EdgeInsets.only(bottom: i < 2 ? 8 : 0),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tokens.surfaceSubtle,
+                        borderRadius: UniBookRadius.inputBorderRadius,
+                        border: Border.all(color: tokens.borderSubtle),
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          UniBookBadge.courseCode(
+                            const <String>['CO2003', 'MT1005', 'PH1003'][i],
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              const <String>[
+                                'Cấu trúc Dữ liệu & Giải thuật',
+                                'Giải tích 2 (ĐHQG)',
+                                'Vật lý đại cương A1',
+                              ][i],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.bodyRegular.copyWith(
+                                fontSize: 13,
+                                color: tokens.textPrimary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '+${i * 35}ms',
+                            style: textTheme.captionTimestamp.copyWith(
+                              color: tokens.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                UniBookButton(
+                  key: const ValueKey<String>('motion_detail_route_button'),
+                  label: 'Mở trang Hierarchical Transition',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'arrow_forward',
+                  onPressed: _openMotionTransitionDetail,
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -1025,6 +1375,143 @@ class _LabeledItem extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _LabToggleRow extends StatelessWidget {
+  const _LabToggleRow({
+    required this.toggleKey,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final Key toggleKey;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.uniTokens;
+    final textTheme = context.uniText;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: textTheme.bodyRegular.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: tokens.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: textTheme.captionTimestamp.copyWith(
+                    color: tokens.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Switch(
+            key: toggleKey,
+            value: value,
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Detail screen reached via [UniBookPageTransitions.hierarchical] from
+/// [ComponentsShowcasePage] to verify push/pop horizontal slide & Reduce Motion
+/// cross-fade fallback.
+class MotionTransitionDetailPage extends ConsumerWidget {
+  /// Creates [MotionTransitionDetailPage].
+  const MotionTransitionDetailPage({super.key});
+
+  void _handleBack(BuildContext context) {
+    if (GoRouter.maybeOf(context) != null) {
+      context.pop();
+      return;
+    }
+    Navigator.of(context).maybePop();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.uniTokens;
+    final textTheme = context.uniText;
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
+    final glassBlurEnabled = UniBookMotionPolicy.of(context).enableGlassBlur;
+
+    return UniBookScaffold(
+      ambientGlow: true,
+      topBar: UniBookTopBar.subpage(
+        title: 'Motion Transition Detail',
+        frosted: true,
+        onBack: () => _handleBack(context),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(UniBookSpacing.gutter),
+        children: <Widget>[
+          _ShowcaseSurface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    UniBookBadge.courseCode('PT-01', solid: true),
+                    UniBookBadge.verifiedStudent(
+                      reduceMotion ? '180ms Fade Fallback' : '350ms Slide + Parallax',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'UniBookPageTransitions.hierarchical',
+                  style: textTheme.sectionHeader,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Trang này dùng GoRouter CustomTransitionPage với '
+                  'UniBookMotionPolicy (Reduce Motion = $reduceMotion, '
+                  'Glass Blur = $glassBlurEnabled).',
+                  style: textTheme.bodyRegular.copyWith(
+                    fontSize: 13,
+                    color: tokens.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                UniBookButton(
+                  key: const ValueKey<String>('motion_detail_back_button'),
+                  label: 'Quay lại UI Showcase',
+                  variant: UniBookButtonVariant.secondary,
+                  leadingIcon: 'arrow_back',
+                  onPressed: () => _handleBack(context),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

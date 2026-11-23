@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/unibook_colors.dart';
+import '../../theme/unibook_motion.dart';
 import '../../theme/unibook_spacing.dart';
 import '../../theme/unibook_theme.dart';
 import '../icons/unibook_icon.dart';
+import '../motion/unibook_spring_pressable.dart';
 
 /// Visual hierarchy variants for [UniBookButton] matching DESIGN.md Sec 6.
 enum UniBookButtonVariant {
@@ -131,7 +133,7 @@ class _UniBookButtonState extends State<UniBookButton> {
     final tokens = context.uniTokens;
     final text = context.uniText;
     final surfaceCard = Theme.of(context).colorScheme.surface;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
 
     final isEnabled = widget.onPressed != null;
     final visualHeight = widget.height ??
@@ -147,9 +149,9 @@ class _UniBookButtonState extends State<UniBookButton> {
     );
 
     final Widget content = AnimatedSwitcher(
-      duration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 160),
+      duration: reduceMotion ? Duration.zero : UniBookMotionTokens.fadeQuick,
+      switchInCurve: UniBookMotionTokens.fadeQuickCurve,
+      switchOutCurve: UniBookMotionTokens.fadeQuickCurve,
       child: _effectiveLoading
           ? SizedBox(
               key: const ValueKey<String>('loading'),
@@ -194,58 +196,59 @@ class _UniBookButtonState extends State<UniBookButton> {
             ),
     );
 
-    final Widget visualButton = AnimatedScale(
-      scale: _pressed && _isInteractive && !reduceMotion ? 0.97 : 1.0,
-      duration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 140),
-      curve: Curves.easeOut,
-      child: AnimatedContainer(
-        duration: reduceMotion
-            ? Duration.zero
-            : const Duration(milliseconds: 160),
-        curve: Curves.easeOut,
-        height: visualHeight,
-        width: widget.expanded ? double.infinity : null,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: _pressed && _isInteractive
-              ? style.pressedBackground
-              : style.background,
-          borderRadius: UniBookRadius.buttonBorderRadius,
-          border: style.border,
-          boxShadow: style.shadow,
-        ),
-        alignment: Alignment.center,
-        child: content,
+    final Widget visualButton = AnimatedContainer(
+      duration: reduceMotion ? Duration.zero : UniBookMotionTokens.fadeQuick,
+      curve: UniBookMotionTokens.fadeQuickCurve,
+      height: visualHeight,
+      width: widget.expanded ? double.infinity : null,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: _pressed && _isInteractive
+            ? style.pressedBackground
+            : style.background,
+        borderRadius: UniBookRadius.buttonBorderRadius,
+        border: style.border,
+        boxShadow: style.shadow,
       ),
+      alignment: Alignment.center,
+      child: content,
     );
 
     return Semantics(
       button: true,
       enabled: _isInteractive,
       label: widget.semanticsLabel ?? widget.label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: UniBookSpringPressable(
+        enabled: _isInteractive,
+        pressedScale: UniBookMotionTokens.pressScaleButton,
+        spring: UniBookMotionTokens.springSnappy,
+        enableHaptic: true,
         onTap: _isInteractive ? _handleTap : null,
-        onTapDown: _isInteractive
-            ? (_) => setState(() => _pressed = true)
-            : null,
-        onTapUp: _isInteractive
-            ? (_) => setState(() => _pressed = false)
-            : null,
-        onTapCancel: _isInteractive
-            ? () => setState(() => _pressed = false)
-            : null,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: UniBookSpacing.minTouchTarget,
-            minHeight: UniBookSpacing.minTouchTarget,
-          ),
-          child: Center(
-            widthFactor: widget.expanded ? null : 1,
-            heightFactor: 1,
-            child: visualButton,
+        child: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: _isInteractive
+              ? (_) => setState(() => _pressed = true)
+              : null,
+          onPointerUp: (_) {
+            if (_pressed) {
+              setState(() => _pressed = false);
+            }
+          },
+          onPointerCancel: (_) {
+            if (_pressed) {
+              setState(() => _pressed = false);
+            }
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: UniBookSpacing.minTouchTarget,
+              minHeight: UniBookSpacing.minTouchTarget,
+            ),
+            child: Center(
+              widthFactor: widget.expanded ? null : 1,
+              heightFactor: 1,
+              child: visualButton,
+            ),
           ),
         ),
       ),
