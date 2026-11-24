@@ -515,7 +515,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(HomePlaceholderPage), findsOneWidget);
         expect(find.text('Guest Read-Only'), findsOneWidget);
-        expect(find.text('UniBook Campus Home (Chỉ đọc)'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey<String>('home_explore_scroll_view')),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       },
     );
@@ -560,7 +563,10 @@ void main() {
 
         expect(find.byType(HomePlaceholderPage), findsOneWidget);
         expect(find.text('Verified Student'), findsOneWidget);
-        expect(find.text('UniBook Campus Home (Verified)'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey<String>('home_explore_scroll_view')),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       },
     );
