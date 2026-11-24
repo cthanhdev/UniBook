@@ -569,6 +569,69 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'UniBookBackButton uses frosted glass BackdropFilter when blur enabled and omits it when disabled (PERF-05)',
+      (WidgetTester tester) async {
+        await setViewport(tester, const Size(390, 844));
+
+        Widget buildBack({required bool enableGlassBlur}) {
+          return _wrapTestApp(
+            enableGlassBlur: enableGlassBlur,
+            child: Center(
+              child: UniBookBackButton(onPressed: () {}),
+            ),
+          );
+        }
+
+        await tester.pumpWidget(buildBack(enableGlassBlur: true));
+        await tester.pump();
+        expect(find.byType(BackdropFilter), findsOneWidget);
+        final size = tester.getSize(find.byType(UniBookBackButton));
+        expect(size.width, greaterThanOrEqualTo(48));
+        expect(size.height, greaterThanOrEqualTo(48));
+
+        await tester.pumpWidget(buildBack(enableGlassBlur: false));
+        await tester.pump();
+        expect(find.byType(BackdropFilter), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'UniBookScaffold extends frosted UniBookTopBar edge-to-edge under top status bar',
+      (WidgetTester tester) async {
+        await setViewport(tester, const Size(390, 844));
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: UniBookTheme.light(),
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(390, 844),
+                padding: EdgeInsets.only(top: 44),
+              ),
+              child: UniBookScaffold(
+                topBar: UniBookTopBar.home(
+                  campusLabel: 'ĐH Bách Khoa',
+                  frosted: true,
+                ),
+                body: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final topBarRect = tester.getRect(find.byType(UniBookTopBar));
+        expect(topBarRect.top, 0.0);
+        expect(
+          topBarRect.height,
+          greaterThanOrEqualTo(UniBookSpacing.topBarHeight + 44),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('Controls & Sheet Interactions', () {
@@ -860,7 +923,7 @@ void main() {
 
           await tester.pumpWidget(
             const ProviderScope(
-              child: UniBookApp(),
+              child: UniBookApp(initialLocation: AppRoutes.devComponents),
             ),
           );
           await tester.pump(const Duration(milliseconds: 250));

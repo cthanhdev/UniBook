@@ -183,6 +183,14 @@ class _ComponentsShowcasePageState
     );
   }
 
+  void _openSplashFlowPreview() {
+    if (GoRouter.maybeOf(context) != null) {
+      context.go(AppRoutes.splash);
+      return;
+    }
+    _setFeedback('Mở /splash qua UniBookApp router.');
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
@@ -1185,6 +1193,14 @@ class _ComponentsShowcasePageState
                   variant: UniBookButtonVariant.outline,
                   leadingIcon: 'arrow_forward',
                   onPressed: _openMotionTransitionDetail,
+                ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_splash_flow_button'),
+                  label: 'Xem thử luồng Splash & Onboarding',
+                  variant: UniBookButtonVariant.secondary,
+                  leadingIcon: 'explore',
+                  onPressed: _openSplashFlowPreview,
                 ),
               ],
             ),

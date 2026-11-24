@@ -27,6 +27,7 @@ class UniBookTopBar extends StatelessWidget {
     this.isCampusVerified = true,
     this.onLogoTap,
     this.frosted = false,
+    this.includeTopSafeArea = true,
     this.padding,
   })  : _variant = _TopBarVariant.home,
         title = null,
@@ -45,6 +46,7 @@ class UniBookTopBar extends StatelessWidget {
     this.trailing,
     this.centerTitle = true,
     this.frosted = false,
+    this.includeTopSafeArea = true,
     this.padding,
   })  : _variant = _TopBarVariant.subpage,
         campusLabel = null,
@@ -63,6 +65,7 @@ class UniBookTopBar extends StatelessWidget {
     this.centerTitle = true,
     this.onLogoTap,
     this.frosted = false,
+    this.includeTopSafeArea = true,
     this.padding,
   })  : _variant = _TopBarVariant.tabTitle,
         campusLabel = null,
@@ -111,13 +114,21 @@ class UniBookTopBar extends StatelessWidget {
   /// Whether to apply `stickyGlass` translucent blur backdrop.
   final bool frosted;
 
+  /// Whether to pad top safe-area insets inside the bar surface so frosted
+  /// headers extend seamlessly edge-to-edge under the status bar.
+  final bool includeTopSafeArea;
+
   /// Optional inner padding. Defaults to horizontal `UniBookSpacing.gutter`.
   final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
-    final resolvedPadding = padding ?? UniBookSpacing.screenHorizontal;
+    final isDark = context.isDarkMode;
+    final topInset =
+        includeTopSafeArea ? MediaQuery.paddingOf(context).top : 0.0;
+    final basePadding = padding ?? UniBookSpacing.screenHorizontal;
+    final resolvedPadding = EdgeInsets.only(top: topInset).add(basePadding);
 
     final Widget content = switch (_variant) {
       _TopBarVariant.home => _buildHomeRow(context),
@@ -125,30 +136,49 @@ class UniBookTopBar extends StatelessWidget {
       _TopBarVariant.tabTitle => _buildTabTitleRow(context),
     };
 
+    final useBlur = frosted && UniBookMotionPolicy.of(context).enableGlassBlur;
+
     final Widget bar = Container(
-      constraints: const BoxConstraints(
-        minHeight: UniBookSpacing.topBarHeight,
+      constraints: BoxConstraints(
+        minHeight: UniBookSpacing.topBarHeight + topInset,
       ),
       padding: resolvedPadding,
       decoration: frosted
           ? BoxDecoration(
-              color: tokens.stickyGlass,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: <Color>[
+                  tokens.stickyGlass.withValues(
+                    alpha: useBlur
+                        ? (isDark ? 0.84 : 0.86)
+                        : (isDark ? 0.94 : 0.96),
+                  ),
+                  tokens.stickyGlass.withValues(
+                    alpha: useBlur
+                        ? (isDark ? 0.72 : 0.76)
+                        : (isDark ? 0.90 : 0.92),
+                  ),
+                ],
+              ),
               border: Border(
-                bottom: BorderSide(color: tokens.borderSubtle, width: 1),
+                bottom: BorderSide(
+                  color: tokens.borderSubtle.withValues(alpha: 0.6),
+                  width: 1,
+                ),
               ),
             )
           : null,
       child: content,
     );
 
-    final useBlur = frosted && UniBookMotionPolicy.of(context).enableGlassBlur;
     if (!useBlur) {
       return bar;
     }
 
     return ClipRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: bar,
       ),
     );

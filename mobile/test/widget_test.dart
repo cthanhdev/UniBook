@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:unibook_mobile/app.dart';
 import 'package:unibook_mobile/core/core.dart';
+import 'package:unibook_mobile/features/splash/presentation/onboarding_page.dart';
+import 'package:unibook_mobile/features/splash/presentation/splash_page.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +20,7 @@ void main() {
   }
 
   testWidgets(
-    'UniBookApp boots to /dev/components showcase without overflow at 390x844 and 360x780',
+    'UniBookApp() boots to /splash without overflow at 390x844 and 360x780',
     (WidgetTester tester) async {
       for (final size in const <Size>[Size(390, 844), Size(360, 780)]) {
         await setViewport(tester, size);
@@ -26,6 +28,36 @@ void main() {
         await tester.pumpWidget(
           const ProviderScope(
             child: UniBookApp(),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(find.byType(SplashPage), findsOneWidget);
+        expect(find.text('UniBook'), findsOneWidget);
+        expect(find.text('Campus Exchange'), findsOneWidget);
+
+        // Complete the <= 900ms splash sequence + 250ms mock session check.
+        await tester.pump(const Duration(milliseconds: 950));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(OnboardingPage), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      }
+    },
+  );
+
+  testWidgets(
+    'UniBookApp(initialLocation: AppRoutes.devComponents) boots to /dev/components without overflow at 390x844 and 360x780',
+    (WidgetTester tester) async {
+      for (final size in const <Size>[Size(390, 844), Size(360, 780)]) {
+        await setViewport(tester, size);
+
+        await tester.pumpWidget(
+          const ProviderScope(
+            child: UniBookApp(initialLocation: AppRoutes.devComponents),
           ),
         );
         await tester.pump(const Duration(milliseconds: 200));
@@ -43,13 +75,13 @@ void main() {
   );
 
   testWidgets(
-    'ComponentsShowcasePage theme toggle switches Light <-> Dark cleanly',
+    'ComponentsShowcasePage theme toggle switches Light <-> Dark cleanly on /dev/components',
     (WidgetTester tester) async {
       await setViewport(tester, const Size(390, 844));
 
       await tester.pumpWidget(
         const ProviderScope(
-          child: UniBookApp(),
+          child: UniBookApp(initialLocation: AppRoutes.devComponents),
         ),
       );
       await tester.pump(const Duration(milliseconds: 200));

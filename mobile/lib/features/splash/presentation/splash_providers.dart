@@ -1,0 +1,101 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/network/mock_environment.dart';
+import '../data/mock_session_bootstrap_repository.dart';
+import '../domain/session_bootstrap_repository.dart';
+
+/// DI boundary for OS notification permissions (ADR-0001).
+///
+/// Swap or override with a platform adapter (e.g., `permission_handler` /
+/// `firebase_messaging`) when integrating native push notifications.
+final notificationPermissionAdapterProvider =
+    Provider<NotificationPermissionAdapter>((ref) {
+  return MockNotificationPermissionAdapter();
+});
+
+/// MOCK-API [M-APP-01]: Điểm chuyển mạch DI duy nhất cho [SessionBootstrapRepository].
+/// Xem hợp đồng nối BE thật tại: docs/api/FE-MOCK-TO-BE-CONTRACT.md#m-app-01
+/// Contract: `docs/api/FE-MOCK-TO-BE-CONTRACT.md#m-app-01`
+final sessionBootstrapRepositoryProvider =
+    Provider<SessionBootstrapRepository>((ref) {
+  final useMockApi = ref.watch(mockEnvProvider.select((env) => env.useMockApi));
+  final notificationAdapter = ref.watch(notificationPermissionAdapterProvider);
+
+  if (useMockApi) {
+    return MockSessionBootstrapRepository(
+      ref,
+      notificationAdapter: notificationAdapter,
+    );
+  }
+
+  // Khi nối Backend Spring Boot: trả về RemoteSessionBootstrapRepository(ref.watch(dioProvider), notificationAdapter)
+  throw UnimplementedError(
+    'RemoteSessionBootstrapRepository chưa được gắn cho M-APP-01',
+  );
+});
+
+/// Coordinates Cluster 1 startup session checks, onboarding completion,
+/// guest read-only entry, and notification permission requests.
+class SessionBootstrapController
+    extends AsyncNotifier<SessionBootstrapStatus> {
+  SessionBootstrapRepository get _repository =>
+      ref.read(sessionBootstrapRepositoryProvider);
+
+  @override
+  Future<SessionBootstrapStatus> build() async {
+    return ref.watch(sessionBootstrapRepositoryProvider).checkSession();
+  }
+
+  /// Re-evaluates the startup session against [SessionBootstrapRepository].
+  Future<void> refreshSession() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() => _repository.checkSession());
+  }
+
+  /// Marks onboarding as completed and updates state immediately without
+  /// triggering a blocking loading flash (`FLOW-01`).
+  Future<void> completeOnboarding() async {
+    await _repository.completeOnboarding();
+    if (!ref.mounted) return;
+    final current = state.asData?.value ?? const SessionBootstrapStatus();
+    state = AsyncData(current.copyWith(hasCompletedOnboarding: true));
+  }
+
+  /// Enters read-only guest preview mode (`02-01` -> `03-01`).
+  Future<void> enterGuestReadOnly() async {
+    await _repository.enterGuestReadOnly();
+    if (!ref.mounted) return;
+    final current = state.asData?.value ?? const SessionBootstrapStatus();
+    state = AsyncData(
+      current.copyWith(
+        startupState: SessionStartupState.guestReadOnly,
+        hasCompletedOnboarding: true,
+        isVerifiedStudent: false,
+      ),
+    );
+  }
+
+  /// Requests OS notification permission and updates the bootstrap state.
+  Future<bool> requestNotificationPermission() async {
+    final granted = await _repository.requestNotifications();
+    if (!ref.mounted) return granted;
+    final current = state.asData?.value ?? const SessionBootstrapStatus();
+    state = AsyncData(
+      current.copyWith(notificationPermissionGranted: granted),
+    );
+    return granted;
+  }
+
+  /// Updates the debug startup state and refreshes the session snapshot.
+  Future<void> setDebugStartupState(SessionStartupState targetState) async {
+    _repository.setDebugStartupState(targetState);
+    await refreshSession();
+  }
+}
+
+/// Global Riverpod provider exposing [SessionBootstrapStatus] and its
+/// [SessionBootstrapController] actions for Splash, Onboarding, and Welcome.
+final sessionBootstrapControllerProvider =
+    AsyncNotifierProvider<SessionBootstrapController, SessionBootstrapStatus>(
+  SessionBootstrapController.new,
+);
