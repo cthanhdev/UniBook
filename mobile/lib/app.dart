@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'core/core.dart';
 import 'features/auth/domain/auth_repository.dart';
 import 'features/auth/presentation/auth_flow_routes.dart';
+import 'features/book_detail/domain/book_detail_repository.dart';
+import 'features/book_detail/presentation/book_detail_flow_routes.dart';
 import 'features/dev/components_showcase_page.dart';
 import 'features/discovery/presentation/discovery_flow_routes.dart';
 import 'features/splash/presentation/splash_flow_routes.dart';
@@ -207,9 +209,39 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
         pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
           key: state.pageKey,
           name: state.name,
-          child: BookDetailPlaceholderPage(
-            listingId: state.pathParameters['id'] ?? 'unknown',
+          child: BookDetailHost(
+            listingId: state.pathParameters['id'] ?? 'bk-co2003-01',
           ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.bookHighlight,
+        name: 'book-highlight',
+        pageBuilder: (context, state) {
+          final id = state.pathParameters['id'] ?? 'bk-co2003-01';
+          final pageStr = state.uri.queryParameters['page'] ?? '0';
+          final pageIdx = int.tryParse(pageStr) ?? 0;
+          final extraDetail = state.extra is BookDetailData
+              ? state.extra! as BookDetailData
+              : null;
+          return UniBookPageTransitions.tabCrossFade(
+            key: state.pageKey,
+            name: state.name,
+            child: HighlightInspectorHost(
+              listingId: id,
+              initialPageIndex: pageIdx,
+              preloadedDetail: extraDetail,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.favorites,
+        name: 'favorites',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const SavedFavoritesHost(),
         ),
       ),
       GoRoute(

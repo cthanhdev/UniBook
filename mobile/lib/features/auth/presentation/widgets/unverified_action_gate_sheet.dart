@@ -60,6 +60,7 @@ class UnverifiedActionGateSheet extends StatelessWidget {
       context: context,
       title: 'Cần xác minh Sinh viên',
       subtitle: 'Cổng quyền 403 • Guard ST-09',
+      scrollable: true,
       builder: (sheetContext) => UnverifiedActionGateSheet(
         capabilities: capabilities,
         actionLabel: actionLabel,

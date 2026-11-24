@@ -53,11 +53,21 @@ abstract final class AppRoutes {
   /// Manage next-semester courses & alerts (`07-07`).
   static const String nextSemesterCourses = '/courses/next-semester';
 
-  /// Book detail route pattern (`04-01` placeholder for NAV-05).
+  /// Book detail screen route (`04-01`, `04-04`..`04-07`).
   static const String bookDetail = '/books/:id';
+
+  /// Highlight page inspector route (`04-02`, Hero transition from `04-01`).
+  static const String bookHighlight = '/books/:id/highlight';
+
+  /// Saved favorites list (`04-03`).
+  static const String favorites = '/favorites';
 
   /// Concrete book detail path for [listingId].
   static String bookDetailFor(String listingId) => '/books/$listingId';
+
+  /// Concrete highlight page inspector path for [listingId] & [pageIndex].
+  static String bookHighlightFor(String listingId, {int pageIndex = 0}) =>
+      '/books/$listingId/highlight?page=$pageIndex';
 
   /// Shared UI Component System developer showcase (`Batch 0` / `Batch 1`).
   static const String devComponents = '/dev/components';
@@ -490,6 +500,14 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
                     ),
                     const SizedBox(height: 10),
                   ],
+                  UniBookButton(
+                    key: const ValueKey<String>('home_open_favorites_button'),
+                    label: 'Sách đã thả tim (04-03)',
+                    variant: UniBookButtonVariant.secondary,
+                    leadingIcon: 'favorite',
+                    onPressed: () => context.push(AppRoutes.favorites),
+                  ),
+                  const SizedBox(height: 10),
                   UniBookButton(
                     key: const ValueKey<String>('home_open_course_settings_button'),
                     label: 'Cài đặt môn học Kỳ 2 (07-07)',

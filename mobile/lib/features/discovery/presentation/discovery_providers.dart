@@ -28,7 +28,11 @@ class DiscoveryState {
     this.isPreviewLoading = false,
     this.courseGroups = const <NextSemesterCourseGroup>[],
     this.settings = const NextSemesterSettings(),
-    this.favoriteIds = const <String>{'bk-co2003-01'},
+    this.favoriteIds = const <String>{
+      'bk-co2003-01',
+      'bk-co2007-03',
+      'bk-ph1003-06',
+    },
     this.subscribedAlerts = const <String>{},
     this.simulateNewCampusEmpty = false,
     this.simulatePartialBannerError = false,
@@ -179,6 +183,34 @@ final discoveryQaFlagsProvider =
   DiscoveryQaFlagsNotifier.new,
 );
 
+/// Shared synchronous favorite IDs synchronized across `03-01` (Explore),
+/// `04-01` (Book Detail), and `04-03` (Saved Favorites List).
+class SharedFavoriteIdsNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const <String>{
+        'bk-co2003-01',
+        'bk-co2007-03',
+        'bk-ph1003-06',
+      };
+
+  /// Updates [listingId] favorite membership synchronously.
+  void setFavorite(String listingId, bool isFavorite) {
+    final next = Set<String>.from(state);
+    if (isFavorite) {
+      next.add(listingId);
+    } else {
+      next.remove(listingId);
+    }
+    state = Set<String>.unmodifiable(next);
+  }
+}
+
+/// Canonical shared favorite IDs provider across Cluster 4 & Cluster 5.
+final sharedFavoriteIdsProvider =
+    NotifierProvider<SharedFavoriteIdsNotifier, Set<String>>(
+  SharedFavoriteIdsNotifier.new,
+);
+
 /// Single DI swap point for [DiscoveryRepository].
 ///
 /// MOCK-API [M-DISC-01..04]: Trả về [MockDiscoveryRepository] khi
@@ -210,6 +242,12 @@ class DiscoveryController extends Notifier<DiscoveryState> {
 
     final authCourses = ref.read(authFlowControllerProvider).selectedCourseCodes;
     final qaFlags = ref.read(discoveryQaFlagsProvider);
+    final sharedFavs = ref.read(sharedFavoriteIdsProvider);
+    ref.listen<Set<String>>(sharedFavoriteIdsProvider, (_, next) {
+      if (state.favoriteIds != next) {
+        syncExternalFavoritesSet(next);
+      }
+    });
     ref.listen<DiscoveryQaFlags>(discoveryQaFlagsProvider, (_, next) {
       if (state.simulateNewCampusEmpty == next.simulateNewCampusEmpty &&
           state.simulatePartialBannerError == next.simulatePartialBannerError) {
@@ -229,6 +267,7 @@ class DiscoveryController extends Notifier<DiscoveryState> {
 
     return DiscoveryState(
       settings: initialSettings,
+      favoriteIds: sharedFavs,
       simulateNewCampusEmpty: qaFlags.simulateNewCampusEmpty,
       simulatePartialBannerError: qaFlags.simulatePartialBannerError,
     );
@@ -411,6 +450,9 @@ class DiscoveryController extends Notifier<DiscoveryState> {
       favoriteIds: optimistic,
       lastActionError: null,
     );
+    ref
+        .read(sharedFavoriteIdsProvider.notifier)
+        .setFavorite(listingId, targetFavorite);
 
     final repo = ref.read(discoveryRepositoryProvider);
     try {
@@ -431,8 +473,31 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         favoriteIds: rolledBack,
         lastActionError: '${e.message} Đã hoàn tác thả tim.',
       );
+      ref
+          .read(sharedFavoriteIdsProvider.notifier)
+          .setFavorite(listingId, currentlyFavorite);
       return false;
     }
+  }
+
+  /// Synchronizes favorite membership set when mutated from `04-01` or `04-03`.
+  void syncExternalFavoritesSet(Set<String> updated) {
+    final syncedItems = state.feedResult.items
+        .map(
+          (item) => item.copyWith(isFavorite: updated.contains(item.id)),
+        )
+        .toList(growable: false);
+    state = state.copyWith(
+      favoriteIds: updated,
+      feedResult: DiscoveryFeedResult(
+        items: syncedItems,
+        totalCampusBooks: state.feedResult.totalCampusBooks,
+        nextSemesterMatchCount: state.feedResult.nextSemesterMatchCount,
+        isFromOfflineCache: state.feedResult.isFromOfflineCache,
+        isNewCampusEmpty: state.feedResult.isNewCampusEmpty,
+        hasPartialBannerError: state.feedResult.hasPartialBannerError,
+      ),
+    );
   }
 
   /// Subscribes to new textbook alerts for [courseCode] (`M-DISC-04`).

@@ -239,7 +239,11 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     ),
   ];
 
-  final Set<String> _favoriteIds = <String>{'bk-co2003-01'};
+  final Set<String> _favoriteIds = <String>{
+    'bk-co2003-01',
+    'bk-co2007-03',
+    'bk-ph1003-06',
+  };
   final Set<String> _subscribedAlerts = <String>{};
   NextSemesterSettings _settings = const NextSemesterSettings();
 
