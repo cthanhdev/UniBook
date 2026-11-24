@@ -448,13 +448,8 @@ void main() {
           find.byKey(const ValueKey<String>('explore_book_card_bk-co2003-01')),
         );
         await tester.pumpAndSettle();
-        expect(
-          find.byKey(const ValueKey<String>('book_detail_back_explore_button')),
-          findsOneWidget,
-        );
-        await tester.tap(
-          find.byKey(const ValueKey<String>('book_detail_back_explore_button')),
-        );
+        expect(find.text('Soi nét Tr. 45–60'), findsOneWidget);
+        await tester.tap(find.byType(UniBookBackButton));
         await tester.pumpAndSettle();
         expect(
           container.read(discoveryControllerProvider).scrollOffset,

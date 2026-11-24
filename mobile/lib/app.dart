@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/core.dart';
 import 'features/auth/domain/auth_repository.dart';
 import 'features/auth/presentation/auth_flow_routes.dart';
+import 'features/book_detail/presentation/book_detail_flow_routes.dart';
 import 'features/dev/components_showcase_page.dart';
 import 'features/discovery/presentation/discovery_flow_routes.dart';
 import 'features/splash/presentation/splash_flow_routes.dart';
@@ -202,13 +203,39 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
         ),
       ),
       GoRoute(
+        path: AppRoutes.favorites,
+        name: 'favorites',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const SavedFavoritesHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.bookHighlight,
+        name: 'book-highlight-inspector',
+        pageBuilder: (context, state) {
+          final id = state.pathParameters['id'] ?? 'bk-co2003-01';
+          final pageRaw = state.uri.queryParameters['page'] ?? '0';
+          final pageIndex = int.tryParse(pageRaw) ?? 0;
+          return UniBookPageTransitions.modalScaleFade(
+            key: state.pageKey,
+            name: state.name,
+            child: HighlightInspectorHost(
+              listingId: id,
+              initialPageIndex: pageIndex,
+            ),
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.bookDetail,
         name: 'book-detail',
         pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
           key: state.pageKey,
           name: state.name,
-          child: BookDetailPlaceholderPage(
-            listingId: state.pathParameters['id'] ?? 'unknown',
+          child: BookDetailHost(
+            listingId: state.pathParameters['id'] ?? 'bk-co2003-01',
           ),
         ),
       ),

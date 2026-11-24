@@ -7,6 +7,7 @@ import '../../core/core.dart';
 import '../auth/domain/auth_repository.dart';
 import '../auth/presentation/auth_providers.dart';
 import '../auth/presentation/widgets/unverified_action_gate_sheet.dart';
+import '../book_detail/presentation/book_detail_providers.dart';
 import '../discovery/presentation/discovery_providers.dart';
 
 /// Developer showcase rendering all 18 UniBook Shared UI Components in both
@@ -1321,6 +1322,81 @@ class _ComponentsShowcasePageState
                             .setSimulatePartialBannerError(v),
                         title: Text(
                           'QA: Giả lập lỗi từng phần banner Kỳ 2 (ST-07)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      const Divider(height: 16),
+                      UniBookButton(
+                        key: const ValueKey<String>('open_book_detail_button'),
+                        label: 'Mở Chi tiết Giáo trình (04-01)',
+                        variant: UniBookButtonVariant.secondary,
+                        leadingIcon: 'menu_book',
+                        onPressed: () {
+                          if (GoRouter.maybeOf(context) != null) {
+                            context.push(AppRoutes.bookDetailFor('bk-co2003-01'));
+                          } else {
+                            _setFeedback(
+                              'Mở /books/bk-co2003-01 qua UniBookApp router.',
+                            );
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      UniBookButton(
+                        key: const ValueKey<String>('open_favorites_button'),
+                        label: 'Mở Sách đã thả tim (04-03)',
+                        variant: UniBookButtonVariant.outline,
+                        leadingIcon: 'favorite',
+                        onPressed: () {
+                          if (GoRouter.maybeOf(context) != null) {
+                            context.push(AppRoutes.favorites);
+                          } else {
+                            _setFeedback('Mở /favorites qua UniBookApp router.');
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>('qa_book_sold_switch'),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(bookDetailQaFlagsProvider)
+                            .simulateSoldBook,
+                        onChanged: (v) => ref
+                            .read(bookDetailQaFlagsProvider.notifier)
+                            .setSimulateSoldBook(v),
+                        title: Text(
+                          'QA: Giả lập Giáo trình Đã bán (04-05)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>('qa_book_404_switch'),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(bookDetailQaFlagsProvider)
+                            .simulateRemoved404,
+                        onChanged: (v) => ref
+                            .read(bookDetailQaFlagsProvider.notifier)
+                            .setSimulateRemoved404(v),
+                        title: Text(
+                          'QA: Giả lập Giáo trình Đã gỡ 404 (04-07)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_book_partial_error_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(bookDetailQaFlagsProvider)
+                            .simulatePartialSellerError,
+                        onChanged: (v) => ref
+                            .read(bookDetailQaFlagsProvider.notifier)
+                            .setSimulatePartialSellerError(v),
+                        title: Text(
+                          'QA: Giả lập Lỗi từng phần người bán (ST-07)',
                           style: textTheme.badgeMetadata,
                         ),
                       ),

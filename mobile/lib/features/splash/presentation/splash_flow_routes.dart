@@ -53,11 +53,21 @@ abstract final class AppRoutes {
   /// Manage next-semester courses & alerts (`07-07`).
   static const String nextSemesterCourses = '/courses/next-semester';
 
-  /// Book detail route pattern (`04-01` placeholder for NAV-05).
+  /// Book detail route pattern (`04-01`, `04-04`..`04-07`).
   static const String bookDetail = '/books/:id';
 
   /// Concrete book detail path for [listingId].
   static String bookDetailFor(String listingId) => '/books/$listingId';
+
+  /// Highlight page inspector route pattern (`04-02`).
+  static const String bookHighlight = '/books/:id/highlight';
+
+  /// Concrete highlight inspector path for [listingId] and [pageIndex].
+  static String bookHighlightFor(String listingId, {int pageIndex = 0}) =>
+      '/books/$listingId/highlight?page=$pageIndex';
+
+  /// Saved favorites list route (`04-03`).
+  static const String favorites = '/favorites';
 
   /// Shared UI Component System developer showcase (`Batch 0` / `Batch 1`).
   static const String devComponents = '/dev/components';
@@ -491,9 +501,17 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
                     const SizedBox(height: 10),
                   ],
                   UniBookButton(
+                    key: const ValueKey<String>('home_open_favorites_button'),
+                    label: 'Sách đã thả tim (04-03)',
+                    variant: UniBookButtonVariant.secondary,
+                    leadingIcon: 'favorite',
+                    onPressed: () => context.push(AppRoutes.favorites),
+                  ),
+                  const SizedBox(height: 10),
+                  UniBookButton(
                     key: const ValueKey<String>('home_open_course_settings_button'),
                     label: 'Cài đặt môn học Kỳ 2 (07-07)',
-                    variant: UniBookButtonVariant.secondary,
+                    variant: UniBookButtonVariant.outline,
                     leadingIcon: 'bookmark_add',
                     onPressed: () =>
                         context.push(AppRoutes.nextSemesterCourses),
