@@ -302,7 +302,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Arrives at /home Verified Student.
-        expect(find.text('UniBook Campus Home (Verified)'), findsOneWidget);
+        expect(find.text('Verified Student'), findsOneWidget);
       },
     );
 

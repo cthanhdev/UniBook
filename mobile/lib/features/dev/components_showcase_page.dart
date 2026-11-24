@@ -7,6 +7,7 @@ import '../../core/core.dart';
 import '../auth/domain/auth_repository.dart';
 import '../auth/presentation/auth_providers.dart';
 import '../auth/presentation/widgets/unverified_action_gate_sheet.dart';
+import '../discovery/presentation/discovery_providers.dart';
 
 /// Developer showcase rendering all 18 UniBook Shared UI Components in both
 /// Light and Dark modes without overflow at `390x844` and `360x780`.
@@ -1257,6 +1258,74 @@ class _ComponentsShowcasePageState
                   variant: UniBookButtonVariant.outline,
                   leadingIcon: 'verified_user',
                   onPressed: _openGate403Preview,
+                ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_home_explore_button'),
+                  label: 'Mở Home Explore & Kỳ tới (/home)',
+                  variant: UniBookButtonVariant.secondary,
+                  leadingIcon: 'explore',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.go(AppRoutes.home);
+                    } else {
+                      _setFeedback('Mở /home qua UniBookApp router.');
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_course_settings_button'),
+                  label: 'Mở Cài đặt Môn học Kỳ 2 (07-07)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'bookmark_add',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(AppRoutes.nextSemesterCourses);
+                    } else {
+                      _setFeedback('Mở /courses/next-semester qua UniBookApp.');
+                    }
+                  },
+                ),
+                const SizedBox(height: 8),
+                Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    children: <Widget>[
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_new_campus_empty_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(discoveryQaFlagsProvider)
+                            .simulateNewCampusEmpty,
+                        onChanged: (v) => ref
+                            .read(discoveryQaFlagsProvider.notifier)
+                            .setSimulateNewCampusEmpty(v),
+                        title: Text(
+                          'QA: Giả lập Trường mới mở 0 sách (03-06)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_partial_banner_error_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(discoveryQaFlagsProvider)
+                            .simulatePartialBannerError,
+                        onChanged: (v) => ref
+                            .read(discoveryQaFlagsProvider.notifier)
+                            .setSimulatePartialBannerError(v),
+                        title: Text(
+                          'QA: Giả lập lỗi từng phần banner Kỳ 2 (ST-07)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

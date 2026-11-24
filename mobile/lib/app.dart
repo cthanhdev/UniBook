@@ -6,6 +6,7 @@ import 'core/core.dart';
 import 'features/auth/domain/auth_repository.dart';
 import 'features/auth/presentation/auth_flow_routes.dart';
 import 'features/dev/components_showcase_page.dart';
+import 'features/discovery/presentation/discovery_flow_routes.dart';
 import 'features/splash/presentation/splash_flow_routes.dart';
 
 export 'features/splash/presentation/splash_flow_routes.dart' show AppRoutes;
@@ -189,6 +190,26 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
           key: state.pageKey,
           name: state.name,
           child: const IdCardRejectedHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.nextSemesterCourses,
+        name: 'next-semester-courses',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const NextSemesterCoursesSettingsHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.bookDetail,
+        name: 'book-detail',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: BookDetailPlaceholderPage(
+            listingId: state.pathParameters['id'] ?? 'unknown',
+          ),
         ),
       ),
       GoRoute(
