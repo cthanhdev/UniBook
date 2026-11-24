@@ -91,6 +91,21 @@ class SessionBootstrapController
     _repository.setDebugStartupState(targetState);
     await refreshSession();
   }
+
+  /// Marks the active session as a Verified Student after OTP or ID Card
+  /// approval (`02-04`) without triggering a blocking reload.
+  void markStudentVerified({String? campusName}) {
+    _repository.setDebugStartupState(SessionStartupState.authenticated);
+    final current = state.asData?.value ?? const SessionBootstrapStatus();
+    state = AsyncData(
+      current.copyWith(
+        startupState: SessionStartupState.authenticated,
+        hasCompletedOnboarding: true,
+        isVerifiedStudent: true,
+        campusName: campusName ?? current.campusName,
+      ),
+    );
+  }
 }
 
 /// Global Riverpod provider exposing [SessionBootstrapStatus] and its

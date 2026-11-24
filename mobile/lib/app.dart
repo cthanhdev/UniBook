@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/core.dart';
+import 'features/auth/domain/auth_repository.dart';
+import 'features/auth/presentation/auth_flow_routes.dart';
 import 'features/dev/components_showcase_page.dart';
 import 'features/splash/presentation/splash_flow_routes.dart';
 
@@ -132,7 +134,7 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
         pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
           key: state.pageKey,
           name: state.name,
-          child: const AuthVerifyPlaceholderPage(),
+          child: const AuthEmailMssvHost(initialMode: AuthFormMode.register),
         ),
       ),
       GoRoute(
@@ -141,7 +143,34 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
         pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
           key: state.pageKey,
           name: state.name,
-          child: const AuthSignInPlaceholderPage(),
+          child: const AuthEmailMssvHost(initialMode: AuthFormMode.signIn),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.authOtp,
+        name: 'auth-otp',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const OtpVerificationHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.authSelectCourses,
+        name: 'auth-select-courses',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const VerifiedSelectCoursesHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.authIdCard,
+        name: 'auth-id-card',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const AuthIdCardPlaceholderPage(),
         ),
       ),
       GoRoute(
