@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app.dart';
 import '../../core/core.dart';
+import '../auth/domain/auth_repository.dart';
+import '../auth/presentation/auth_providers.dart';
+import '../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 
 /// Developer showcase rendering all 18 UniBook Shared UI Components in both
 /// Light and Dark modes without overflow at `390x844` and `360x780`.
@@ -189,6 +192,51 @@ class _ComponentsShowcasePageState
       return;
     }
     _setFeedback('Mở /splash qua UniBookApp router.');
+  }
+
+  Future<void> _openGate403Preview() async {
+    final authState = ref.read(authFlowControllerProvider);
+    final outcome = await UnverifiedActionGateSheet.show(
+      context,
+      capabilities: StudentCapabilities(
+        isVerified: false,
+        idCardStatus: authState.idCardSubmission?.status ??
+            IdCardReviewStatus.pending24h,
+        pendingSubmission: authState.idCardSubmission ??
+            IdCardSubmission(
+              submissionId: 'id-card-showcase',
+              universityId: 'hcmut',
+              universityName: 'ĐH Bách Khoa - ĐHQG TP.HCM',
+              fullName: 'Nguyễn Minh Anh',
+              mssv: '2210482',
+              status: IdCardReviewStatus.pending24h,
+              submittedAt: DateTime.now(),
+              expectedReviewBy: DateTime.now().add(const Duration(hours: 24)),
+              estimatedRemainingText: '~04:15',
+              maskedPreviewLabel: 'Đã che vùng số CMND/CCCD (SEC-01)',
+            ),
+      ),
+    );
+    if (!mounted || outcome == null) return;
+    switch (outcome) {
+      case UnverifiedGateAction.verifyEduEmail:
+        if (GoRouter.maybeOf(context) != null) {
+          context.push(AppRoutes.authVerify);
+        } else {
+          _setFeedback('Gate 403 -> Xác minh .edu.vn');
+        }
+      case UnverifiedGateAction.saveDraftFirst:
+        ref.read(authFlowControllerProvider.notifier).saveDraftBeforeGate403();
+        _setFeedback('Gate 403 -> Đã lưu bản nháp tin đăng (Draft Mode).');
+      case UnverifiedGateAction.openIdCardFlow:
+        if (GoRouter.maybeOf(context) != null) {
+          context.push(AppRoutes.authIdCard);
+        } else {
+          _setFeedback('Gate 403 -> Mở luồng Thẻ SV (24h)');
+        }
+      case UnverifiedGateAction.dismissed:
+        break;
+    }
   }
 
   @override
@@ -1201,6 +1249,14 @@ class _ComponentsShowcasePageState
                   variant: UniBookButtonVariant.secondary,
                   leadingIcon: 'explore',
                   onPressed: _openSplashFlowPreview,
+                ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_gate_403_sheet_button'),
+                  label: 'Mở Gate 403 Sheet (02-13)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'verified_user',
+                  onPressed: _openGate403Preview,
                 ),
               ],
             ),

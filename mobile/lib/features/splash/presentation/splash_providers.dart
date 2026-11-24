@@ -92,6 +92,33 @@ class SessionBootstrapController
     await refreshSession();
   }
 
+  /// Marks the active session as pending Student ID Card review (`02-10`, `24h`)
+  /// while keeping `/home` in read-only mode (`FLOW-07`, `ST-09`).
+  Future<void> markIdCardPending24h({String? campusName}) async {
+    await _repository.enterGuestReadOnly();
+    if (!ref.mounted) return;
+    final current = state.asData?.value ?? const SessionBootstrapStatus();
+    state = AsyncData(
+      current.copyWith(
+        startupState: SessionStartupState.guestReadOnly,
+        hasCompletedOnboarding: true,
+        isVerifiedStudent: false,
+        isIdCardPending24h: true,
+        campusName: campusName ?? current.campusName,
+      ),
+    );
+  }
+
+  /// Clears pending Student ID Card review flag when cancelled (`M-AUTH-07`).
+  void clearIdCardPending() {
+    final current = state.asData?.value ?? const SessionBootstrapStatus();
+    state = AsyncData(
+      current.copyWith(
+        isIdCardPending24h: false,
+      ),
+    );
+  }
+
   /// Marks the active session as a Verified Student after OTP or ID Card
   /// approval (`02-04`) without triggering a blocking reload.
   void markStudentVerified({String? campusName}) {
@@ -102,6 +129,7 @@ class SessionBootstrapController
         startupState: SessionStartupState.authenticated,
         hasCompletedOnboarding: true,
         isVerifiedStudent: true,
+        isIdCardPending24h: false,
         campusName: campusName ?? current.campusName,
       ),
     );

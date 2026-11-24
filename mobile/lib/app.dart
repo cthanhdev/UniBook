@@ -170,7 +170,25 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
         pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
           key: state.pageKey,
           name: state.name,
-          child: const AuthIdCardPlaceholderPage(),
+          child: const IdCardUploadHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.authIdCardPending,
+        name: 'auth-id-card-pending',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const IdCardPendingHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.authIdCardRejected,
+        name: 'auth-id-card-rejected',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const IdCardRejectedHost(),
         ),
       ),
       GoRoute(

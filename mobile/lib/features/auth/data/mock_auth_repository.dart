@@ -63,9 +63,14 @@ class MockAuthRepository implements AuthRepository {
   final Set<String> _activeOtpSessions = <String>{};
   final Set<String> _processedIdempotencyKeys = <String>{};
   final Map<String, OtpChallenge> _sessions = <String, OtpChallenge>{};
+  final Map<String, IdCardSubmission> _idCardByIdempotencyKey =
+      <String, IdCardSubmission>{};
   int _sessionSeq = 0;
+  int _idCardSeq = 0;
   int _failedAttempts = 0;
   DateTime? _lockedUntil;
+  bool _isVerifiedSession = false;
+  IdCardSubmission? _idCardSubmission;
   List<String> _savedCourseCodes = const <String>[];
 
   static const List<UniversityOption> _universities = <UniversityOption>[
@@ -314,6 +319,7 @@ class MockAuthRepository implements AuthRepository {
         // Success -> clear failure counters & local draft.
         _failedAttempts = 0;
         _lockedUntil = null;
+        _isVerifiedSession = true;
         _activeOtpSessions.remove(otpSessionId);
         final session = _sessions[otpSessionId];
         final draft = _draftStorage.loadAuthDraft();
@@ -434,4 +440,210 @@ class MockAuthRepository implements AuthRepository {
   @override
   bool isOtpSessionActive(String otpSessionId) =>
       _activeOtpSessions.contains(otpSessionId);
+
+  /// MOCK-API [M-AUTH-06]: Giả lập upload mặt trước Thẻ SV qua MinIO Presign
+  /// (`sendTimeout: 15s`) + che vùng nhạy cảm (`SEC-01`) -> `PENDING_24H`.
+  /// Xem hợp đồng nối BE thật tại: docs/api/FE-MOCK-TO-BE-CONTRACT.md#m-auth-06
+  @override
+  Future<IdCardSubmission> submitStudentIdCard({
+    required String universityId,
+    required String fullName,
+    required String mssv,
+    required PickedIdCardPhoto photo,
+    required String idempotencyKey,
+  }) {
+    return runMockCall(
+      _readEnv(),
+      () async {
+        final env = _readEnv();
+        if (env.simulateUploadTimeout15s) {
+          throw const Timeout15sException(
+            'Quá thời gian tải ảnh 15 giây. Ảnh và thông tin thẻ SV vẫn được giữ nguyên.',
+          );
+        }
+
+        final trimmedName = fullName.trim();
+        final trimmedMssv = mssv.trim();
+        final errors = <String, String>{};
+        if (trimmedName.length < 2) {
+          errors['fullName'] = 'Vui lòng nhập đầy đủ họ và tên in trên thẻ SV.';
+        }
+        if (trimmedMssv.length < 5 ||
+            !RegExp(r'^[A-Za-z0-9]+$').hasMatch(trimmedMssv)) {
+          errors['mssv'] = 'MSSV cần ít nhất 5 ký tự chữ hoặc số hợp lệ.';
+        }
+        if (errors.isNotEmpty) {
+          throw ValidationApiException(fieldErrors: errors);
+        }
+
+        final cached = _idCardByIdempotencyKey[idempotencyKey];
+        if (cached != null) {
+          _idCardSubmission = cached;
+          return cached;
+        }
+
+        final uni = _universities.firstWhere(
+          (u) => u.id == universityId,
+          orElse: () => _universities.first,
+        );
+        _idCardSeq += 1;
+        final now = _clock();
+        final submission = IdCardSubmission(
+          submissionId: 'id-card-mock-$_idCardSeq',
+          universityId: uni.id,
+          universityName: uni.name,
+          fullName: trimmedName,
+          mssv: trimmedMssv,
+          status: IdCardReviewStatus.pending24h,
+          submittedAt: now,
+          expectedReviewBy: now.add(const Duration(hours: 24)),
+          estimatedRemainingText: '~04:15',
+          maskedPreviewLabel: photo.autoMaskApplied
+              ? 'Đã che vùng số CMND/CCCD & ngày sinh (SEC-01)'
+              : 'Chưa bật che vùng nhạy cảm',
+        );
+        _idCardSubmission = submission;
+        _idCardByIdempotencyKey[idempotencyKey] = submission;
+        return submission;
+      },
+      requiresAuth: true,
+    );
+  }
+
+  /// MOCK-API [M-AUTH-06]: Giả lập GET /api/v1/verification/id-card/status.
+  /// Xem hợp đồng nối BE thật tại: docs/api/FE-MOCK-TO-BE-CONTRACT.md#m-auth-06
+  @override
+  Future<IdCardSubmission?> getIdCardVerificationStatus() {
+    return runMockCall(
+      _readEnv(),
+      () async => _idCardSubmission,
+      requiresAuth: false,
+    );
+  }
+
+  /// MOCK-API [M-AUTH-07]: Hủy chờ duyệt Thẻ SV (`DELETE /api/v1/verification/id-card/{id}`)
+  /// để quay lại xác minh tức thì bằng `.edu.vn` (`FLOW-07`, `RB-08`).
+  /// Xem hợp đồng nối BE thật tại: docs/api/FE-MOCK-TO-BE-CONTRACT.md#m-auth-07
+  @override
+  Future<CancelIdCardResult> cancelIdCardSubmission(String submissionId) {
+    return runMockCall(
+      _readEnv(),
+      () async {
+        final current = _idCardSubmission;
+        if (current != null && current.status == IdCardReviewStatus.approved) {
+          return CancelIdCardResult(
+            outcome: CancelIdCardOutcome.alreadyApproved,
+            verifiedStudent: _verifiedStudentFromSubmission(current),
+          );
+        }
+        _idCardSubmission = null;
+        _idCardByIdempotencyKey.removeWhere(
+          (_, value) => value.submissionId == submissionId,
+        );
+        return const CancelIdCardResult(
+          outcome: CancelIdCardOutcome.cancelled,
+        );
+      },
+      requiresAuth: true,
+    );
+  }
+
+  /// MOCK-API [M-AUTH-08]: Giả lập GET /api/v1/me/capabilities cho Gate `403` (`02-13`).
+  /// Xem hợp đồng nối BE thật tại: docs/api/FE-MOCK-TO-BE-CONTRACT.md#m-auth-08
+  @override
+  Future<StudentCapabilities> getMyCapabilities() {
+    return runMockCall(
+      _readEnv(),
+      () async {
+        final env = _readEnv();
+        final verified = _isVerifiedSession && !env.simulate403Unverified;
+        return StudentCapabilities(
+          isVerified: verified,
+          idCardStatus: _idCardSubmission?.status ?? IdCardReviewStatus.none,
+          canPostListing: verified,
+          canChatOrMeetup: verified,
+          canBrowseAndSave: true,
+          pendingSubmission:
+              _idCardSubmission?.status == IdCardReviewStatus.pending24h
+                  ? _idCardSubmission
+                  : null,
+        );
+      },
+      requiresAuth: false,
+    );
+  }
+
+  /// QA/Test-only mock trigger simulating a moderator decision (`approved` -> `02-04`
+  /// or `rejected` -> `02-11`) while in `02-10` Pending `24h`.
+  Future<IdCardSubmission?> simulateIdCardReviewDecision(
+    IdCardReviewStatus decision,
+  ) async {
+    final current = _idCardSubmission;
+    if (current == null) return null;
+    if (decision == IdCardReviewStatus.approved) {
+      _isVerifiedSession = true;
+      _idCardSubmission = IdCardSubmission(
+        submissionId: current.submissionId,
+        universityId: current.universityId,
+        universityName: current.universityName,
+        fullName: current.fullName,
+        mssv: current.mssv,
+        status: IdCardReviewStatus.approved,
+        submittedAt: current.submittedAt,
+        expectedReviewBy: current.expectedReviewBy,
+        estimatedRemainingText: 'Đã duyệt',
+        maskedPreviewLabel: current.maskedPreviewLabel,
+      );
+      return _idCardSubmission;
+    }
+    if (decision == IdCardReviewStatus.rejected) {
+      _isVerifiedSession = false;
+      _idCardSubmission = IdCardSubmission(
+        submissionId: current.submissionId,
+        universityId: current.universityId,
+        universityName: current.universityName,
+        fullName: current.fullName,
+        mssv: current.mssv,
+        status: IdCardReviewStatus.rejected,
+        submittedAt: current.submittedAt,
+        expectedReviewBy: current.expectedReviewBy,
+        estimatedRemainingText: 'Cần chụp lại',
+        maskedPreviewLabel: current.maskedPreviewLabel,
+        rejectionReason:
+            'Ảnh thẻ bị lóa sáng che mất dãy số MSSV ${current.mssv}',
+        rejectionTips: const <String>[
+          'Tắt đèn flash và chụp dưới ánh sáng tự nhiên tránh bóng lóa.',
+          'Đặt thẻ phẳng trong khung hình, rõ họ tên & MSSV.',
+          'Có thể che nhẹ số CCCD (nếu có) để bảo vệ riêng tư.',
+        ],
+      );
+      return _idCardSubmission;
+    }
+    return current;
+  }
+
+  /// Builds a [AuthVerifiedStudent] snapshot from an approved ID card [submission].
+  AuthVerifiedStudent buildVerifiedStudentFromIdCard(
+    IdCardSubmission submission,
+  ) {
+    return _verifiedStudentFromSubmission(submission);
+  }
+
+  AuthVerifiedStudent _verifiedStudentFromSubmission(
+    IdCardSubmission submission,
+  ) {
+    final uni = _universities.firstWhere(
+      (u) => u.id == submission.universityId,
+      orElse: () => _universities.first,
+    );
+    return AuthVerifiedStudent(
+      studentId: 'sv-mock-${submission.mssv}',
+      fullName: submission.fullName,
+      cohort: 'K22',
+      universityId: uni.id,
+      universityName: uni.name,
+      email: '${submission.mssv}@${uni.allowedEmailDomain}',
+      mssv: submission.mssv,
+    );
+  }
 }
