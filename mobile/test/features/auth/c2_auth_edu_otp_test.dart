@@ -469,12 +469,12 @@ void main() {
           findsOneWidget,
         );
 
-        // Escape to ID Card placeholder (Zero Dead-End).
+        // Escape to ID Card screen 02-06 (Zero Dead-End).
         await tester.tap(
           find.byKey(const ValueKey<String>('lockout_switch_id_card_button')),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Chụp Thẻ sinh viên'), findsOneWidget);
+        expect(find.text('Tải lên ảnh Thẻ sinh viên'), findsOneWidget);
       },
     );
 

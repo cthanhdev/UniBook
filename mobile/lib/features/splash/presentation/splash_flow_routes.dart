@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../auth/domain/auth_repository.dart';
+import '../../auth/presentation/auth_providers.dart';
+import '../../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 import '../domain/session_bootstrap_repository.dart';
 import 'onboarding_page.dart';
 import 'splash_page.dart';
@@ -36,8 +39,14 @@ abstract final class AppRoutes {
   /// Verified Student + Next-Semester Course selection (`02-04`).
   static const String authSelectCourses = '/auth/select-courses';
 
-  /// Student ID Card fallback placeholder for Cluster 3 (`02-06`).
+  /// Student ID Card upload fallback (`02-06`).
   static const String authIdCard = '/auth/id-card';
+
+  /// Student ID Card pending 24h SLA (`02-10`).
+  static const String authIdCardPending = '/auth/id-card/pending';
+
+  /// Student ID Card rejected recapture guide (`02-11`).
+  static const String authIdCardRejected = '/auth/id-card/rejected';
 
   /// Shared UI Component System developer showcase (`Batch 0` / `Batch 1`).
   static const String devComponents = '/dev/components';
@@ -287,13 +296,87 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
     'Cá nhân',
   ];
 
+  Future<void> _handleProtectedTabOrAction(String actionLabel) async {
+    final bootstrapStatus = ref.read(sessionBootstrapControllerProvider).asData?.value;
+    final mockEnv = ref.read(mockEnvProvider);
+    final authState = ref.read(authFlowControllerProvider);
+    final caps = await ref
+        .read(authFlowControllerProvider.notifier)
+        .refreshCapabilities();
+    if (!mounted) return;
+
+    final isVerified = (bootstrapStatus?.isVerifiedStudent ?? false) &&
+        !mockEnv.simulate403Unverified &&
+        caps.isVerified;
+    if (isVerified) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Đã mở quyền $actionLabel cho tài khoản đã xác minh.'),
+        ),
+      );
+      return;
+    }
+
+    final effectiveCaps = StudentCapabilities(
+      isVerified: false,
+      idCardStatus: (bootstrapStatus?.isIdCardPending24h ?? false) ||
+              authState.idCardSubmission?.status == IdCardReviewStatus.pending24h
+          ? IdCardReviewStatus.pending24h
+          : caps.idCardStatus,
+      pendingSubmission: caps.pendingSubmission ?? authState.idCardSubmission,
+    );
+
+    Future<void> openGateSheet() async {
+      final outcome = await UnverifiedActionGateSheet.show(
+        context,
+        capabilities: effectiveCaps,
+        actionLabel: actionLabel,
+      );
+      if (!mounted || outcome == null) return;
+      switch (outcome) {
+        case UnverifiedGateAction.verifyEduEmail:
+          context.push(AppRoutes.authVerify);
+        case UnverifiedGateAction.saveDraftFirst:
+          ref
+              .read(authFlowControllerProvider.notifier)
+              .saveDraftBeforeGate403();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Đã lưu bản nháp tin đăng cục bộ (Draft Mode). Bạn có thể hoàn tất xác minh sau.',
+              ),
+            ),
+          );
+        case UnverifiedGateAction.openIdCardFlow:
+          if (effectiveCaps.idCardStatus == IdCardReviewStatus.pending24h) {
+            context.push(AppRoutes.authIdCardPending);
+          } else {
+            context.push(AppRoutes.authIdCard);
+          }
+        case UnverifiedGateAction.dismissed:
+          break;
+      }
+    }
+
+    Future<void>.microtask(() {
+      if (mounted) {
+        openGateSheet();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final textTheme = context.uniText;
     final status = ref.watch(sessionBootstrapControllerProvider).asData?.value;
-    final isVerified = status?.startupState == SessionStartupState.authenticated ||
-        (status?.isVerifiedStudent ?? false);
+    final authState = ref.watch(authFlowControllerProvider);
+    final mockEnv = ref.watch(mockEnvProvider);
+    final isPendingIdCard = (status?.isIdCardPending24h ?? false) ||
+        authState.idCardSubmission?.status == IdCardReviewStatus.pending24h;
+    final isVerified = (status?.startupState == SessionStartupState.authenticated ||
+            (status?.isVerifiedStudent ?? false)) &&
+        !mockEnv.simulate403Unverified;
     final campusLabel = status?.campusName ?? 'Cơ sở 1 — Lý Thường Kiệt';
     final bottomReserve = MediaQuery.paddingOf(context).bottom +
         UniBookSpacing.bottomNavHeight +
@@ -315,11 +398,17 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
           setState(() {
             _currentTab = index;
           });
+          if (index == 2 || index == 3) {
+            _handleProtectedTabOrAction(
+              index == 2 ? 'Đăng bán giáo trình' : 'Nhắn tin chốt hẹn',
+            );
+          }
         },
         onPostPressed: () {
           setState(() {
             _currentTab = 2;
           });
+          _handleProtectedTabOrAction('Đăng bán giáo trình');
         },
       ),
       body: ListView(
@@ -346,6 +435,8 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
                   children: <Widget>[
                     if (isVerified)
                       UniBookBadge.verifiedStudent('Verified Student')
+                    else if (isPendingIdCard)
+                      UniBookBadge.highlight('Đang duyệt Thẻ SV (24h)')
                     else
                       UniBookBadge.highlight('Guest Read-Only'),
                     UniBookBadge.courseCode(_tabNames[_currentTab]),
@@ -361,8 +452,10 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
                 const SizedBox(height: 6),
                 Text(
                   isVerified
-                      ? 'Phiên sinh viên đã xác minh. Feed giáo trình Cụm 3 sẽ gắn trực tiếp vào shell 5-tab này.'
-                      : 'Bạn đang xem ở chế độ chỉ đọc. Xác minh email .edu.vn để nhắn tin, đặt lịch hẹn và đăng sách.',
+                      ? 'Phiên sinh viên đã xác minh. Feed giáo trình Cụm 4 sẽ gắn trực tiếp vào shell 5-tab này.'
+                      : isPendingIdCard
+                          ? 'Hồ sơ Thẻ SV đang chờ đối chiếu tối đa 24h. Bạn vẫn có thể xem trước giáo trình hoặc chuyển sang email .edu.vn tức thì.'
+                          : 'Bạn đang xem ở chế độ chỉ đọc. Xác minh email .edu.vn hoặc Thẻ SV để nhắn tin, đặt lịch hẹn và đăng sách.',
                   style: textTheme.bodyRegular.copyWith(
                     fontSize: 13.5,
                     height: 19 / 13.5,
@@ -373,10 +466,27 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
                 if (!isVerified) ...<Widget>[
                   UniBookButton(
                     key: const ValueKey<String>('home_verify_student_button'),
-                    label: 'Xác minh sinh viên (.edu.vn)',
+                    label: isPendingIdCard
+                        ? 'Xem tiến trình duyệt thẻ SV (24h)'
+                        : 'Xác minh sinh viên (.edu.vn)',
                     variant: UniBookButtonVariant.primary,
-                    leadingIcon: 'verified_user',
-                    onPressed: () => context.push(AppRoutes.authVerify),
+                    leadingIcon:
+                        isPendingIdCard ? 'hourglass_top' : 'verified_user',
+                    onPressed: () => context.push(
+                      isPendingIdCard
+                          ? AppRoutes.authIdCardPending
+                          : AppRoutes.authVerify,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  UniBookButton(
+                    key: const ValueKey<String>('home_test_gate_403_button'),
+                    label: 'Thử Đăng sách / Nhắn tin (Gate 403)',
+                    variant: UniBookButtonVariant.secondary,
+                    leadingIcon: 'edit_note',
+                    onPressed: () => _handleProtectedTabOrAction(
+                      'Đăng bán hoặc Nhắn tin chốt hẹn',
+                    ),
                   ),
                   const SizedBox(height: 10),
                 ],

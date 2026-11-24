@@ -21,6 +21,7 @@ class SessionBootstrapStatus {
     this.startupState = SessionStartupState.firstLaunch,
     this.hasCompletedOnboarding = false,
     this.isVerifiedStudent = false,
+    this.isIdCardPending24h = false,
     this.notificationPermissionGranted = false,
     this.campusName,
   });
@@ -34,6 +35,9 @@ class SessionBootstrapStatus {
   /// Whether the student identity has been verified (`Verified Student`).
   final bool isVerifiedStudent;
 
+  /// Whether backup Student ID Card KYC is pending moderator review (`02-10`).
+  final bool isIdCardPending24h;
+
   /// Whether OS push notification permission has been granted.
   final bool notificationPermissionGranted;
 
@@ -45,6 +49,7 @@ class SessionBootstrapStatus {
     SessionStartupState? startupState,
     bool? hasCompletedOnboarding,
     bool? isVerifiedStudent,
+    bool? isIdCardPending24h,
     bool? notificationPermissionGranted,
     String? campusName,
     bool clearCampusName = false,
@@ -54,6 +59,7 @@ class SessionBootstrapStatus {
       hasCompletedOnboarding:
           hasCompletedOnboarding ?? this.hasCompletedOnboarding,
       isVerifiedStudent: isVerifiedStudent ?? this.isVerifiedStudent,
+      isIdCardPending24h: isIdCardPending24h ?? this.isIdCardPending24h,
       notificationPermissionGranted:
           notificationPermissionGranted ?? this.notificationPermissionGranted,
       campusName: clearCampusName ? null : (campusName ?? this.campusName),
@@ -67,6 +73,7 @@ class SessionBootstrapStatus {
         other.startupState == startupState &&
         other.hasCompletedOnboarding == hasCompletedOnboarding &&
         other.isVerifiedStudent == isVerifiedStudent &&
+        other.isIdCardPending24h == isIdCardPending24h &&
         other.notificationPermissionGranted == notificationPermissionGranted &&
         other.campusName == campusName;
   }
@@ -76,6 +83,7 @@ class SessionBootstrapStatus {
         startupState,
         hasCompletedOnboarding,
         isVerifiedStudent,
+        isIdCardPending24h,
         notificationPermissionGranted,
         campusName,
       );
