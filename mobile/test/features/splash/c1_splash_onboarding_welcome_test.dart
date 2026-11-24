@@ -505,10 +505,8 @@ void main() {
         // Verify /auth/verify & /auth/signin have zero dead-end back to /welcome.
         await tester.tap(find.text('Xác minh sinh viên ngay'));
         await tester.pumpAndSettle();
-        expect(find.byType(AuthVerifyPlaceholderPage), findsOneWidget);
-        await tester.tap(
-          find.byKey(const ValueKey<String>('auth_verify_back_welcome_button')),
-        );
+        expect(find.byType(UniBookBackButton), findsOneWidget);
+        await tester.tap(find.byType(UniBookBackButton));
         await tester.pumpAndSettle();
         expect(find.byType(WelcomePitchPage), findsOneWidget);
 

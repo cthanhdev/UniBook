@@ -24,11 +24,20 @@ abstract final class AppRoutes {
   /// Temporary Cluster 1 home shell for Guest Read-Only / Verified Student (`03-01`).
   static const String home = '/home';
 
-  /// Temporary Cluster 1 -> Cluster 2 placeholder for Student `.edu.vn` verification (`02-02`).
+  /// Student `.edu.vn` verification (`02-02`, `02-05`, `02-07`).
   static const String authVerify = '/auth/verify';
 
-  /// Temporary Cluster 1 -> Cluster 2 placeholder for Student Sign-In (`02-07`).
+  /// Returning student sign-in (`02-08`).
   static const String authSignIn = '/auth/signin';
+
+  /// 6-digit OTP verification (`02-03`, `02-09`, `02-12`).
+  static const String authOtp = '/auth/otp';
+
+  /// Verified Student + Next-Semester Course selection (`02-04`).
+  static const String authSelectCourses = '/auth/select-courses';
+
+  /// Student ID Card fallback placeholder for Cluster 3 (`02-06`).
+  static const String authIdCard = '/auth/id-card';
 
   /// Shared UI Component System developer showcase (`Batch 0` / `Batch 1`).
   static const String devComponents = '/dev/components';
