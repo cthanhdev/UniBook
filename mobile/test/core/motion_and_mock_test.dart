@@ -860,7 +860,7 @@ void main() {
 
           await tester.pumpWidget(
             const ProviderScope(
-              child: UniBookApp(),
+              child: UniBookApp(initialLocation: AppRoutes.devComponents),
             ),
           );
           await tester.pump(const Duration(milliseconds: 250));

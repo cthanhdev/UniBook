@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/core.dart';
 import 'features/dev/components_showcase_page.dart';
+import 'features/splash/presentation/splash_flow_routes.dart';
+
+export 'features/splash/presentation/splash_flow_routes.dart' show AppRoutes;
 
 /// Manages the active Light/Dark [ThemeMode] for [UniBookApp].
 class ThemeModeNotifier extends Notifier<ThemeMode> {
@@ -76,21 +79,73 @@ final glassBlurEnabledProvider =
 );
 
 /// Route path for the Shared UI Components showcase screen.
-const String devComponentsRoutePath = '/dev/components';
+const String devComponentsRoutePath = AppRoutes.devComponents;
 
 /// Sub-route path for testing [UniBookPageTransitions.hierarchical] push/pop.
-const String devMotionDetailRoutePath = '/dev/components/motion-detail';
+const String devMotionDetailRoutePath = AppRoutes.devMotionDetail;
 
-/// Central [GoRouter] configuration for UniBook Mobile.
-///
-/// Uses [devComponentsRoutePath] as the initial showcase route until Cluster 1
-/// Splash and feature routes are wired in.
-final uniBookRouterProvider = Provider<GoRouter>((ref) {
-  final router = GoRouter(
-    initialLocation: devComponentsRoutePath,
+/// Builds the central [GoRouter] configuration for UniBook Mobile starting at
+/// [initialLocation] (defaults to [AppRoutes.splash]).
+GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
+  return GoRouter(
+    initialLocation: initialLocation,
     routes: <RouteBase>[
       GoRoute(
-        path: devComponentsRoutePath,
+        path: AppRoutes.splash,
+        name: 'splash',
+        pageBuilder: (context, state) => UniBookPageTransitions.tabCrossFade(
+          key: state.pageKey,
+          name: state.name,
+          child: const SplashScreenHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        name: 'onboarding',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const OnboardingScreenHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.welcome,
+        name: 'welcome',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const WelcomeScreenHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        name: 'home',
+        pageBuilder: (context, state) => UniBookPageTransitions.tabCrossFade(
+          key: state.pageKey,
+          name: state.name,
+          child: const HomePlaceholderPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.authVerify,
+        name: 'auth-verify',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const AuthVerifyPlaceholderPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.authSignIn,
+        name: 'auth-signin',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const AuthSignInPlaceholderPage(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.devComponents,
         name: 'dev-components',
         pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
           key: state.pageKey,
@@ -111,21 +166,39 @@ final uniBookRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+}
+
+/// Family provider constructing a [GoRouter] bound to [initialLocation] and
+/// disposing it cleanly with the Riverpod container.
+final uniBookRouterFamilyProvider =
+    Provider.family<GoRouter, String>((ref, initialLocation) {
+  final router = uniBookRouter(initialLocation: initialLocation);
   ref.onDispose(router.dispose);
   return router;
+});
+
+/// Default [GoRouter] provider rooted at [AppRoutes.splash].
+final uniBookRouterProvider = Provider<GoRouter>((ref) {
+  return ref.watch(uniBookRouterFamilyProvider(AppRoutes.splash));
 });
 
 /// Root application widget for UniBook Mobile.
 class UniBookApp extends ConsumerWidget {
   /// Creates [UniBookApp].
-  const UniBookApp({super.key});
+  const UniBookApp({
+    super.key,
+    this.initialLocation = AppRoutes.splash,
+  });
+
+  /// Initial route location passed into [uniBookRouter].
+  final String initialLocation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final reduceMotionOverride = ref.watch(reduceMotionOverrideProvider);
     final glassBlurEnabled = ref.watch(glassBlurEnabledProvider);
-    final router = ref.watch(uniBookRouterProvider);
+    final router = ref.watch(uniBookRouterFamilyProvider(initialLocation));
 
     return MaterialApp.router(
       title: 'UniBook',
