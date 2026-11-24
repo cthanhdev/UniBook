@@ -449,12 +449,10 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(
-          find.byKey(const ValueKey<String>('book_detail_back_explore_button')),
+          find.byKey(const ValueKey<String>('book_detail_hero_preview')),
           findsOneWidget,
         );
-        await tester.tap(
-          find.byKey(const ValueKey<String>('book_detail_back_explore_button')),
-        );
+        await tester.tap(find.byType(UniBookBackButton).first);
         await tester.pumpAndSettle();
         expect(
           container.read(discoveryControllerProvider).scrollOffset,
