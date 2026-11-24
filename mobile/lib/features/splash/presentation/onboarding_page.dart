@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -135,7 +137,9 @@ class _OnboardingPageState extends State<OnboardingPage>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           _OnboardingTopBar(
+            pageController: _pageController,
             currentPage: _currentPage,
+            initialPage: widget.initialPage.clamp(0, _pageCount - 1),
             isBusy: _requestingNotifications,
             onBack: () => _animateToPage(_currentPage - 1),
             onSkip: widget.onSkip,
@@ -208,13 +212,17 @@ class _OnboardingPageState extends State<OnboardingPage>
 
 class _OnboardingTopBar extends StatelessWidget {
   const _OnboardingTopBar({
+    required this.pageController,
     required this.currentPage,
+    required this.initialPage,
     required this.isBusy,
     required this.onBack,
     required this.onSkip,
   });
 
+  final PageController pageController;
   final int currentPage;
+  final int initialPage;
   final bool isBusy;
   final VoidCallback onBack;
   final VoidCallback onSkip;
@@ -223,6 +231,7 @@ class _OnboardingTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final text = context.uniText;
+    final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
 
     return Container(
       constraints: const BoxConstraints(minHeight: UniBookSpacing.topBarHeight),
@@ -233,18 +242,45 @@ class _OnboardingTopBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (currentPage > 0) ...<Widget>[
-                UniBookBackButton(
-                  enabled: !isBusy,
-                  onPressed: onBack,
-                ),
-                const SizedBox(width: 8),
-              ],
-              const UniBookLogo(size: UniBookLogoSize.header36),
-            ],
+          AnimatedBuilder(
+            animation: pageController,
+            builder: (context, child) {
+              final double rawPage = pageController.hasClients
+                  ? (pageController.page ?? currentPage.toDouble())
+                  : initialPage.toDouble();
+              final double progress = rawPage.clamp(0.0, 1.0);
+              final double scale =
+                  reduceMotion ? 1.0 : lerpDouble(0.82, 1.0, progress)!;
+
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  ClipRect(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: progress,
+                      child: IgnorePointer(
+                        ignoring: progress < 0.2,
+                        child: Opacity(
+                          opacity: progress,
+                          child: Transform.scale(
+                            scale: scale,
+                            alignment: Alignment.centerLeft,
+                            child: UniBookBackButton(
+                              enabled: !isBusy && progress >= 0.2,
+                              onPressed: onBack,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12 * progress),
+                  child!,
+                ],
+              );
+            },
+            child: const UniBookLogo(size: UniBookLogoSize.header36),
           ),
           Semantics(
             button: true,

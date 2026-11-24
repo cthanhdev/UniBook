@@ -1,6 +1,7 @@
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 
-import '../../theme/unibook_colors.dart';
 import '../../theme/unibook_motion.dart';
 import '../../theme/unibook_spacing.dart';
 import '../../theme/unibook_theme.dart';
@@ -16,8 +17,9 @@ enum UniBookBackButtonVariant {
   close,
 }
 
-/// Canonical circular navigation button (`44x44` visual container inside a
-/// `48x48dp` interactive touch target) matching DESIGN.md Sec 6 & UX.md Sec 1.2.
+/// Canonical circular navigation button (`44x44` frosted-glass visual surface
+/// inside a `48x48dp` interactive touch target) matching DESIGN.md Sec 6 &
+/// UX.md Sec 1.2.
 class UniBookBackButton extends StatelessWidget {
   /// Creates a back-navigation button (`arrow_back`).
   const UniBookBackButton({
@@ -69,28 +71,26 @@ class UniBookBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final isDark = context.isDarkMode;
-    final surfaceCard = Theme.of(context).colorScheme.surface;
+    final useBlur = UniBookMotionPolicy.of(context).enableGlassBlur;
 
     final isClose = variant == UniBookBackButtonVariant.close;
     final iconName = isClose ? 'close' : 'arrow_back';
     final label = semanticsLabel ?? (isClose ? 'Đóng' : 'Quay lại');
 
-    final visualButton = Container(
+    final Color glassFill = tokens.surfaceSubtle.withValues(
+      alpha: useBlur ? (isDark ? 0.58 : 0.72) : (isDark ? 0.86 : 0.90),
+    );
+    final Color subtleHairline = tokens.textPrimary.withValues(
+      alpha: isDark ? 0.08 : 0.06,
+    );
+
+    final Widget pillContent = Container(
       width: UniBookSpacing.minVisualTarget,
       height: UniBookSpacing.minVisualTarget,
       decoration: BoxDecoration(
-        color: surfaceCard,
+        color: glassFill,
         shape: BoxShape.circle,
-        border: Border.all(color: tokens.borderSubtle, width: 1),
-        boxShadow: isDark
-            ? null
-            : const <BoxShadow>[
-                BoxShadow(
-                  color: UniBookColors.shadowInkLight,
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+        border: Border.all(color: subtleHairline, width: 0.75),
       ),
       alignment: Alignment.center,
       child: UniBookIcon(
@@ -98,6 +98,15 @@ class UniBookBackButton extends StatelessWidget {
         size: 20,
         color: enabled ? tokens.textPrimary : tokens.textMuted,
       ),
+    );
+
+    final Widget visualButton = ClipOval(
+      child: useBlur
+          ? BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: pillContent,
+            )
+          : pillContent,
     );
 
     final interactive = Semantics(

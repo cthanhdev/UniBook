@@ -182,6 +182,31 @@ void main() {
         expect(find.text('Đang kiểm tra phiên...'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'Dark Mode SplashPage renders soft ambient glow with blur enabled and disabled (PERF-05)',
+      (WidgetTester tester) async {
+        await setViewport(tester, const Size(390, 844));
+
+        for (final blurEnabled in <bool>[true, false]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: UniBookTheme.dark(),
+              builder: (context, appChild) {
+                return UniBookMotionPolicy(
+                  enableGlassBlur: blurEnabled,
+                  child: appChild ?? const SizedBox.shrink(),
+                );
+              },
+              home: const SplashPage(isCheckingSession: true),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(find.text('UniBook'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
   });
 
   group('OnboardingPage (01-03, 01-04, 01-05)', () {
@@ -306,6 +331,46 @@ void main() {
         await tester.tap(skipButton);
         await tester.pumpAndSettle();
         expect(skipCalls, 1);
+      },
+    );
+
+    testWidgets(
+      'Onboarding back button animates smoothly from hidden (Step 1) to visible with 12dp gap before logo (Step 2)',
+      (WidgetTester tester) async {
+        await setViewport(tester, const Size(390, 844));
+
+        await tester.pumpWidget(
+          _wrapStandalone(
+            isDark: false,
+            child: OnboardingPage(
+              onFinishToWelcome: () {},
+              onSkip: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // On Step 1 (page 0), back button is collapsed & transparent.
+        final backFinder = find.byType(UniBookBackButton);
+        expect(backFinder, findsOneWidget);
+        final step1Opacity = tester.widget<Opacity>(
+          find.ancestor(of: backFinder, matching: find.byType(Opacity)).first,
+        );
+        expect(step1Opacity.opacity, 0.0);
+
+        // Advance to Step 2 -> back button becomes fully visible with >= 12dp gap before logo.
+        await tester.tap(find.text('Tiếp theo'));
+        await tester.pumpAndSettle();
+
+        final step2Opacity = tester.widget<Opacity>(
+          find.ancestor(of: backFinder, matching: find.byType(Opacity)).first,
+        );
+        expect(step2Opacity.opacity, 1.0);
+
+        final backRect = tester.getRect(backFinder);
+        final logoRect = tester.getRect(find.byType(UniBookLogo));
+        expect(logoRect.left - backRect.right, greaterThanOrEqualTo(11.5));
+        expect(tester.takeException(), isNull);
       },
     );
   });
