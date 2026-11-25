@@ -29,6 +29,7 @@ class BookDetailPage extends StatefulWidget {
     required this.onSearchSameCourse,
     required this.onReportIssue,
     this.onShareTap,
+    this.onSellerTap,
   });
 
   /// Active listing identifier.
@@ -84,6 +85,9 @@ class BookDetailPage extends StatefulWidget {
 
   /// Optional share trigger.
   final VoidCallback? onShareTap;
+
+  /// Optional tap handler opening seller public profile (`07-06`).
+  final VoidCallback? onSellerTap;
 
   @override
   State<BookDetailPage> createState() => _BookDetailPageState();
@@ -261,6 +265,7 @@ class _BookDetailPageState extends State<BookDetailPage>
                 onInspectPage: widget.onOpenHighlightInspector,
                 onRetryLoad: widget.onRetryLoad,
                 onRetrySellerSection: widget.onRetrySellerSection,
+                onSellerTap: widget.onSellerTap,
                 surfaceBackground: Theme.of(context).colorScheme.surface,
                 borderSubtle: tokens.borderSubtle,
               ),
@@ -418,6 +423,7 @@ class _BookTransparentBody extends StatelessWidget {
     required this.onInspectPage,
     required this.onRetryLoad,
     required this.onRetrySellerSection,
+    this.onSellerTap,
     required this.surfaceBackground,
     required this.borderSubtle,
   });
@@ -429,6 +435,7 @@ class _BookTransparentBody extends StatelessWidget {
   final ValueChanged<int> onInspectPage;
   final VoidCallback onRetryLoad;
   final VoidCallback onRetrySellerSection;
+  final VoidCallback? onSellerTap;
   final Color surfaceBackground;
   final Color borderSubtle;
 
@@ -745,6 +752,7 @@ class _BookTransparentBody extends StatelessWidget {
                       campusBadgeLabel: detail.seller!.campusCohortBadge,
                       variant: UniBookSellerRowVariant.detailed,
                       useWarmAvatar: detail.seller!.useWarmAvatar,
+                      onTap: isOffline ? null : onSellerTap,
                     ),
                     const SizedBox(height: 10),
                     Divider(height: 1, color: borderSubtle),

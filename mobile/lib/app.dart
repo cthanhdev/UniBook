@@ -8,8 +8,13 @@ import 'features/auth/presentation/auth_flow_routes.dart';
 import 'features/book_detail/domain/book_detail_repository.dart';
 import 'features/book_detail/presentation/book_detail_flow_routes.dart';
 import 'features/dev/components_showcase_page.dart';
+import 'features/handover/presentation/handover_flow_routes.dart';
 import 'features/listing_wizard/presentation/listing_wizard_flow_routes.dart';
 import 'features/discovery/presentation/discovery_flow_routes.dart';
+import 'features/profile_storefront/presentation/profile_storefront_flow_routes.dart';
+import 'features/safe_chat/presentation/safe_chat_flow_routes.dart';
+import 'features/safety/presentation/safety_flow_routes.dart';
+import 'features/settings_notifications/presentation/settings_notifications_flow_routes.dart';
 import 'features/splash/presentation/splash_flow_routes.dart';
 
 export 'features/splash/presentation/splash_flow_routes.dart' show AppRoutes;
@@ -248,7 +253,7 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
       GoRoute(
         path: AppRoutes.listingCreate,
         name: 'listingCreate',
-        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+        pageBuilder: (context, state) => UniBookPageTransitions.modalBottomUp(
           key: state.pageKey,
           name: state.name,
           child: const ListingWizardHost(),
@@ -270,6 +275,171 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
           key: state.pageKey,
           name: state.name,
           child: const MyDraftsAndSoldHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.myStorefront,
+        name: 'myStorefront',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const MyStorefrontHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.sellerProfile,
+        name: 'sellerProfile',
+        pageBuilder: (context, state) {
+          final sellerId = state.pathParameters['id'] ?? 'usr-nam-01';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: PublicSellerProfileHost(sellerId: sellerId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.sellerReviews,
+        name: 'sellerReviews',
+        pageBuilder: (context, state) {
+          final sellerId = state.pathParameters['id'] ?? 'usr-nam-01';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: AllStudentReviewsHost(sellerId: sellerId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.chatThread,
+        name: 'chatThread',
+        pageBuilder: (context, state) {
+          final threadId = state.pathParameters['threadId'] ?? 'th-co2003-01';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: SafeChatThreadHost(threadId: threadId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.codRejectReturn,
+        name: 'codRejectReturn',
+        pageBuilder: (context, state) {
+          final orderId = state.pathParameters['orderId'] ?? 'cod-84920';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: CodRejectReturnHost(orderId: orderId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.rateTransaction,
+        name: 'rateTransaction',
+        pageBuilder: (context, state) {
+          final txId = state.pathParameters['txId'] ?? 'tx-th-co2003-01';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: RateTransactionHost(transactionId: txId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.reportListing,
+        name: 'reportListing',
+        pageBuilder: (context, state) {
+          final listingId = state.pathParameters['listingId'] ?? 'bk-co2003-01';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: ReportInaccurateListingHost(listingId: listingId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.reportScammer,
+        name: 'reportScammer',
+        pageBuilder: (context, state) {
+          final userId = state.pathParameters['userId'] ?? 'usr-nam-01';
+          final name = state.uri.queryParameters['name'] ?? 'Nguyễn Văn X';
+          final threadId =
+              state.uri.queryParameters['threadId'] ?? 'th-co2003-01';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: ReportAndBlockScammerHost(
+              targetUserId: userId,
+              targetUserName: name,
+              threadId: threadId,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.reportConfirmed,
+        name: 'reportConfirmed',
+        pageBuilder: (context, state) {
+          final reportId =
+              state.uri.queryParameters['reportId'] ?? 'UB-101';
+          final name = state.uri.queryParameters['name'] ?? 'Nguyễn Văn X';
+          final sla =
+              int.tryParse(state.uri.queryParameters['slaHours'] ?? '2') ?? 2;
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: ReportConfirmedHost(
+              reportId: reportId,
+              targetUserName: name,
+              slaHours: sla,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.safetyCenter,
+        name: 'safetyCenter',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const SafetyCenterHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        name: 'notifications',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const NotificationsCenterHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.activityLog,
+        name: 'activityLog',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const NotificationsCenterHost(initialShowActivityLog: true),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.appSettings,
+        name: 'appSettings',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const AppSettingsHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.securitySettings,
+        name: 'securitySettings',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const SecurityPrivacyHost(),
         ),
       ),
       GoRoute(

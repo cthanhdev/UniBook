@@ -116,3 +116,14 @@ final class ValidationApiException extends AppApiException {
   String toString() =>
       'ValidationApiException($code, status=$statusCode, fields=${fieldErrors.keys.join(",")}): $message';
 }
+
+/// Thrown on HTTP `409` when an action conflicts with active state (e.g.,
+/// deleting a listing with an active Meetup/COD deal per `RB-05`, swap conflict,
+/// or duplicate review).
+final class Conflict409Exception extends AppApiException {
+  /// Creates a [Conflict409Exception].
+  const Conflict409Exception([
+    super.message =
+        'Thao tác xung đột với giao dịch đang hoạt động. Vui lòng xử lý lịch hẹn trước.',
+  ]) : super(code: 'CONFLICT_409', statusCode: 409);
+}

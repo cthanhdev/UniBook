@@ -8,6 +8,10 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 import '../../discovery/presentation/discovery_flow_routes.dart';
 import '../../discovery/presentation/discovery_providers.dart';
+import '../../profile_storefront/presentation/profile_storefront_flow_routes.dart';
+import '../../safe_chat/presentation/safe_chat_flow_routes.dart';
+import '../../safe_chat/presentation/safe_chat_providers.dart';
+import '../../settings_notifications/presentation/settings_notifications_providers.dart';
 import '../domain/session_bootstrap_repository.dart';
 import 'onboarding_page.dart';
 import 'splash_page.dart';
@@ -70,6 +74,100 @@ abstract final class AppRoutes {
 
   /// Seller drafts & sold/swapped manager (`05-10`).
   static const String myDraftsSold = '/listings/mine';
+
+  /// Seller 4-tab storefront & 30d trash (`07-02`, `05-09..11`).
+  static const String myStorefront = '/listings/storefront';
+
+  /// Public seller profile pattern (`07-06`).
+  static const String sellerProfile = '/sellers/:id';
+
+  /// Public seller all reviews pattern (`08-04`).
+  static const String sellerReviews = '/sellers/:id/reviews';
+
+  /// Safe Chat Thread pattern (`06-02`, `06-08`, `06-13`).
+  static const String chatThread = '/chats/:threadId';
+
+  /// Zero-fee COD co-inspection reject & return (`06-15`).
+  static const String codRejectReturn = '/handover/cod/:orderId/reject';
+
+  /// Two-way 1-5★ transaction rating (`07-03`, `06-11`).
+  static const String rateTransaction = '/handover/:txId/rate';
+
+  /// Report inaccurate textbook listing (`06-12`).
+  static const String reportListing = '/safety/report-listing/:listingId';
+
+  /// Report & block scammer account (`07-04`).
+  static const String reportScammer = '/safety/report-scammer/:userId';
+
+  /// Report confirmed & 2h SLA protected confirmation (`07-05`).
+  static const String reportConfirmed = '/safety/report-confirmed';
+
+  /// Campus Safety Center & Blocked Accounts (`08-03`).
+  static const String safetyCenter = '/safety/center';
+
+  /// Notifications Center (`08-01`, `08-06`).
+  static const String notifications = '/notifications';
+
+  /// Activity Audit Log (`08-06`, `RB-10`).
+  static const String activityLog = '/notifications/activity-log';
+
+  /// App Settings & Campus Switcher (`08-02`).
+  static const String appSettings = '/settings';
+
+  /// Security Sessions & Account Deletion Privacy (`08-05`).
+  static const String securitySettings = '/settings/security';
+
+  /// Concrete public seller profile path for [sellerId].
+  static String sellerProfileFor(String sellerId) => '/sellers/$sellerId';
+
+  /// Concrete student reviews path for [sellerId].
+  static String sellerReviewsFor(String sellerId) =>
+      '/sellers/$sellerId/reviews';
+
+  /// Concrete safe chat thread path for [threadId].
+  static String chatThreadFor(String threadId) => '/chats/$threadId';
+
+  /// Concrete COD reject & return path for [orderId].
+  static String codRejectReturnFor(String orderId) =>
+      '/handover/cod/$orderId/reject';
+
+  /// Concrete two-way transaction rating path for [txId].
+  static String rateTransactionFor(String txId) => '/handover/$txId/rate';
+
+  /// Concrete report listing path for [listingId].
+  static String reportListingFor(String listingId) =>
+      '/safety/report-listing/$listingId';
+
+  /// Concrete report & block scammer path.
+  static String reportScammerFor(
+    String userId, {
+    String? name,
+    String? threadId,
+  }) {
+    final params = <String, String>{};
+    if (name != null && name.isNotEmpty) params['name'] = name;
+    if (threadId != null && threadId.isNotEmpty) params['threadId'] = threadId;
+    return Uri(
+      path: '/safety/report-scammer/$userId',
+      queryParameters: params.isEmpty ? null : params,
+    ).toString();
+  }
+
+  /// Concrete confirmed protection path (`07-05`).
+  static String reportConfirmedFor({
+    required String reportId,
+    required String targetUserName,
+    int slaHours = 2,
+  }) {
+    return Uri(
+      path: reportConfirmed,
+      queryParameters: <String, String>{
+        'reportId': reportId,
+        'name': targetUserName,
+        'slaHours': '$slaHours',
+      },
+    ).toString();
+  }
 
   /// Concrete book detail path for [listingId].
   static String bookDetailFor(String listingId) => '/books/$listingId';
@@ -420,6 +518,8 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
     final authState = ref.watch(authFlowControllerProvider);
     final discoveryState = ref.watch(discoveryControllerProvider);
     final discoveryCtrl = ref.read(discoveryControllerProvider.notifier);
+    final inboxState = ref.watch(inboxControllerProvider);
+    final notificationsState = ref.watch(notificationsControllerProvider);
     final mockEnv = ref.watch(mockEnvProvider);
     final isPendingIdCard = (status?.isIdCardPending24h ?? false) ||
         authState.idCardSubmission?.status == IdCardReviewStatus.pending24h;
@@ -447,6 +547,17 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
           bottomReserve: bottomReserve,
           onBrowseAllBooks: () => setState(() => _currentTab = 0),
           onOpenProtectedAction: _handleProtectedTabOrAction,
+        ),
+      3 => InboxHost(
+          embeddedInHomeShell: true,
+          bottomReserve: bottomReserve,
+          onBrowseExplore: () => setState(() => _currentTab = 0),
+          onOpenNextSemester: () => setState(() => _currentTab = 1),
+        ),
+      4 => StudentProfileHubHost(
+          embeddedInHomeShell: true,
+          bottomReserve: bottomReserve,
+          onProtectedAction: _handleProtectedTabOrAction,
         ),
       _ => ListView(
           padding: EdgeInsets.fromLTRB(
@@ -567,8 +678,11 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
       topBar: UniBookTopBar.home(
         campusLabel: campusLabel,
         isCampusVerified: isVerified,
-        hasUnreadNotifications: discoveryState.subscribedAlerts.isNotEmpty,
+        hasUnreadNotifications:
+            discoveryState.subscribedAlerts.isNotEmpty ||
+                notificationsState.unreadCount > 0,
         frosted: true,
+        onNotificationTap: () => context.push(AppRoutes.notifications),
         onCampusTap: () {
           Future<void>.microtask(() {
             if (mounted) {
@@ -580,21 +694,21 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
       ),
       bottomNavigationBar: UniBookBottomNav5Tab(
         currentIndex: _currentTab,
+        unreadCount: inboxState.totalUnreadCount,
         hasNextSemesterDot: discoveryState.settings.courseCodes.isNotEmpty,
         onTabSelected: (index) {
+          if (index == 2) {
+            _handleProtectedTabOrAction('Đăng bán giáo trình');
+            return;
+          }
           setState(() {
             _currentTab = index;
           });
-          if (index == 2 || index == 3) {
-            _handleProtectedTabOrAction(
-              index == 2 ? 'Đăng bán giáo trình' : 'Nhắn tin chốt hẹn',
-            );
+          if (index == 3) {
+            _handleProtectedTabOrAction('Nhắn tin chốt hẹn');
           }
         },
         onPostPressed: () {
-          setState(() {
-            _currentTab = 2;
-          });
           _handleProtectedTabOrAction('Đăng bán giáo trình');
         },
       ),

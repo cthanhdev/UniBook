@@ -8,6 +8,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 import '../../discovery/domain/discovery_repository.dart';
 import '../../discovery/presentation/discovery_providers.dart';
+import '../../safe_chat/presentation/safe_chat_flow_routes.dart';
 import '../../splash/domain/session_bootstrap_repository.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import '../../splash/presentation/splash_providers.dart';
@@ -118,12 +119,21 @@ class BookDetailHost extends ConsumerWidget {
       if (!allowed || !context.mounted) return;
 
       final detail = state.detail;
-      final label = detail?.mode == ListingExchangeMode.swap
-          ? 'đề xuất đổi 1–1'
-          : 'phòng chat an toàn';
-      showMessage(
-        'Đã sẵn sàng mở $label cho ${detail?.courseCode ?? listingId} (Cụm 8).',
-      );
+      if (detail?.mode == ListingExchangeMode.swap) {
+        await openProposeSwapSheetForThread(
+          context,
+          ref,
+          threadId: 'th-mt2013-02',
+          targetCourseCode: detail!.courseCode,
+          targetTitle: detail.title,
+          targetConditionPercent: detail.conditionPercent,
+          peerDisplayName: detail.seller?.displayName ?? 'Nguyễn Thị Mai',
+          peerRating: detail.seller?.rating ?? 4.9,
+          navigateToThreadAfterSubmit: true,
+        );
+        return;
+      }
+      context.push(AppRoutes.chatThreadFor('th-co2003-01'));
     }
 
     void goBack() {
@@ -165,12 +175,15 @@ class BookDetailHost extends ConsumerWidget {
         ref.read(discoveryControllerProvider.notifier).searchByCourseCode(code);
         context.go(AppRoutes.home);
       },
-      onReportIssue: () => showMessage(
-        'Đã ghi nhận phản ánh tin đăng (luồng xử lý đầy đủ ở Cụm 10).',
-      ),
+      onReportIssue: () => context.push(AppRoutes.reportListingFor(listingId)),
       onShareTap: () => showMessage(
         'Đã sao chép liên kết giáo trình $listingId.',
       ),
+      onSellerTap: state.detail?.seller == null
+          ? null
+          : () => context.push(
+                AppRoutes.sellerProfileFor(state.detail!.seller!.sellerId),
+              ),
     );
   }
 }
@@ -223,15 +236,7 @@ class HighlightInspectorHost extends ConsumerWidget {
           context.go(AppRoutes.bookDetailFor(listingId));
         }
       },
-      onReportMismatch: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Đã gửi phản ánh ảnh sai lệch để BQT đối chiếu (Cụm 10).',
-            ),
-          ),
-        );
-      },
+      onReportMismatch: () => context.push(AppRoutes.reportListingFor(listingId)),
     );
   }
 }

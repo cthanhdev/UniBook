@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
+import 'package:flutter/physics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/core.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import '../domain/listing_wizard_repository.dart';
 import 'listing_success_page.dart';
@@ -40,25 +44,30 @@ class ListingWizardHost extends ConsumerWidget {
       }
     }
 
-    return ListingWizardPage(
-      step: state.step,
-      draft: state.draft,
-      priceGuide: state.priceGuide,
-      validationErrors: state.validationErrors,
-      firstErrorField: state.firstErrorField,
-      errorShakeEpoch: state.errorShakeEpoch,
-      isUploading: state.isUploading,
-      uploadProgress: state.uploadProgress,
-      isOfflineOrTimeoutFallback: state.isOfflineOrTimeoutFallback,
-      fallbackBannerMessage: state.fallbackBannerMessage,
-      isRunningInBackground: state.isRunningInBackground,
-      onClose: () {
-        if (context.canPop()) {
-          context.pop();
-        } else {
-          context.go(AppRoutes.home);
-        }
-      },
+    void handleClose() {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go(AppRoutes.home);
+      }
+    }
+
+    return _DraggableBottomSheetHost(
+      isDragDisabled: state.isUploading,
+      onDismiss: handleClose,
+      child: ListingWizardPage(
+        step: state.step,
+        draft: state.draft,
+        priceGuide: state.priceGuide,
+        validationErrors: state.validationErrors,
+        firstErrorField: state.firstErrorField,
+        errorShakeEpoch: state.errorShakeEpoch,
+        isUploading: state.isUploading,
+        uploadProgress: state.uploadProgress,
+        isOfflineOrTimeoutFallback: state.isOfflineOrTimeoutFallback,
+        fallbackBannerMessage: state.fallbackBannerMessage,
+        isRunningInBackground: state.isRunningInBackground,
+        onClose: handleClose,
       onBackToStep1: controller.goBackToStep1,
       onPickPhoto: (isCover) => controller.pickPhoto(isCover: isCover),
       onRemovePhoto: controller.removePhoto,
@@ -88,6 +97,186 @@ class ListingWizardHost extends ConsumerWidget {
         controller.saveOfflineDraftNow();
         context.pushReplacement(AppRoutes.myDraftsSold);
       },
+      ),
+    );
+  }
+}
+
+class _DraggableBottomSheetHost extends StatefulWidget {
+  const _DraggableBottomSheetHost({
+    required this.child,
+    required this.onDismiss,
+    this.isDragDisabled = false,
+  });
+
+  final Widget child;
+  final VoidCallback onDismiss;
+  final bool isDragDisabled;
+
+  @override
+  State<_DraggableBottomSheetHost> createState() =>
+      _DraggableBottomSheetHostState();
+}
+
+class _DraggableBottomSheetHostState extends State<_DraggableBottomSheetHost>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _snapController;
+  double _dragOffset = 0.0;
+  double _snapStartOffset = 0.0;
+  bool _isScrollAtTop = true;
+  int? _activePointer;
+  Offset _pointerDownPos = Offset.zero;
+  bool _isDraggingSheet = false;
+  double _velocityY = 0.0;
+  DateTime? _lastMoveTime;
+  bool _didDismiss = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _snapController = AnimationController.unbounded(vsync: this)
+      ..addListener(() {
+        if (!mounted) return;
+        setState(() {
+          _dragOffset = _snapStartOffset * (1.0 - _snapController.value);
+        });
+      });
+  }
+
+  @override
+  void dispose() {
+    _snapController.dispose();
+    super.dispose();
+  }
+
+  void _handlePointerDown(PointerDownEvent event) {
+    if (_didDismiss || widget.isDragDisabled) return;
+    _snapController.stop();
+    _activePointer = event.pointer;
+    _pointerDownPos = event.position;
+    _isDraggingSheet = false;
+    _velocityY = 0.0;
+    _lastMoveTime = DateTime.now();
+  }
+
+  void _handlePointerMove(PointerMoveEvent event) {
+    if (_didDismiss ||
+        widget.isDragDisabled ||
+        event.pointer != _activePointer) {
+      return;
+    }
+
+    final now = DateTime.now();
+    final dtMs = _lastMoveTime != null
+        ? now.difference(_lastMoveTime!).inMicroseconds / 1000.0
+        : 16.0;
+    _lastMoveTime = now;
+    if (dtMs > 0.5) {
+      _velocityY = (event.delta.dy / dtMs) * 1000.0;
+    }
+
+    if (!_isDraggingSheet) {
+      final totalDy = event.position.dy - _pointerDownPos.dy;
+      final totalDx = (event.position.dx - _pointerDownPos.dx).abs();
+      if (_isScrollAtTop && totalDy > 10.0 && totalDy > totalDx * 1.25) {
+        _isDraggingSheet = true;
+      } else {
+        return;
+      }
+    }
+
+    final maxHeight = MediaQuery.sizeOf(context).height;
+    setState(() {
+      _dragOffset = (_dragOffset + event.delta.dy).clamp(0.0, maxHeight);
+    });
+  }
+
+  void _handlePointerEnd(int pointer) {
+    if (pointer != _activePointer) return;
+    _activePointer = null;
+    if (!_isDraggingSheet) return;
+    _isDraggingSheet = false;
+
+    if (_didDismiss || widget.isDragDisabled) return;
+
+    final maxHeight = MediaQuery.sizeOf(context).height;
+    final dismissThreshold = math.min(140.0, maxHeight * 0.22);
+    if (_dragOffset >= dismissThreshold || _velocityY > 550.0) {
+      _didDismiss = true;
+      widget.onDismiss();
+      return;
+    }
+
+    if (_dragOffset > 0.0) {
+      _snapStartOffset = _dragOffset;
+      _snapController.value = 0.0;
+      if (UniBookMotionPolicy.shouldReduceMotion(context)) {
+        setState(() {
+          _dragOffset = 0.0;
+        });
+      } else {
+        _snapController.animateWith(
+          SpringSimulation(
+            UniBookMotionTokens.springRelease,
+            0.0,
+            1.0,
+            0.0,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.uniTokens;
+    final topPadding = MediaQuery.paddingOf(context).top;
+
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.depth == 0 &&
+            notification.metrics.axis == Axis.vertical) {
+          _isScrollAtTop = notification.metrics.pixels <= 0.5;
+        }
+        return false;
+      },
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: _handlePointerDown,
+        onPointerMove: _handlePointerMove,
+        onPointerUp: (event) => _handlePointerEnd(event.pointer),
+        onPointerCancel: (event) => _handlePointerEnd(event.pointer),
+        child: Transform.translate(
+          offset: Offset(0.0, _dragOffset),
+          child: ClipRRect(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(_dragOffset > 0.5 ? 24.0 : 0.0),
+            ),
+            child: Stack(
+              children: <Widget>[
+                widget.child,
+                Positioned(
+                  top: topPadding + 4.0,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: tokens.borderSubtle.withValues(alpha: 0.9),
+                          borderRadius: UniBookRadius.pillBorderRadius,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
