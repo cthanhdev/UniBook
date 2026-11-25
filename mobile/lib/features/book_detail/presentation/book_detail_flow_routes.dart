@@ -175,9 +175,7 @@ class BookDetailHost extends ConsumerWidget {
         ref.read(discoveryControllerProvider.notifier).searchByCourseCode(code);
         context.go(AppRoutes.home);
       },
-      onReportIssue: () => showMessage(
-        'Đã ghi nhận phản ánh tin đăng (luồng xử lý đầy đủ ở Cụm 10).',
-      ),
+      onReportIssue: () => context.push(AppRoutes.reportListingFor(listingId)),
       onShareTap: () => showMessage(
         'Đã sao chép liên kết giáo trình $listingId.',
       ),
@@ -238,15 +236,7 @@ class HighlightInspectorHost extends ConsumerWidget {
           context.go(AppRoutes.bookDetailFor(listingId));
         }
       },
-      onReportMismatch: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Đã gửi phản ánh ảnh sai lệch để BQT đối chiếu (Cụm 10).',
-            ),
-          ),
-        );
-      },
+      onReportMismatch: () => context.push(AppRoutes.reportListingFor(listingId)),
     );
   }
 }

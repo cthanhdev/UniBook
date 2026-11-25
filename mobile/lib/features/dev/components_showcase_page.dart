@@ -14,6 +14,7 @@ import '../listing_wizard/presentation/listing_wizard_providers.dart';
 import '../profile_storefront/presentation/profile_storefront_providers.dart';
 import '../safe_chat/presentation/safe_chat_flow_routes.dart';
 import '../safe_chat/presentation/safe_chat_providers.dart';
+import '../safety/presentation/safety_providers.dart';
 
 /// Developer showcase rendering all 18 UniBook Shared UI Components in both
 /// Light and Dark modes without overflow at `390x844` and `360x780`.
@@ -1439,6 +1440,34 @@ class _ComponentsShowcasePageState
                     }
                   },
                 ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_report_listing_button'),
+                  label: 'Mở Phản ánh sai lệch sách (06-12)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'flag',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(AppRoutes.reportListingFor('bk-co2003-01'));
+                    } else {
+                      _setFeedback('Mở /safety/report-listing/bk-co2003-01 qua UniBookApp.');
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_safety_center_button'),
+                  label: 'Mở Trung tâm An toàn & Chặn TK (08-03)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'shield',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(AppRoutes.safetyCenter);
+                    } else {
+                      _setFeedback('Mở /safety/center qua UniBookApp.');
+                    }
+                  },
+                ),
                 const SizedBox(height: 8),
                 Material(
                   type: MaterialType.transparency,
@@ -1659,6 +1688,22 @@ class _ComponentsShowcasePageState
                             .setSimulateCodArrivedAtDorm(v),
                         title: Text(
                           'QA: Giả lập Shipper COD tới KTX đồng kiểm (06-10)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_safety_timeout15s_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(safetyQaFlagsProvider)
+                            .simulateEvidenceUploadTimeout15s,
+                        onChanged: (v) => ref
+                            .read(safetyQaFlagsProvider.notifier)
+                            .setSimulateEvidenceUploadTimeout15s(v),
+                        title: Text(
+                          'QA: Giả lập Timeout 15s upload ảnh bằng chứng (06-12)',
                           style: textTheme.badgeMetadata,
                         ),
                       ),

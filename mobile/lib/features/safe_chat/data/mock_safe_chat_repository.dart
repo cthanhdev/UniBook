@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../core/network/mock_environment.dart';
 import '../../../core/network/mock_exceptions.dart';
 import '../../discovery/domain/discovery_repository.dart';
+import '../../safety/domain/safety_repository.dart';
 import '../domain/safe_chat_repository.dart';
 
 /// In-memory queue for unsent messages during offline periods (`06-08`).
@@ -252,6 +253,7 @@ class MockSafeChatRepository implements SafeChatRepository {
     final sent = await runMockCall(
       env,
       () async {
+        final inspection = ClientAntiScamGuardrail.inspect(text);
         final msg = ChatMessageItem(
           messageId: 'm-${_msgSeq++}',
           clientMessageId: clientMessageId,
@@ -260,6 +262,13 @@ class MockSafeChatRepository implements SafeChatRepository {
           text: text,
           timestampLabel: 'Vừa xong',
           deliveryStatus: ChatMessageDeliveryStatus.sent,
+          antiScamAlert: inspection.flagged
+              ? ChatAntiScamAlertData(
+                  reasonCode: inspection.reasonCode ?? 'BANK_ACCOUNT_OR_QR_DEPOSIT',
+                  maskedPreview: inspection.maskedPreview ??
+                      '[Nội dung chứa yêu cầu chuyển khoản/QR đã bị che]',
+                )
+              : null,
         );
         final list = _messagesByThread.putIfAbsent(
           threadId,

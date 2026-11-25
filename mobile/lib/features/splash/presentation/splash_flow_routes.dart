@@ -92,6 +92,18 @@ abstract final class AppRoutes {
   /// Two-way 1-5★ transaction rating (`07-03`, `06-11`).
   static const String rateTransaction = '/handover/:txId/rate';
 
+  /// Report inaccurate textbook listing (`06-12`).
+  static const String reportListing = '/safety/report-listing/:listingId';
+
+  /// Report & block scammer account (`07-04`).
+  static const String reportScammer = '/safety/report-scammer/:userId';
+
+  /// Report confirmed & 2h SLA protected confirmation (`07-05`).
+  static const String reportConfirmed = '/safety/report-confirmed';
+
+  /// Campus Safety Center & Blocked Accounts (`08-03`).
+  static const String safetyCenter = '/safety/center';
+
   /// Concrete public seller profile path for [sellerId].
   static String sellerProfileFor(String sellerId) => '/sellers/$sellerId';
 
@@ -108,6 +120,41 @@ abstract final class AppRoutes {
 
   /// Concrete two-way transaction rating path for [txId].
   static String rateTransactionFor(String txId) => '/handover/$txId/rate';
+
+  /// Concrete report listing path for [listingId].
+  static String reportListingFor(String listingId) =>
+      '/safety/report-listing/$listingId';
+
+  /// Concrete report & block scammer path.
+  static String reportScammerFor(
+    String userId, {
+    String? name,
+    String? threadId,
+  }) {
+    final params = <String, String>{};
+    if (name != null && name.isNotEmpty) params['name'] = name;
+    if (threadId != null && threadId.isNotEmpty) params['threadId'] = threadId;
+    return Uri(
+      path: '/safety/report-scammer/$userId',
+      queryParameters: params.isEmpty ? null : params,
+    ).toString();
+  }
+
+  /// Concrete confirmed protection path (`07-05`).
+  static String reportConfirmedFor({
+    required String reportId,
+    required String targetUserName,
+    int slaHours = 2,
+  }) {
+    return Uri(
+      path: reportConfirmed,
+      queryParameters: <String, String>{
+        'reportId': reportId,
+        'name': targetUserName,
+        'slaHours': '$slaHours',
+      },
+    ).toString();
+  }
 
   /// Concrete book detail path for [listingId].
   static String bookDetailFor(String listingId) => '/books/$listingId';

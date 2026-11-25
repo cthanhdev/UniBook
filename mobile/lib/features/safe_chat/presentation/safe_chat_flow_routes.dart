@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
 import '../../handover/presentation/handover_flow_routes.dart';
+import '../../safety/presentation/safety_flow_routes.dart';
 import '../../splash/domain/session_bootstrap_repository.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import '../../splash/presentation/splash_providers.dart';
@@ -152,6 +153,11 @@ class SafeChatThreadHost extends ConsumerWidget {
       isOffline: state.isOffline || mockEnv.simulateOffline,
       detail: state.detail,
       errorMessage: state.errorMessage,
+      antiScamBannerSlot: buildThreadAntiScamSlot(
+        context,
+        ref,
+        detail: state.detail,
+      ),
       activeHandoverCardSlot: buildThreadActiveHandoverSlot(
         context,
         ref,
@@ -160,13 +166,13 @@ class SafeChatThreadHost extends ConsumerWidget {
       onBack: () =>
           context.canPop() ? context.pop() : context.go(AppRoutes.home),
       onRetryLoad: controller.load,
-      onReportPeer: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Màn Báo cáo & Chặn (07-04) sẽ nối ở Cụm 10.'),
-          ),
-        );
-      },
+      onReportPeer: () => context.push(
+        AppRoutes.reportScammerFor(
+          thread?.peerUserId ?? 'usr-nam-01',
+          name: thread?.peerName ?? 'Trần Hoàng Nam',
+          threadId: threadId,
+        ),
+      ),
       onSendText: controller.sendText,
       onRetryQueuedMessage: controller.retryQueued,
       onRecallQueuedMessage: controller.recallQueued,

@@ -71,13 +71,7 @@ class StudentProfileHubHost extends ConsumerWidget {
       onOpenReviews: () => context.push(
         AppRoutes.sellerReviewsFor(hubState.summary?.userId ?? 'usr-minhanh-01'),
       ),
-      onOpenSafetyCenter: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Trung tâm an toàn (08-03) sẽ mở ở Cụm 10.'),
-          ),
-        );
-      },
+      onOpenSafetyCenter: () => context.push(AppRoutes.safetyCenter),
       onOpenSettings: () {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -185,13 +179,12 @@ class PublicSellerProfileHost extends ConsumerWidget {
             context.canPop() ? context.pop() : context.go(AppRoutes.home),
         onGoHome: () => context.go(AppRoutes.home),
         onRetry: () => ref.invalidate(publicSellerControllerProvider(sellerId)),
-        onReportSeller: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Báo cáo người bán (07-04) sẽ nối ở Cụm 10.'),
-            ),
-          );
-        },
+        onReportSeller: () => context.push(
+          AppRoutes.reportScammerFor(
+            profile.sellerId,
+            name: profile.displayName,
+          ),
+        ),
         onOpenListing: (id) => context.push(AppRoutes.bookDetailFor(id)),
         onChatListing: (id) => context.push(AppRoutes.bookDetailFor(id)),
         onOpenAllReviews: () => context.push(

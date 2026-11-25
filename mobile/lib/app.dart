@@ -13,6 +13,7 @@ import 'features/listing_wizard/presentation/listing_wizard_flow_routes.dart';
 import 'features/discovery/presentation/discovery_flow_routes.dart';
 import 'features/profile_storefront/presentation/profile_storefront_flow_routes.dart';
 import 'features/safe_chat/presentation/safe_chat_flow_routes.dart';
+import 'features/safety/presentation/safety_flow_routes.dart';
 import 'features/splash/presentation/splash_flow_routes.dart';
 
 export 'features/splash/presentation/splash_flow_routes.dart' show AppRoutes;
@@ -343,6 +344,66 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
             child: RateTransactionHost(transactionId: txId),
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.reportListing,
+        name: 'reportListing',
+        pageBuilder: (context, state) {
+          final listingId = state.pathParameters['listingId'] ?? 'bk-co2003-01';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: ReportInaccurateListingHost(listingId: listingId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.reportScammer,
+        name: 'reportScammer',
+        pageBuilder: (context, state) {
+          final userId = state.pathParameters['userId'] ?? 'usr-nam-01';
+          final name = state.uri.queryParameters['name'] ?? 'Nguyễn Văn X';
+          final threadId =
+              state.uri.queryParameters['threadId'] ?? 'th-co2003-01';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: ReportAndBlockScammerHost(
+              targetUserId: userId,
+              targetUserName: name,
+              threadId: threadId,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.reportConfirmed,
+        name: 'reportConfirmed',
+        pageBuilder: (context, state) {
+          final reportId =
+              state.uri.queryParameters['reportId'] ?? 'UB-101';
+          final name = state.uri.queryParameters['name'] ?? 'Nguyễn Văn X';
+          final sla =
+              int.tryParse(state.uri.queryParameters['slaHours'] ?? '2') ?? 2;
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: ReportConfirmedHost(
+              reportId: reportId,
+              targetUserName: name,
+              slaHours: sla,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.safetyCenter,
+        name: 'safetyCenter',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const SafetyCenterHost(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.devComponents,
