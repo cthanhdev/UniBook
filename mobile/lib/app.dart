@@ -14,6 +14,7 @@ import 'features/discovery/presentation/discovery_flow_routes.dart';
 import 'features/profile_storefront/presentation/profile_storefront_flow_routes.dart';
 import 'features/safe_chat/presentation/safe_chat_flow_routes.dart';
 import 'features/safety/presentation/safety_flow_routes.dart';
+import 'features/settings_notifications/presentation/settings_notifications_flow_routes.dart';
 import 'features/splash/presentation/splash_flow_routes.dart';
 
 export 'features/splash/presentation/splash_flow_routes.dart' show AppRoutes;
@@ -403,6 +404,42 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
           key: state.pageKey,
           name: state.name,
           child: const SafetyCenterHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        name: 'notifications',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const NotificationsCenterHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.activityLog,
+        name: 'activityLog',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const NotificationsCenterHost(initialShowActivityLog: true),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.appSettings,
+        name: 'appSettings',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const AppSettingsHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.securitySettings,
+        name: 'securitySettings',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const SecurityPrivacyHost(),
         ),
       ),
       GoRoute(

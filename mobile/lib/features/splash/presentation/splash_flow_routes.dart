@@ -11,6 +11,7 @@ import '../../discovery/presentation/discovery_providers.dart';
 import '../../profile_storefront/presentation/profile_storefront_flow_routes.dart';
 import '../../safe_chat/presentation/safe_chat_flow_routes.dart';
 import '../../safe_chat/presentation/safe_chat_providers.dart';
+import '../../settings_notifications/presentation/settings_notifications_providers.dart';
 import '../domain/session_bootstrap_repository.dart';
 import 'onboarding_page.dart';
 import 'splash_page.dart';
@@ -103,6 +104,18 @@ abstract final class AppRoutes {
 
   /// Campus Safety Center & Blocked Accounts (`08-03`).
   static const String safetyCenter = '/safety/center';
+
+  /// Notifications Center (`08-01`, `08-06`).
+  static const String notifications = '/notifications';
+
+  /// Activity Audit Log (`08-06`, `RB-10`).
+  static const String activityLog = '/notifications/activity-log';
+
+  /// App Settings & Campus Switcher (`08-02`).
+  static const String appSettings = '/settings';
+
+  /// Security Sessions & Account Deletion Privacy (`08-05`).
+  static const String securitySettings = '/settings/security';
 
   /// Concrete public seller profile path for [sellerId].
   static String sellerProfileFor(String sellerId) => '/sellers/$sellerId';
@@ -506,6 +519,7 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
     final discoveryState = ref.watch(discoveryControllerProvider);
     final discoveryCtrl = ref.read(discoveryControllerProvider.notifier);
     final inboxState = ref.watch(inboxControllerProvider);
+    final notificationsState = ref.watch(notificationsControllerProvider);
     final mockEnv = ref.watch(mockEnvProvider);
     final isPendingIdCard = (status?.isIdCardPending24h ?? false) ||
         authState.idCardSubmission?.status == IdCardReviewStatus.pending24h;
@@ -664,8 +678,11 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
       topBar: UniBookTopBar.home(
         campusLabel: campusLabel,
         isCampusVerified: isVerified,
-        hasUnreadNotifications: discoveryState.subscribedAlerts.isNotEmpty,
+        hasUnreadNotifications:
+            discoveryState.subscribedAlerts.isNotEmpty ||
+                notificationsState.unreadCount > 0,
         frosted: true,
+        onNotificationTap: () => context.push(AppRoutes.notifications),
         onCampusTap: () {
           Future<void>.microtask(() {
             if (mounted) {

@@ -72,13 +72,7 @@ class StudentProfileHubHost extends ConsumerWidget {
         AppRoutes.sellerReviewsFor(hubState.summary?.userId ?? 'usr-minhanh-01'),
       ),
       onOpenSafetyCenter: () => context.push(AppRoutes.safetyCenter),
-      onOpenSettings: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Cài đặt Cơ sở & Bảo mật (08-02/08-05) sẽ mở ở Cụm 11.'),
-          ),
-        );
-      },
+      onOpenSettings: () => context.push(AppRoutes.appSettings),
       onOpenDevComponents: () => context.push(AppRoutes.devComponents),
     );
   }

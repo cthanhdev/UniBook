@@ -15,6 +15,7 @@ import '../profile_storefront/presentation/profile_storefront_providers.dart';
 import '../safe_chat/presentation/safe_chat_flow_routes.dart';
 import '../safe_chat/presentation/safe_chat_providers.dart';
 import '../safety/presentation/safety_providers.dart';
+import '../settings_notifications/presentation/settings_notifications_providers.dart';
 
 /// Developer showcase rendering all 18 UniBook Shared UI Components in both
 /// Light and Dark modes without overflow at `390x844` and `360x780`.
@@ -1468,6 +1469,34 @@ class _ComponentsShowcasePageState
                     }
                   },
                 ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_notifications_center_button'),
+                  label: 'Mở Thông báo & Nhật ký Audit Log (08-01 / 08-06)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'notifications',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(AppRoutes.notifications);
+                    } else {
+                      _setFeedback('Mở /notifications qua UniBookApp.');
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_app_settings_button'),
+                  label: 'Mở Cài đặt Cơ sở & Bảo mật (08-02 / 08-05)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'settings',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(AppRoutes.appSettings);
+                    } else {
+                      _setFeedback('Mở /settings qua UniBookApp.');
+                    }
+                  },
+                ),
                 const SizedBox(height: 8),
                 Material(
                   type: MaterialType.transparency,
@@ -1704,6 +1733,22 @@ class _ComponentsShowcasePageState
                             .setSimulateEvidenceUploadTimeout15s(v),
                         title: Text(
                           'QA: Giả lập Timeout 15s upload ảnh bằng chứng (06-12)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_notifications_empty_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(settingsQaFlagsProvider)
+                            .simulateNotificationsEmpty,
+                        onChanged: (v) => ref
+                            .read(settingsQaFlagsProvider.notifier)
+                            .setSimulateNotificationsEmpty(v),
+                        title: Text(
+                          'QA: Giả lập Trung tâm Thông báo trống (08-06)',
                           style: textTheme.badgeMetadata,
                         ),
                       ),
