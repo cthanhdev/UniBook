@@ -865,8 +865,17 @@ void main() {
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Đăng sách'));
+        await tester.pump();
+        expect(find.text('Không gian Đăng sách (+)'), findsNothing);
         await tester.pumpAndSettle();
+        expect(find.text('Không gian Đăng sách (+)'), findsNothing);
         expect(find.byType(ListingWizardPage), findsOneWidget);
+
+        // Pull down to dismiss the modal bottom-up wizard back to Home.
+        await tester.drag(find.text('Đăng sách mới'), const Offset(0, 320));
+        await tester.pumpAndSettle();
+        expect(find.byType(ListingWizardPage), findsNothing);
+        expect(find.text('Không gian Đăng sách (+)'), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );

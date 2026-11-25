@@ -253,7 +253,7 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
       GoRoute(
         path: AppRoutes.listingCreate,
         name: 'listingCreate',
-        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+        pageBuilder: (context, state) => UniBookPageTransitions.modalBottomUp(
           key: state.pageKey,
           name: state.name,
           child: const ListingWizardHost(),

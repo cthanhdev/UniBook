@@ -697,19 +697,18 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
         unreadCount: inboxState.totalUnreadCount,
         hasNextSemesterDot: discoveryState.settings.courseCodes.isNotEmpty,
         onTabSelected: (index) {
+          if (index == 2) {
+            _handleProtectedTabOrAction('Đăng bán giáo trình');
+            return;
+          }
           setState(() {
             _currentTab = index;
           });
-          if (index == 2 || index == 3) {
-            _handleProtectedTabOrAction(
-              index == 2 ? 'Đăng bán giáo trình' : 'Nhắn tin chốt hẹn',
-            );
+          if (index == 3) {
+            _handleProtectedTabOrAction('Nhắn tin chốt hẹn');
           }
         },
         onPostPressed: () {
-          setState(() {
-            _currentTab = 2;
-          });
           _handleProtectedTabOrAction('Đăng bán giáo trình');
         },
       ),

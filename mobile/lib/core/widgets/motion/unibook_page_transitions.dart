@@ -156,6 +156,63 @@ abstract final class UniBookPageTransitions {
     );
   }
 
+  /// Bottom-up modal sheet transition (`Offset(0, 1) -> Offset.zero`) with
+  /// translucent scrim behind so drag-down-to-dismiss reveals the underlying
+  /// route cleanly. Falls back to [UniBookMotionTokens.fadeQuick] when Reduce
+  /// Motion is active.
+  static CustomTransitionPage<T> modalBottomUp<T>({
+    LocalKey? key,
+    String? name,
+    Object? arguments,
+    String? restorationId,
+    required Widget child,
+    bool maintainState = true,
+    bool fullscreenDialog = true,
+    bool opaque = true,
+    bool barrierDismissible = false,
+    Color? barrierColor,
+    String? barrierLabel,
+    Duration transitionDuration = const Duration(milliseconds: 350),
+    Duration reverseTransitionDuration = const Duration(milliseconds: 280),
+  }) {
+    return CustomTransitionPage<T>(
+      key: key,
+      name: name,
+      arguments: arguments,
+      restorationId: restorationId,
+      maintainState: maintainState,
+      fullscreenDialog: fullscreenDialog,
+      opaque: opaque,
+      barrierDismissible: barrierDismissible,
+      barrierColor: barrierColor,
+      barrierLabel: barrierLabel,
+      transitionDuration: transitionDuration,
+      reverseTransitionDuration: reverseTransitionDuration,
+      child: child,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        if (UniBookMotionPolicy.shouldReduceMotion(context)) {
+          return _buildReducedFade(animation, child);
+        }
+
+        final primarySlide = Tween<Offset>(
+          begin: const Offset(0.0, 1.0),
+          end: Offset.zero,
+        ).animate(
+          CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          ),
+        );
+
+        return SlideTransition(
+          position: primarySlide,
+          child: child,
+        );
+      },
+    );
+  }
+
   static Widget _buildReducedFade(Animation<double> animation, Widget child) {
     return FadeTransition(
       opacity: CurvedAnimation(
