@@ -8,6 +8,7 @@ import 'features/auth/presentation/auth_flow_routes.dart';
 import 'features/book_detail/domain/book_detail_repository.dart';
 import 'features/book_detail/presentation/book_detail_flow_routes.dart';
 import 'features/dev/components_showcase_page.dart';
+import 'features/listing_wizard/presentation/listing_wizard_flow_routes.dart';
 import 'features/discovery/presentation/discovery_flow_routes.dart';
 import 'features/splash/presentation/splash_flow_routes.dart';
 
@@ -242,6 +243,33 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
           key: state.pageKey,
           name: state.name,
           child: const SavedFavoritesHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.listingCreate,
+        name: 'listingCreate',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const ListingWizardHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.listingSuccess,
+        name: 'listingSuccess',
+        pageBuilder: (context, state) => UniBookPageTransitions.tabCrossFade(
+          key: state.pageKey,
+          name: state.name,
+          child: const ListingSuccessHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.myDraftsSold,
+        name: 'myDraftsSold',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const MyDraftsAndSoldHost(),
         ),
       ),
       GoRoute(

@@ -62,6 +62,15 @@ abstract final class AppRoutes {
   /// Saved favorites list (`04-03`).
   static const String favorites = '/favorites';
 
+  /// Two-step listing creation / edit wizard (`05-01`..`05-07`).
+  static const String listingCreate = '/listings/new';
+
+  /// Post-publish auto-match confirmation (`05-03`).
+  static const String listingSuccess = '/listings/success';
+
+  /// Seller drafts & sold/swapped manager (`05-10`).
+  static const String myDraftsSold = '/listings/mine';
+
   /// Concrete book detail path for [listingId].
   static String bookDetailFor(String listingId) => '/books/$listingId';
 
@@ -330,6 +339,10 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
         !mockEnv.simulate403Unverified &&
         caps.isVerified;
     if (isVerified) {
+      if (actionLabel.contains('Đăng bán') || actionLabel.contains('Đăng sách')) {
+        context.push(AppRoutes.listingCreate);
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Đã mở quyền $actionLabel cho tài khoản đã xác minh.'),
@@ -506,6 +519,14 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
                     variant: UniBookButtonVariant.secondary,
                     leadingIcon: 'favorite',
                     onPressed: () => context.push(AppRoutes.favorites),
+                  ),
+                  const SizedBox(height: 10),
+                  UniBookButton(
+                    key: const ValueKey<String>('home_open_my_drafts_button'),
+                    label: 'Bản nháp & Đã bán (05-10)',
+                    variant: UniBookButtonVariant.secondary,
+                    leadingIcon: 'inventory_2',
+                    onPressed: () => context.push(AppRoutes.myDraftsSold),
                   ),
                   const SizedBox(height: 10),
                   UniBookButton(

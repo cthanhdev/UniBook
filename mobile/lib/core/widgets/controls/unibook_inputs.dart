@@ -780,11 +780,13 @@ class UniBookFilterChip extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                   ],
-                  Text(
-                    displayLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.badgeMetadata.copyWith(color: fg).tabularNums,
+                  Flexible(
+                    child: Text(
+                      displayLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.badgeMetadata.copyWith(color: fg).tabularNums,
+                    ),
                   ),
                 ],
               ),

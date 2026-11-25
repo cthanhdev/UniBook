@@ -9,6 +9,7 @@ import '../auth/presentation/auth_providers.dart';
 import '../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 import '../book_detail/presentation/book_detail_providers.dart';
 import '../discovery/presentation/discovery_providers.dart';
+import '../listing_wizard/presentation/listing_wizard_providers.dart';
 
 /// Developer showcase rendering all 18 UniBook Shared UI Components in both
 /// Light and Dark modes without overflow at `390x844` and `360x780`.
@@ -1316,6 +1317,34 @@ class _ComponentsShowcasePageState
                     }
                   },
                 ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_listing_wizard_button'),
+                  label: 'Mở Đăng sách 2 bước (05-01..07)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'add_circle',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(AppRoutes.listingCreate);
+                    } else {
+                      _setFeedback('Mở /listings/new qua UniBookApp.');
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_my_drafts_button'),
+                  label: 'Mở Bản nháp & Đã bán (05-10)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'inventory_2',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(AppRoutes.myDraftsSold);
+                    } else {
+                      _setFeedback('Mở /listings/mine qua UniBookApp.');
+                    }
+                  },
+                ),
                 const SizedBox(height: 8),
                 Material(
                   type: MaterialType.transparency,
@@ -1376,6 +1405,22 @@ class _ComponentsShowcasePageState
                             .setSimulateRemoved404(v),
                         title: Text(
                           'QA: Giả lập Sách bị gỡ 404 (04-07)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_listing_timeout15s_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(listingWizardQaFlagsProvider)
+                            .simulateUploadTimeout15s,
+                        onChanged: (v) => ref
+                            .read(listingWizardQaFlagsProvider.notifier)
+                            .setSimulateUploadTimeout15s(v),
+                        title: Text(
+                          'QA: Giả lập Upload Timeout 15s -> Bản nháp (05-06)',
                           style: textTheme.badgeMetadata,
                         ),
                       ),

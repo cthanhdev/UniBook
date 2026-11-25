@@ -35,16 +35,19 @@ class MockAuthRepository implements AuthRepository {
     required MockEnvironmentConfig Function() readEnv,
     LocalDraftStorage? draftStorage,
     DateTime Function()? clock,
+    bool initialVerified = false,
   }) : this._internal(
           readEnv,
           draftStorage ?? InMemoryLocalDraftStorage(),
           clock ?? DateTime.now,
+          initialVerified,
         );
 
   MockAuthRepository._internal(
     this._readEnv,
     this._draftStorage,
     this._clock,
+    this._isVerifiedSession,
   );
 
   final MockEnvironmentConfig Function() _readEnv;
@@ -69,7 +72,7 @@ class MockAuthRepository implements AuthRepository {
   int _idCardSeq = 0;
   int _failedAttempts = 0;
   DateTime? _lockedUntil;
-  bool _isVerifiedSession = false;
+  bool _isVerifiedSession;
   IdCardSubmission? _idCardSubmission;
   List<String> _savedCourseCodes = const <String>[];
 
