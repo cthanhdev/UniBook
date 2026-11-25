@@ -11,6 +11,8 @@ import '../book_detail/presentation/book_detail_providers.dart';
 import '../discovery/presentation/discovery_providers.dart';
 import '../listing_wizard/presentation/listing_wizard_providers.dart';
 import '../profile_storefront/presentation/profile_storefront_providers.dart';
+import '../safe_chat/presentation/safe_chat_flow_routes.dart';
+import '../safe_chat/presentation/safe_chat_providers.dart';
 
 /// Developer showcase rendering all 18 UniBook Shared UI Components in both
 /// Light and Dark modes without overflow at `390x844` and `360x780`.
@@ -1374,6 +1376,40 @@ class _ComponentsShowcasePageState
                     }
                   },
                 ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_safe_chat_thread_button'),
+                  label: 'Mở Phòng Chat An toàn & Đổi 1–1 (06-02 / 06-13)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'chat',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(AppRoutes.chatThreadFor('th-co2003-01'));
+                    } else {
+                      _setFeedback('Mở /chats/th-co2003-01 qua UniBookApp.');
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_propose_swap_sheet_button'),
+                  label: 'Mở Đề xuất Đổi sách 1–1 (05-08)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'swap_horiz',
+                  onPressed: () {
+                    Future<void>.microtask(() {
+                      if (context.mounted) {
+                        openProposeSwapSheetForThread(
+                          context,
+                          ref,
+                          threadId: 'th-mt2013-02',
+                          navigateToThreadAfterSubmit:
+                              GoRouter.maybeOf(context) != null,
+                        );
+                      }
+                    });
+                  },
+                ),
                 const SizedBox(height: 8),
                 Material(
                   type: MaterialType.transparency,
@@ -1498,6 +1534,54 @@ class _ComponentsShowcasePageState
                             .setSimulateReviewsPartialError(v),
                         title: Text(
                           'QA: Giả lập Lỗi danh sách Đánh giá ST-07 (08-04)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_inbox_empty_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(safeChatQaFlagsProvider)
+                            .simulateInboxEmpty,
+                        onChanged: (v) => ref
+                            .read(safeChatQaFlagsProvider.notifier)
+                            .setSimulateInboxEmpty(v),
+                        title: Text(
+                          'QA: Giả lập Inbox trống 0 tin nhắn (06-07)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_swap_empty_storefront_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(safeChatQaFlagsProvider)
+                            .simulateSwapEmptyStorefront,
+                        onChanged: (v) => ref
+                            .read(safeChatQaFlagsProvider.notifier)
+                            .setSimulateSwapEmptyStorefront(v),
+                        title: Text(
+                          'QA: Giả lập Đổi 1–1 Gian hàng trống -> Tạo nhanh 30s (05-08)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_swap_conflict_409_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(safeChatQaFlagsProvider)
+                            .simulateSwapConflict409,
+                        onChanged: (v) => ref
+                            .read(safeChatQaFlagsProvider.notifier)
+                            .setSimulateSwapConflict409(v),
+                        title: Text(
+                          'QA: Giả lập Conflict 409 Đổi 1–1 RB-05 (06-13)',
                           style: textTheme.badgeMetadata,
                         ),
                       ),

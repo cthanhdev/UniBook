@@ -9,6 +9,8 @@ import '../../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 import '../../discovery/presentation/discovery_flow_routes.dart';
 import '../../discovery/presentation/discovery_providers.dart';
 import '../../profile_storefront/presentation/profile_storefront_flow_routes.dart';
+import '../../safe_chat/presentation/safe_chat_flow_routes.dart';
+import '../../safe_chat/presentation/safe_chat_providers.dart';
 import '../domain/session_bootstrap_repository.dart';
 import 'onboarding_page.dart';
 import 'splash_page.dart';
@@ -81,12 +83,18 @@ abstract final class AppRoutes {
   /// Public seller all reviews pattern (`08-04`).
   static const String sellerReviews = '/sellers/:id/reviews';
 
+  /// Safe Chat Thread pattern (`06-02`, `06-08`, `06-13`).
+  static const String chatThread = '/chats/:threadId';
+
   /// Concrete public seller profile path for [sellerId].
   static String sellerProfileFor(String sellerId) => '/sellers/$sellerId';
 
   /// Concrete student reviews path for [sellerId].
   static String sellerReviewsFor(String sellerId) =>
       '/sellers/$sellerId/reviews';
+
+  /// Concrete safe chat thread path for [threadId].
+  static String chatThreadFor(String threadId) => '/chats/$threadId';
 
   /// Concrete book detail path for [listingId].
   static String bookDetailFor(String listingId) => '/books/$listingId';
@@ -437,6 +445,7 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
     final authState = ref.watch(authFlowControllerProvider);
     final discoveryState = ref.watch(discoveryControllerProvider);
     final discoveryCtrl = ref.read(discoveryControllerProvider.notifier);
+    final inboxState = ref.watch(inboxControllerProvider);
     final mockEnv = ref.watch(mockEnvProvider);
     final isPendingIdCard = (status?.isIdCardPending24h ?? false) ||
         authState.idCardSubmission?.status == IdCardReviewStatus.pending24h;
@@ -464,6 +473,12 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
           bottomReserve: bottomReserve,
           onBrowseAllBooks: () => setState(() => _currentTab = 0),
           onOpenProtectedAction: _handleProtectedTabOrAction,
+        ),
+      3 => InboxHost(
+          embeddedInHomeShell: true,
+          bottomReserve: bottomReserve,
+          onBrowseExplore: () => setState(() => _currentTab = 0),
+          onOpenNextSemester: () => setState(() => _currentTab = 1),
         ),
       4 => StudentProfileHubHost(
           embeddedInHomeShell: true,
@@ -602,6 +617,7 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
       ),
       bottomNavigationBar: UniBookBottomNav5Tab(
         currentIndex: _currentTab,
+        unreadCount: inboxState.totalUnreadCount,
         hasNextSemesterDot: discoveryState.settings.courseCodes.isNotEmpty,
         onTabSelected: (index) {
           setState(() {

@@ -8,6 +8,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 import '../../discovery/domain/discovery_repository.dart';
 import '../../discovery/presentation/discovery_providers.dart';
+import '../../safe_chat/presentation/safe_chat_flow_routes.dart';
 import '../../splash/domain/session_bootstrap_repository.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import '../../splash/presentation/splash_providers.dart';
@@ -118,12 +119,21 @@ class BookDetailHost extends ConsumerWidget {
       if (!allowed || !context.mounted) return;
 
       final detail = state.detail;
-      final label = detail?.mode == ListingExchangeMode.swap
-          ? 'đề xuất đổi 1–1'
-          : 'phòng chat an toàn';
-      showMessage(
-        'Đã sẵn sàng mở $label cho ${detail?.courseCode ?? listingId} (Cụm 8).',
-      );
+      if (detail?.mode == ListingExchangeMode.swap) {
+        await openProposeSwapSheetForThread(
+          context,
+          ref,
+          threadId: 'th-mt2013-02',
+          targetCourseCode: detail!.courseCode,
+          targetTitle: detail.title,
+          targetConditionPercent: detail.conditionPercent,
+          peerDisplayName: detail.seller?.displayName ?? 'Nguyễn Thị Mai',
+          peerRating: detail.seller?.rating ?? 4.9,
+          navigateToThreadAfterSubmit: true,
+        );
+        return;
+      }
+      context.push(AppRoutes.chatThreadFor('th-co2003-01'));
     }
 
     void goBack() {

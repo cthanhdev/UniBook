@@ -11,6 +11,7 @@ import 'features/dev/components_showcase_page.dart';
 import 'features/listing_wizard/presentation/listing_wizard_flow_routes.dart';
 import 'features/discovery/presentation/discovery_flow_routes.dart';
 import 'features/profile_storefront/presentation/profile_storefront_flow_routes.dart';
+import 'features/safe_chat/presentation/safe_chat_flow_routes.dart';
 import 'features/splash/presentation/splash_flow_routes.dart';
 
 export 'features/splash/presentation/splash_flow_routes.dart' show AppRoutes;
@@ -303,6 +304,18 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
             key: state.pageKey,
             name: state.name,
             child: AllStudentReviewsHost(sellerId: sellerId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.chatThread,
+        name: 'chatThread',
+        pageBuilder: (context, state) {
+          final threadId = state.pathParameters['threadId'] ?? 'th-co2003-01';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: SafeChatThreadHost(threadId: threadId),
           );
         },
       ),
