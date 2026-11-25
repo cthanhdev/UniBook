@@ -10,6 +10,7 @@ import 'features/book_detail/presentation/book_detail_flow_routes.dart';
 import 'features/dev/components_showcase_page.dart';
 import 'features/listing_wizard/presentation/listing_wizard_flow_routes.dart';
 import 'features/discovery/presentation/discovery_flow_routes.dart';
+import 'features/profile_storefront/presentation/profile_storefront_flow_routes.dart';
 import 'features/splash/presentation/splash_flow_routes.dart';
 
 export 'features/splash/presentation/splash_flow_routes.dart' show AppRoutes;
@@ -271,6 +272,39 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
           name: state.name,
           child: const MyDraftsAndSoldHost(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.myStorefront,
+        name: 'myStorefront',
+        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+          key: state.pageKey,
+          name: state.name,
+          child: const MyStorefrontHost(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.sellerProfile,
+        name: 'sellerProfile',
+        pageBuilder: (context, state) {
+          final sellerId = state.pathParameters['id'] ?? 'usr-nam-01';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: PublicSellerProfileHost(sellerId: sellerId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.sellerReviews,
+        name: 'sellerReviews',
+        pageBuilder: (context, state) {
+          final sellerId = state.pathParameters['id'] ?? 'usr-nam-01';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: AllStudentReviewsHost(sellerId: sellerId),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.devComponents,

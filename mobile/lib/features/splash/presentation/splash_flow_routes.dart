@@ -8,6 +8,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 import '../../discovery/presentation/discovery_flow_routes.dart';
 import '../../discovery/presentation/discovery_providers.dart';
+import '../../profile_storefront/presentation/profile_storefront_flow_routes.dart';
 import '../domain/session_bootstrap_repository.dart';
 import 'onboarding_page.dart';
 import 'splash_page.dart';
@@ -70,6 +71,22 @@ abstract final class AppRoutes {
 
   /// Seller drafts & sold/swapped manager (`05-10`).
   static const String myDraftsSold = '/listings/mine';
+
+  /// Seller 4-tab storefront & 30d trash (`07-02`, `05-09..11`).
+  static const String myStorefront = '/listings/storefront';
+
+  /// Public seller profile pattern (`07-06`).
+  static const String sellerProfile = '/sellers/:id';
+
+  /// Public seller all reviews pattern (`08-04`).
+  static const String sellerReviews = '/sellers/:id/reviews';
+
+  /// Concrete public seller profile path for [sellerId].
+  static String sellerProfileFor(String sellerId) => '/sellers/$sellerId';
+
+  /// Concrete student reviews path for [sellerId].
+  static String sellerReviewsFor(String sellerId) =>
+      '/sellers/$sellerId/reviews';
 
   /// Concrete book detail path for [listingId].
   static String bookDetailFor(String listingId) => '/books/$listingId';
@@ -447,6 +464,11 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
           bottomReserve: bottomReserve,
           onBrowseAllBooks: () => setState(() => _currentTab = 0),
           onOpenProtectedAction: _handleProtectedTabOrAction,
+        ),
+      4 => StudentProfileHubHost(
+          embeddedInHomeShell: true,
+          bottomReserve: bottomReserve,
+          onProtectedAction: _handleProtectedTabOrAction,
         ),
       _ => ListView(
           padding: EdgeInsets.fromLTRB(

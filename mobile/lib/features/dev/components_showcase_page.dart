@@ -10,6 +10,7 @@ import '../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 import '../book_detail/presentation/book_detail_providers.dart';
 import '../discovery/presentation/discovery_providers.dart';
 import '../listing_wizard/presentation/listing_wizard_providers.dart';
+import '../profile_storefront/presentation/profile_storefront_providers.dart';
 
 /// Developer showcase rendering all 18 UniBook Shared UI Components in both
 /// Light and Dark modes without overflow at `390x844` and `360x780`.
@@ -1345,6 +1346,34 @@ class _ComponentsShowcasePageState
                     }
                   },
                 ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_my_storefront_button'),
+                  label: 'Mở Gian hàng 4 Tab & Thùng rác (07-02 / 05-11)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'storefront',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(AppRoutes.myStorefront);
+                    } else {
+                      _setFeedback('Mở /listings/storefront qua UniBookApp.');
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_seller_profile_button'),
+                  label: 'Mở Hồ sơ Người bán & Đánh giá (07-06 / 08-04)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'verified_user',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(AppRoutes.sellerProfileFor('usr-nam-01'));
+                    } else {
+                      _setFeedback('Mở /sellers/usr-nam-01 qua UniBookApp.');
+                    }
+                  },
+                ),
                 const SizedBox(height: 8),
                 Material(
                   type: MaterialType.transparency,
@@ -1437,6 +1466,38 @@ class _ComponentsShowcasePageState
                             .setSimulatePartialError(v),
                         title: Text(
                           'QA: Giả lập lỗi khối Người bán ST-07 (04-07)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_new_member_empty_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(profileStorefrontQaFlagsProvider)
+                            .simulateNewMemberEmpty,
+                        onChanged: (v) => ref
+                            .read(profileStorefrontQaFlagsProvider.notifier)
+                            .setSimulateNewMemberEmpty(v),
+                        title: Text(
+                          'QA: Giả lập Thành viên mới 0 sách (07-09)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_reviews_partial_error_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(profileStorefrontQaFlagsProvider)
+                            .simulateReviewsPartialError,
+                        onChanged: (v) => ref
+                            .read(profileStorefrontQaFlagsProvider.notifier)
+                            .setSimulateReviewsPartialError(v),
+                        title: Text(
+                          'QA: Giả lập Lỗi danh sách Đánh giá ST-07 (08-04)',
                           style: textTheme.badgeMetadata,
                         ),
                       ),

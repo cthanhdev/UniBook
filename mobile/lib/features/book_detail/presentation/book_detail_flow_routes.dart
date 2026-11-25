@@ -171,6 +171,11 @@ class BookDetailHost extends ConsumerWidget {
       onShareTap: () => showMessage(
         'Đã sao chép liên kết giáo trình $listingId.',
       ),
+      onSellerTap: state.detail?.seller == null
+          ? null
+          : () => context.push(
+                AppRoutes.sellerProfileFor(state.detail!.seller!.sellerId),
+              ),
     );
   }
 }
