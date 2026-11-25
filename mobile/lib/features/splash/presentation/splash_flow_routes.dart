@@ -86,6 +86,12 @@ abstract final class AppRoutes {
   /// Safe Chat Thread pattern (`06-02`, `06-08`, `06-13`).
   static const String chatThread = '/chats/:threadId';
 
+  /// Zero-fee COD co-inspection reject & return (`06-15`).
+  static const String codRejectReturn = '/handover/cod/:orderId/reject';
+
+  /// Two-way 1-5★ transaction rating (`07-03`, `06-11`).
+  static const String rateTransaction = '/handover/:txId/rate';
+
   /// Concrete public seller profile path for [sellerId].
   static String sellerProfileFor(String sellerId) => '/sellers/$sellerId';
 
@@ -95,6 +101,13 @@ abstract final class AppRoutes {
 
   /// Concrete safe chat thread path for [threadId].
   static String chatThreadFor(String threadId) => '/chats/$threadId';
+
+  /// Concrete COD reject & return path for [orderId].
+  static String codRejectReturnFor(String orderId) =>
+      '/handover/cod/$orderId/reject';
+
+  /// Concrete two-way transaction rating path for [txId].
+  static String rateTransactionFor(String txId) => '/handover/$txId/rate';
 
   /// Concrete book detail path for [listingId].
   static String bookDetailFor(String listingId) => '/books/$listingId';

@@ -9,6 +9,7 @@ import '../auth/presentation/auth_providers.dart';
 import '../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 import '../book_detail/presentation/book_detail_providers.dart';
 import '../discovery/presentation/discovery_providers.dart';
+import '../handover/presentation/handover_providers.dart';
 import '../listing_wizard/presentation/listing_wizard_providers.dart';
 import '../profile_storefront/presentation/profile_storefront_providers.dart';
 import '../safe_chat/presentation/safe_chat_flow_routes.dart';
@@ -1410,6 +1411,34 @@ class _ComponentsShowcasePageState
                     });
                   },
                 ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_cod_reject_return_button'),
+                  label: 'Mở Từ chối COD Hoàn 0đ (06-15)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'local_shipping',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(AppRoutes.codRejectReturnFor('cod-84920'));
+                    } else {
+                      _setFeedback('Mở /handover/cod/cod-84920/reject qua UniBookApp.');
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+                UniBookButton(
+                  key: const ValueKey<String>('open_rate_transaction_button'),
+                  label: 'Mở Chấm điểm 5★ Giao dịch (07-03)',
+                  variant: UniBookButtonVariant.outline,
+                  leadingIcon: 'star',
+                  onPressed: () {
+                    if (GoRouter.maybeOf(context) != null) {
+                      context.push(AppRoutes.rateTransactionFor('tx-th-co2003-01'));
+                    } else {
+                      _setFeedback('Mở /handover/tx-th-co2003-01/rate qua UniBookApp.');
+                    }
+                  },
+                ),
                 const SizedBox(height: 8),
                 Material(
                   type: MaterialType.transparency,
@@ -1582,6 +1611,54 @@ class _ComponentsShowcasePageState
                             .setSimulateSwapConflict409(v),
                         title: Text(
                           'QA: Giả lập Conflict 409 Đổi 1–1 RB-05 (06-13)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_handover_seller_view_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(handoverQaFlagsProvider)
+                            .simulateSellerView,
+                        onChanged: (v) => ref
+                            .read(handoverQaFlagsProvider.notifier)
+                            .setSimulateSellerView(v),
+                        title: Text(
+                          'QA: Giả lập Góc nhìn Người bán duyệt Meetup (06-11)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_handover_noshow_20m_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(handoverQaFlagsProvider)
+                            .simulateNoShow20mReady,
+                        onChanged: (v) => ref
+                            .read(handoverQaFlagsProvider.notifier)
+                            .setSimulateNoShow20mReady(v),
+                        title: Text(
+                          'QA: Giả lập Đã chờ >= 20 phút mở khóa No-show (06-14)',
+                          style: textTheme.badgeMetadata,
+                        ),
+                      ),
+                      SwitchListTile.adaptive(
+                        key: const ValueKey<String>(
+                          'qa_handover_cod_arrived_switch',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        value: ref
+                            .watch(handoverQaFlagsProvider)
+                            .simulateCodArrivedAtDorm,
+                        onChanged: (v) => ref
+                            .read(handoverQaFlagsProvider.notifier)
+                            .setSimulateCodArrivedAtDorm(v),
+                        title: Text(
+                          'QA: Giả lập Shipper COD tới KTX đồng kiểm (06-10)',
                           style: textTheme.badgeMetadata,
                         ),
                       ),

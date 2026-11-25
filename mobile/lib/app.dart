@@ -8,6 +8,7 @@ import 'features/auth/presentation/auth_flow_routes.dart';
 import 'features/book_detail/domain/book_detail_repository.dart';
 import 'features/book_detail/presentation/book_detail_flow_routes.dart';
 import 'features/dev/components_showcase_page.dart';
+import 'features/handover/presentation/handover_flow_routes.dart';
 import 'features/listing_wizard/presentation/listing_wizard_flow_routes.dart';
 import 'features/discovery/presentation/discovery_flow_routes.dart';
 import 'features/profile_storefront/presentation/profile_storefront_flow_routes.dart';
@@ -316,6 +317,30 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
             key: state.pageKey,
             name: state.name,
             child: SafeChatThreadHost(threadId: threadId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.codRejectReturn,
+        name: 'codRejectReturn',
+        pageBuilder: (context, state) {
+          final orderId = state.pathParameters['orderId'] ?? 'cod-84920';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: CodRejectReturnHost(orderId: orderId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.rateTransaction,
+        name: 'rateTransaction',
+        pageBuilder: (context, state) {
+          final txId = state.pathParameters['txId'] ?? 'tx-th-co2003-01';
+          return UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: RateTransactionHost(transactionId: txId),
           );
         },
       ),

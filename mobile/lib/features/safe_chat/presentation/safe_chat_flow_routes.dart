@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../handover/presentation/handover_flow_routes.dart';
 import '../../splash/domain/session_bootstrap_repository.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import '../../splash/presentation/splash_providers.dart';
@@ -151,6 +152,11 @@ class SafeChatThreadHost extends ConsumerWidget {
       isOffline: state.isOffline || mockEnv.simulateOffline,
       detail: state.detail,
       errorMessage: state.errorMessage,
+      activeHandoverCardSlot: buildThreadActiveHandoverSlot(
+        context,
+        ref,
+        threadId: threadId,
+      ),
       onBack: () =>
           context.canPop() ? context.pop() : context.go(AppRoutes.home),
       onRetryLoad: controller.load,
@@ -165,6 +171,48 @@ class SafeChatThreadHost extends ConsumerWidget {
       onRetryQueuedMessage: controller.retryQueued,
       onRecallQueuedMessage: controller.recallQueued,
       onUndoRecallQueued: controller.undoRecallQueued,
+      onOpenMeetupPicker: () {
+        Future<void>.microtask(() {
+          if (context.mounted) {
+            openCampusMeetupPickerForThread(
+              context,
+              ref,
+              threadId: threadId,
+              listingId: thread?.listingId ?? 'bk-co2003-01',
+              courseCode: thread?.courseCode ?? 'CO2003',
+              title: thread?.listingTitle ?? 'Giáo trình CTDL & Giải thuật',
+            );
+          }
+        });
+      },
+      onOpenCodSetup: () {
+        Future<void>.microtask(() {
+          if (context.mounted) {
+            openCodSetupSheetForThread(
+              context,
+              ref,
+              threadId: threadId,
+              listingId: thread?.listingId ?? 'bk-co2003-01',
+              courseCode: thread?.courseCode ?? 'CO2003',
+              title: thread?.listingTitle ?? 'Giáo trình CTDL & Giải thuật',
+            );
+          }
+        });
+      },
+      onOpenHandoverConfirm: () {
+        Future<void>.microtask(() {
+          if (context.mounted) {
+            openHandoverFrictionConfirmForThread(
+              context,
+              ref,
+              threadId: threadId,
+              isCod: false,
+              courseCode: thread?.courseCode ?? 'CO2003',
+              title: thread?.listingTitle ?? 'Giáo trình CTDL & Giải thuật',
+            );
+          }
+        });
+      },
       onOpenSwapSheet: () {
         openProposeSwapSheetForThread(
           context,
