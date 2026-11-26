@@ -280,14 +280,15 @@ abstract final class UniBookColors {
   static const Color brandCtaPressed = Color(0xFF485994);
   static const Color brandPrimary = Color(0xFF596CAD);
   static const Color brandPrimaryPressed = Color(0xFF485994);
-  static const Color brandPrimarySoft = Color(0xFFE8ECF7);
+  static const Color brandPrimarySoft = Color(0xFFF1F4FB);
 
   static const Color textPrimary = Color(0xFF1E2438);
   static const Color textSecondary = Color(0xFF5A627A);
-  static const Color textMuted = Color(0xFF6E768F);
+  static const Color textMuted = Color(0xFF5C6580);
 
   static const Color borderDefault = Color(0xFFD8DEEE);
   static const Color borderSubtle = Color(0xFFECEFF7);
+  static const Color inputBorderLight = Color(0xFF858FA8);
 
   static const Color overlayLight = Color.fromRGBO(30, 36, 56, 0.08);
   static const Color overlayScrim = Color.fromRGBO(30, 36, 56, 0.60);
@@ -310,10 +311,11 @@ abstract final class UniBookColors {
 
   static const Color darkTextPrimary = Color(0xFFEDF0F7);
   static const Color darkTextSecondary = Color(0xFFA6B0C9);
-  static const Color darkTextMuted = Color(0xFF7C86A3);
+  static const Color darkTextMuted = Color(0xFF929CB8);
 
   static const Color darkBorderDefault = Color(0xFF2F3A57);
   static const Color darkBorderSubtle = Color(0xFF232B42);
+  static const Color inputBorderDark = Color(0xFF62708F);
 
   static const Color darkOverlayLight = Color.fromRGBO(237, 240, 247, 0.08);
   static const Color darkOverlayScrim = Color.fromRGBO(7, 9, 16, 0.72);
@@ -393,6 +395,7 @@ class UniBookSemanticTokens extends ThemeExtension<UniBookSemanticTokens> {
     required this.surfaceSubtle,
     required this.borderSubtle,
     required this.borderDefault,
+    required this.inputBorder,
     required this.textPrimary,
     required this.textSecondary,
     required this.textMuted,
@@ -414,6 +417,7 @@ class UniBookSemanticTokens extends ThemeExtension<UniBookSemanticTokens> {
     surfaceSubtle: UniBookColors.surfaceSubtle,
     borderSubtle: UniBookColors.borderSubtle,
     borderDefault: UniBookColors.borderDefault,
+    inputBorder: UniBookColors.inputBorderLight,
     textPrimary: UniBookColors.textPrimary,
     textSecondary: UniBookColors.textSecondary,
     textMuted: UniBookColors.textMuted,
@@ -435,6 +439,7 @@ class UniBookSemanticTokens extends ThemeExtension<UniBookSemanticTokens> {
     surfaceSubtle: UniBookColors.darkSurfaceSubtle,
     borderSubtle: UniBookColors.darkBorderSubtle,
     borderDefault: UniBookColors.darkBorderDefault,
+    inputBorder: UniBookColors.inputBorderDark,
     textPrimary: UniBookColors.darkTextPrimary,
     textSecondary: UniBookColors.darkTextSecondary,
     textMuted: UniBookColors.darkTextMuted,
@@ -454,6 +459,7 @@ class UniBookSemanticTokens extends ThemeExtension<UniBookSemanticTokens> {
   final Color surfaceSubtle;
   final Color borderSubtle;
   final Color borderDefault;
+  final Color inputBorder;
   final Color textPrimary;
   final Color textSecondary;
   final Color textMuted;
@@ -474,6 +480,7 @@ class UniBookSemanticTokens extends ThemeExtension<UniBookSemanticTokens> {
     Color? surfaceSubtle,
     Color? borderSubtle,
     Color? borderDefault,
+    Color? inputBorder,
     Color? textPrimary,
     Color? textSecondary,
     Color? textMuted,
@@ -493,6 +500,7 @@ class UniBookSemanticTokens extends ThemeExtension<UniBookSemanticTokens> {
       surfaceSubtle: surfaceSubtle ?? this.surfaceSubtle,
       borderSubtle: borderSubtle ?? this.borderSubtle,
       borderDefault: borderDefault ?? this.borderDefault,
+      inputBorder: inputBorder ?? this.inputBorder,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textMuted: textMuted ?? this.textMuted,
@@ -522,6 +530,7 @@ class UniBookSemanticTokens extends ThemeExtension<UniBookSemanticTokens> {
       surfaceSubtle: Color.lerp(surfaceSubtle, other.surfaceSubtle, t) ?? other.surfaceSubtle,
       borderSubtle: Color.lerp(borderSubtle, other.borderSubtle, t) ?? other.borderSubtle,
       borderDefault: Color.lerp(borderDefault, other.borderDefault, t) ?? other.borderDefault,
+      inputBorder: Color.lerp(inputBorder, other.inputBorder, t) ?? other.inputBorder,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t) ?? other.textPrimary,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t) ?? other.textSecondary,
       textMuted: Color.lerp(textMuted, other.textMuted, t) ?? other.textMuted,

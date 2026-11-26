@@ -74,7 +74,7 @@ class UniBookScaffold extends StatelessWidget {
   /// [bottomNavigationBar] is provided so content flows cleanly behind glass.
   final bool? extendBody;
 
-  Widget? _buildResolvedBottomBar() {
+  Widget? _buildResolvedBottomBar(BuildContext context) {
     if (bottomBar == null && bottomNavigationBar == null) {
       return null;
     }
@@ -82,7 +82,11 @@ class UniBookScaffold extends StatelessWidget {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          bottomBar!,
+          MediaQuery.removePadding(
+            context: context,
+            removeBottom: true,
+            child: bottomBar!,
+          ),
           bottomNavigationBar!,
         ],
       );
@@ -93,7 +97,7 @@ class UniBookScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
-    final resolvedBottom = _buildResolvedBottomBar();
+    final resolvedBottom = _buildResolvedBottomBar(context);
     final hasManagedBottomInset = resolvedBottom != null;
 
     final overlayStyle = SystemUiOverlayStyle(

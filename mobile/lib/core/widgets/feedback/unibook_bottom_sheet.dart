@@ -181,6 +181,7 @@ class UniBookBottomSheet extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
+        bottom: viewInsetsBottom == 0,
         child: Padding(
           padding: padding,
           child: Column(
@@ -611,8 +612,8 @@ class _SheetCloseButton extends StatelessWidget {
           onTap: onPressed,
           customBorder: const CircleBorder(),
           child: SizedBox(
-            width: UniBookSpacing.minVisualTarget,
-            height: UniBookSpacing.minVisualTarget,
+            width: UniBookSpacing.minTouchTarget,
+            height: UniBookSpacing.minTouchTarget,
             child: Center(
               child: UniBookIcon(
                 'close',

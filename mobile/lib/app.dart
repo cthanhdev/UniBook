@@ -501,6 +501,9 @@ class UniBookApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'UniBook',
       debugShowCheckedModeBanner: false,
+      locale: const Locale('vi', 'VN'),
+      supportedLocales: const <Locale>[Locale('vi', 'VN')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: UniBookTheme.light(),
       darkTheme: UniBookTheme.dark(),
       themeMode: themeMode,

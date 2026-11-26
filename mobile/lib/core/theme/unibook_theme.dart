@@ -11,24 +11,24 @@ abstract final class UniBookTheme {
     final typography = UniBookTypography.light();
     const tokens = UniBookSemanticTokens.light;
 
-    const colorScheme = ColorScheme(
+    final colorScheme = ColorScheme(
       brightness: Brightness.light,
       primary: UniBookColors.brandPrimary,
       onPrimary: UniBookColors.surfaceCard,
       primaryContainer: UniBookColors.brandPrimarySoft,
       onPrimaryContainer: UniBookColors.textPrimary,
-      secondary: Color(0xFFB9D9C5),
-      onSecondary: Color(0xFF194D33),
-      secondaryContainer: Color(0xFFE3F1E8),
-      onSecondaryContainer: Color(0xFF194D33),
-      tertiary: Color(0xFFE8A990),
-      onTertiary: Color(0xFF5C2B1B),
-      tertiaryContainer: Color(0xFFF7E3D8),
-      onTertiaryContainer: Color(0xFF5C2B1B),
-      error: Color(0xFFB42318),
+      secondary: UniBookColors.mintLight.accent,
+      onSecondary: UniBookColors.mintLight.text,
+      secondaryContainer: UniBookColors.mintLight.bg,
+      onSecondaryContainer: UniBookColors.mintLight.text,
+      tertiary: UniBookColors.peachLight.accent,
+      onTertiary: UniBookColors.peachLight.text,
+      tertiaryContainer: UniBookColors.peachLight.bg,
+      onTertiaryContainer: UniBookColors.peachLight.text,
+      error: UniBookColors.alertLight.accent,
       onError: UniBookColors.surfaceCard,
-      errorContainer: Color(0xFFFDE8E8),
-      onErrorContainer: Color(0xFF912018),
+      errorContainer: UniBookColors.alertLight.bg,
+      onErrorContainer: UniBookColors.alertLight.text,
       surface: UniBookColors.surfaceCard,
       onSurface: UniBookColors.textPrimary,
       surfaceContainerLowest: UniBookColors.surfaceCard,
@@ -66,24 +66,24 @@ abstract final class UniBookTheme {
     final typography = UniBookTypography.dark();
     const tokens = UniBookSemanticTokens.dark;
 
-    const colorScheme = ColorScheme(
+    final colorScheme = ColorScheme(
       brightness: Brightness.dark,
       primary: UniBookColors.darkBrandPrimary,
-      onPrimary: UniBookColors.surfaceCard,
+      onPrimary: UniBookColors.darkBgCanvas,
       primaryContainer: UniBookColors.darkBrandPrimarySoft,
       onPrimaryContainer: UniBookColors.darkTextPrimary,
-      secondary: Color(0xFF2A5947),
-      onSecondary: Color(0xFF8ED4B0),
-      secondaryContainer: Color(0xFF162B24),
-      onSecondaryContainer: Color(0xFF8ED4B0),
-      tertiary: Color(0xFF5E3C30),
-      onTertiary: Color(0xFFF2B69D),
-      tertiaryContainer: Color(0xFF2E201B),
-      onTertiaryContainer: Color(0xFFF2B69D),
-      error: Color(0xFFD94A4A),
-      onError: UniBookColors.darkTextPrimary,
-      errorContainer: Color(0xFF331719),
-      onErrorContainer: Color(0xFFFCA5A5),
+      secondary: UniBookColors.mintDark.accent,
+      onSecondary: UniBookColors.mintDark.text,
+      secondaryContainer: UniBookColors.mintDark.bg,
+      onSecondaryContainer: UniBookColors.mintDark.text,
+      tertiary: UniBookColors.peachDark.accent,
+      onTertiary: UniBookColors.peachDark.text,
+      tertiaryContainer: UniBookColors.peachDark.bg,
+      onTertiaryContainer: UniBookColors.peachDark.text,
+      error: UniBookColors.alertLight.accent,
+      onError: UniBookColors.surfaceCard,
+      errorContainer: UniBookColors.alertDark.bg,
+      onErrorContainer: UniBookColors.alertDark.text,
       surface: UniBookColors.darkSurfaceCard,
       onSurface: UniBookColors.darkTextPrimary,
       surfaceContainerLowest: UniBookColors.darkBgCanvas,
@@ -189,11 +189,11 @@ abstract final class UniBookTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(UniBookRadius.input),
-          borderSide: BorderSide(color: borderDefault, width: 1),
+          borderSide: BorderSide(color: tokens.inputBorder, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(UniBookRadius.input),
-          borderSide: BorderSide(color: borderDefault, width: 1),
+          borderSide: BorderSide(color: tokens.inputBorder, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(UniBookRadius.input),
@@ -237,8 +237,8 @@ abstract final class UniBookTheme {
         style: TextButton.styleFrom(
           foregroundColor: tokens.brandPrimary,
           minimumSize: const Size(
-            UniBookSpacing.minVisualTarget,
-            UniBookSpacing.minVisualTarget,
+            UniBookSpacing.minTouchTarget,
+            UniBookSpacing.minTouchTarget,
           ),
           textStyle: typography.buttonPrimary,
           shape: RoundedRectangleBorder(

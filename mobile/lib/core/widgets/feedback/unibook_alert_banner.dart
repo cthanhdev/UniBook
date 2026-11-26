@@ -272,9 +272,9 @@ class UniBookAlertBanner extends StatelessWidget {
                     Expanded(
                       child: _BannerActionButton(
                         action: primaryAction!,
-                        fillColor: alert.accent,
+                        fillColor: UniBookColors.alertLight.accent,
                         foregroundColor: UniBookColors.surfaceCard,
-                        borderColor: alert.accent,
+                        borderColor: UniBookColors.alertLight.accent,
                         filled: true,
                       ),
                     ),
@@ -381,10 +381,10 @@ class UniBookAlertBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: tokens.brandPrimarySoft,
+          color: tokens.peach.bg,
           borderRadius: UniBookRadius.buttonBorderRadius,
           border: Border.all(
-            color: tokens.brandPrimary.withValues(alpha: 0.35),
+            color: tokens.peach.accent,
             width: 1,
           ),
         ),
@@ -393,7 +393,7 @@ class UniBookAlertBanner extends StatelessWidget {
             UniBookIcon(
               iconName ?? 'cloud_off',
               size: 20,
-              color: tokens.brandPrimary,
+              color: tokens.peach.text,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -407,7 +407,7 @@ class UniBookAlertBanner extends StatelessWidget {
                       style: text.cardTitle.copyWith(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
-                        color: tokens.textPrimary,
+                        color: tokens.peach.text,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -416,7 +416,7 @@ class UniBookAlertBanner extends StatelessWidget {
                     message,
                     style: text.badgeMetadata.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: tokens.textPrimary,
+                      color: tokens.peach.text,
                     ),
                   ),
                 ],
@@ -569,8 +569,10 @@ class UniBookAlertBanner extends StatelessWidget {
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: onRetry,
-                      child: SizedBox(
-                        height: UniBookSpacing.minVisualTarget,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: UniBookSpacing.minTouchTarget,
+                        ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: <Widget>[
@@ -631,8 +633,10 @@ class _BannerActionButton extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: action.onPressed,
-        child: SizedBox(
-          height: UniBookSpacing.minVisualTarget,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: UniBookSpacing.minTouchTarget,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
@@ -700,8 +704,8 @@ class _InlineCompactButton extends StatelessWidget {
         onTap: onPressed,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            minWidth: UniBookSpacing.minVisualTarget,
-            minHeight: UniBookSpacing.minVisualTarget,
+            minWidth: UniBookSpacing.minTouchTarget,
+            minHeight: UniBookSpacing.minTouchTarget,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -749,10 +753,10 @@ class _BannerDismissButton extends StatelessWidget {
       label: 'Đóng thông báo',
       child: InkResponse(
         onTap: onPressed,
-        radius: 22,
+        radius: UniBookSpacing.minTouchTarget / 2,
         child: SizedBox(
-          width: UniBookSpacing.minVisualTarget,
-          height: UniBookSpacing.minVisualTarget,
+          width: UniBookSpacing.minTouchTarget,
+          height: UniBookSpacing.minTouchTarget,
           child: Center(
             child: UniBookIcon(
               'close',

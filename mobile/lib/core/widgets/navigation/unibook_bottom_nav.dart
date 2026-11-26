@@ -79,16 +79,22 @@ class UniBookBottomNav5Tab extends StatelessWidget {
         : DecoratedBox(decoration: barDecoration);
 
     return SizedBox(
-      height: UniBookSpacing.bottomNavHeight + bottomInset,
+      height: UniBookSpacing.bottomNavHeight + 16 + bottomInset,
       child: Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
-          Positioned.fill(child: glassBackdrop),
+          Positioned(
+            top: 16,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: glassBackdrop,
+          ),
           Positioned(
             top: 0,
             left: 0,
             right: 0,
-            height: UniBookSpacing.bottomNavHeight,
+            height: UniBookSpacing.bottomNavHeight + 16,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
@@ -171,9 +177,11 @@ class _NavTabButton extends StatelessWidget {
     final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
 
     final badgeText = badgeCount > 99 ? '99+' : '$badgeCount';
-    final semanticsLabel = badgeCount > 0
-        ? '$label, $badgeCount tin chưa đọc'
-        : label;
+    final semanticsLabel = <String>[
+      label,
+      if (badgeCount > 0) '$badgeCount tin chưa đọc',
+      if (showDot) 'Có gợi ý kỳ tới mới',
+    ].join(', ');
 
     return Semantics(
       button: true,
@@ -187,7 +195,7 @@ class _NavTabButton extends StatelessWidget {
           onTap();
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.fromLTRB(0, 22, 0, 6),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
@@ -313,7 +321,7 @@ class _CenterPostButtonState extends State<_CenterPostButton> {
             alignment: Alignment.center,
             children: <Widget>[
               Positioned(
-                top: -16,
+                top: 0,
                 child: AnimatedContainer(
                   duration: reduceMotion
                       ? Duration.zero

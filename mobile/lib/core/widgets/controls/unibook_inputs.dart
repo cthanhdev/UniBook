@@ -196,7 +196,7 @@ class _UniBookTextFieldState extends State<UniBookTextField> {
 
     final Color borderColor = hasError
         ? tokens.alert.accent
-        : (_hasFocus ? tokens.brandPrimary : tokens.borderDefault);
+        : (_hasFocus ? tokens.brandPrimary : tokens.inputBorder);
     final double borderWidth = (hasError || _hasFocus) ? 1.5 : 1.0;
 
     final List<BoxShadow>? boxShadow = _hasFocus
@@ -221,23 +221,25 @@ class _UniBookTextFieldState extends State<UniBookTextField> {
         Row(
           children: <Widget>[
             Expanded(
-              child: Text.rich(
-                TextSpan(
-                  text: widget.label,
-                  style: text.badgeMetadata.copyWith(
-                    fontSize: 13,
-                    color: hasError ? tokens.alert.text : tokens.textPrimary,
-                  ),
-                  children: <InlineSpan>[
-                    if (widget.isRequired)
-                      TextSpan(
-                        text: ' *',
-                        style: text.badgeMetadata.copyWith(
-                          fontSize: 13,
-                          color: tokens.alert.text,
+              child: ExcludeSemantics(
+                child: Text.rich(
+                  TextSpan(
+                    text: widget.label,
+                    style: text.badgeMetadata.copyWith(
+                      fontSize: 13,
+                      color: hasError ? tokens.alert.text : tokens.textPrimary,
+                    ),
+                    children: <InlineSpan>[
+                      if (widget.isRequired)
+                        TextSpan(
+                          text: ' *',
+                          style: text.badgeMetadata.copyWith(
+                            fontSize: 13,
+                            color: tokens.alert.text,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -281,7 +283,14 @@ class _UniBookTextFieldState extends State<UniBookTextField> {
                   const SizedBox(width: 8),
                 ],
                 Expanded(
-                  child: TextField(
+                  child: Semantics(
+                    textField: true,
+                    enabled: widget.enabled,
+                    label: widget.isRequired
+                        ? '${widget.label}, bắt buộc'
+                        : widget.label,
+                    hint: widget.hintText,
+                    child: TextField(
                     controller: widget.controller,
                     focusNode: _effectiveFocusNode,
                     keyboardType: widget.keyboardType,
@@ -318,6 +327,7 @@ class _UniBookTextFieldState extends State<UniBookTextField> {
                       ),
                     ),
                   ),
+                ),
                 ),
                 if (widget.suffix != null) ...<Widget>[
                   const SizedBox(width: 8),
@@ -515,10 +525,10 @@ class _UniBookSearchBarState extends State<UniBookSearchBar> {
                 : 'Bộ lọc nâng cao',
             child: InkResponse(
               onTap: widget.onFilterTap,
-              radius: UniBookSpacing.minVisualTarget / 2,
+              radius: UniBookSpacing.minTouchTarget / 2,
               child: SizedBox(
-                width: UniBookSpacing.minVisualTarget,
-                height: UniBookSpacing.minVisualTarget,
+                width: UniBookSpacing.minTouchTarget,
+                height: UniBookSpacing.minTouchTarget,
                 child: Stack(
                   alignment: Alignment.center,
                   children: <Widget>[
@@ -644,10 +654,10 @@ class _UniBookSearchBarState extends State<UniBookSearchBar> {
                       widget.onChanged?.call('');
                       widget.onClear?.call();
                     },
-                    radius: UniBookSpacing.minVisualTarget / 2,
+                    radius: UniBookSpacing.minTouchTarget / 2,
                     child: SizedBox(
-                      width: UniBookSpacing.minVisualTarget,
-                      height: UniBookSpacing.minVisualTarget,
+                      width: UniBookSpacing.minTouchTarget,
+                      height: UniBookSpacing.minTouchTarget,
                       child: Center(
                         child: UniBookIcon(
                           'close',
@@ -667,7 +677,9 @@ class _UniBookSearchBarState extends State<UniBookSearchBar> {
           );
 
     return Container(
-      height: UniBookSpacing.controlHeight,
+      constraints: const BoxConstraints(
+        minHeight: UniBookSpacing.controlHeight,
+      ),
       decoration: BoxDecoration(
         color: surfaceCard,
         borderRadius: UniBookRadius.inputBorderRadius,
@@ -748,8 +760,8 @@ class UniBookFilterChip extends StatelessWidget {
               },
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            minWidth: UniBookSpacing.minVisualTarget,
-            minHeight: UniBookSpacing.minVisualTarget,
+            minWidth: UniBookSpacing.minTouchTarget,
+            minHeight: UniBookSpacing.minTouchTarget,
           ),
           child: Center(
             widthFactor: 1,
@@ -759,8 +771,10 @@ class UniBookFilterChip extends StatelessWidget {
                   ? Duration.zero
                   : UniBookMotionTokens.fadeQuick,
               curve: UniBookMotionTokens.fadeQuickCurve,
-              height: UniBookSpacing.chipHeight,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              constraints: const BoxConstraints(
+                minHeight: UniBookSpacing.chipHeight,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: bg,
                 borderRadius: UniBookRadius.pillBorderRadius,
@@ -965,7 +979,9 @@ class _UniBookSegmentedTabsState extends State<UniBookSegmentedTabs>
     );
 
     return Container(
-      height: UniBookSpacing.minVisualTarget,
+      constraints: const BoxConstraints(
+        minHeight: UniBookSpacing.minTouchTarget,
+      ),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: tokens.surfaceSubtle,
@@ -1044,28 +1060,40 @@ class _UniBookSegmentedTabsState extends State<UniBookSegmentedTabs>
                       button: true,
                       selected: selected,
                       label: displayLabel,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _selectIndex(index),
-                        child: reduceMotion
-                            ? AnimatedContainer(
-                                duration: disableSystemAnimations
-                                    ? Duration.zero
-                                    : UniBookMotionTokens.fadeQuick,
-                                curve: UniBookMotionTokens.fadeQuickCurve,
-                                decoration: selected
-                                    ? pillDecoration
-                                    : BoxDecoration(
-                                        color: Colors.transparent,
-                                        borderRadius: innerRadius,
-                                      ),
-                                alignment: Alignment.center,
-                                child: segmentContent,
-                              )
-                            : Container(
-                                alignment: Alignment.center,
-                                child: segmentContent,
-                              ),
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: InkWell(
+                          borderRadius: innerRadius,
+                          onTap: () => _selectIndex(index),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minHeight: UniBookSpacing.minTouchTarget - 8,
+                            ),
+                            child: reduceMotion
+                                ? AnimatedContainer(
+                                    duration: disableSystemAnimations
+                                        ? Duration.zero
+                                        : UniBookMotionTokens.fadeQuick,
+                                    curve: UniBookMotionTokens.fadeQuickCurve,
+                                    decoration: selected
+                                        ? pillDecoration
+                                        : BoxDecoration(
+                                            color: Colors.transparent,
+                                            borderRadius: innerRadius,
+                                          ),
+                                    child: Center(
+                                      widthFactor: 1,
+                                      heightFactor: 1,
+                                      child: segmentContent,
+                                    ),
+                                  )
+                                : Center(
+                                    widthFactor: 1,
+                                    heightFactor: 1,
+                                    child: segmentContent,
+                                  ),
+                          ),
+                        ),
                       ),
                     ),
                   );
@@ -1108,7 +1136,7 @@ class _UniBookSegmentedTabsState extends State<UniBookSegmentedTabs>
                 onTap: () => _selectIndex(index),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    minHeight: UniBookSpacing.minVisualTarget,
+                    minHeight: UniBookSpacing.minTouchTarget,
                   ),
                   child: Center(
                     widthFactor: 1,
@@ -1118,8 +1146,13 @@ class _UniBookSegmentedTabsState extends State<UniBookSegmentedTabs>
                           ? Duration.zero
                           : UniBookMotionTokens.fadeQuick,
                       curve: UniBookMotionTokens.fadeQuickCurve,
-                      height: UniBookSpacing.chipHeight,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      constraints: const BoxConstraints(
+                        minHeight: UniBookSpacing.chipHeight,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: selected ? tokens.brandCta : surfaceCard,
                         borderRadius: UniBookRadius.pillBorderRadius,
@@ -1249,7 +1282,7 @@ class UniBookCheckboxTile extends StatelessWidget {
         ? tokens.alert.accent
         : (value
             ? tokens.brandPrimary.withValues(alpha: 0.45)
-            : tokens.borderDefault);
+            : tokens.inputBorder);
 
     return Semantics(
       checked: value,
@@ -1301,7 +1334,7 @@ class UniBookCheckboxTile extends StatelessWidget {
                       : Border.all(
                           color: hasError
                               ? tokens.alert.accent
-                              : tokens.borderDefault,
+                              : tokens.inputBorder,
                           width: 1.5,
                         ),
                 ),

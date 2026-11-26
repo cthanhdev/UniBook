@@ -112,7 +112,7 @@ class UniBookSellerRow extends StatelessWidget {
 
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minHeight: UniBookSpacing.minVisualTarget,
+        minHeight: UniBookSpacing.minTouchTarget,
       ),
       child: InkWell(
         onTap: onTap,

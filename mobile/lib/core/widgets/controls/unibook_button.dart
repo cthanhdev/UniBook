@@ -199,9 +199,9 @@ class _UniBookButtonState extends State<UniBookButton> {
     final Widget visualButton = AnimatedContainer(
       duration: reduceMotion ? Duration.zero : UniBookMotionTokens.fadeQuick,
       curve: UniBookMotionTokens.fadeQuickCurve,
-      height: visualHeight,
+      constraints: BoxConstraints(minHeight: visualHeight),
       width: widget.expanded ? double.infinity : null,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: _pressed && _isInteractive
             ? style.pressedBackground
@@ -210,8 +210,12 @@ class _UniBookButtonState extends State<UniBookButton> {
         border: style.border,
         boxShadow: style.shadow,
       ),
-      alignment: Alignment.center,
-      child: content,
+      child: Align(
+        alignment: Alignment.center,
+        widthFactor: widget.expanded ? null : 1,
+        heightFactor: 1,
+        child: content,
+      ),
     );
 
     return Semantics(

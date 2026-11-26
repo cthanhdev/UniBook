@@ -192,10 +192,16 @@ class UniBookTopBar extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'UniBook',
-      child: InkWell(
-        onTap: onLogoTap,
-        borderRadius: BorderRadius.circular(UniBookRadius.logoSmall),
-        child: logo,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: UniBookSpacing.minTouchTarget,
+          minHeight: UniBookSpacing.minTouchTarget,
+        ),
+        child: InkWell(
+          onTap: onLogoTap,
+          borderRadius: BorderRadius.circular(UniBookRadius.logoSmall),
+          child: const Center(child: logo),
+        ),
       ),
     );
   }
@@ -217,7 +223,7 @@ class UniBookTopBar extends StatelessWidget {
               label: 'Chọn cơ sở: $label',
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
-                  minHeight: UniBookSpacing.minVisualTarget,
+                  minHeight: UniBookSpacing.minTouchTarget,
                 ),
                 child: InkWell(
                   onTap: onCampusTap,

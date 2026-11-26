@@ -331,8 +331,8 @@ class _UniBookUndoSnackbarState extends State<UniBookUndoSnackbar> {
                 borderRadius: BorderRadius.circular(10),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    minWidth: UniBookSpacing.minVisualTarget,
-                    minHeight: UniBookSpacing.minVisualTarget,
+                    minWidth: UniBookSpacing.minTouchTarget,
+                    minHeight: UniBookSpacing.minTouchTarget,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
