@@ -8,6 +8,8 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 import '../../discovery/presentation/discovery_flow_routes.dart';
 import '../../discovery/presentation/discovery_providers.dart';
+import '../../listing_wizard/domain/listing_wizard_repository.dart';
+import '../../listing_wizard/presentation/listing_wizard_providers.dart';
 import '../../profile_storefront/presentation/profile_storefront_flow_routes.dart';
 import '../../safe_chat/presentation/safe_chat_flow_routes.dart';
 import '../../safe_chat/presentation/safe_chat_providers.dart';
@@ -281,7 +283,10 @@ class _SplashScreenHostState extends ConsumerState<SplashScreenHost> {
       isCheckingSession: isCheckingSession,
       onAnimationComplete: _handleSplashSequenceComplete,
       onSkipPressed: () {
-        if (sessionState.hasError) {
+        if (sessionState.hasValue) {
+          _splashSequenceDone = true;
+          _tryNavigate(sessionState);
+        } else {
           _continueToWelcome();
         }
       },
@@ -457,6 +462,16 @@ class _UniBookHomeShellState extends ConsumerState<UniBookHomeShell> {
           ref
               .read(authFlowControllerProvider.notifier)
               .saveDraftBeforeGate403();
+          final draftStore = ref.read(localListingDraftStoreProvider);
+          if (draftStore.loadDrafts().isEmpty) {
+            draftStore.saveDraft(
+              ListingWizardDraft(
+                draftId: 'draft-gate403',
+                updatedAt: DateTime.now(),
+                isOfflineFallback: true,
+              ),
+            );
+          }
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(

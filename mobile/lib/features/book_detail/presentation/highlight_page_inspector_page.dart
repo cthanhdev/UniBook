@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/physics.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
@@ -134,8 +135,14 @@ class _HighlightPageInspectorPageState
     final heroTextColor = UniBookColors.darkTextPrimary;
     final borderOnDark = heroTextColor.withValues(alpha: 0.14);
 
-    return Scaffold(
-      backgroundColor: canvasInkBg,
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): widget.onClose,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: canvasInkBg,
       body: SafeArea(
         child: Column(
           children: <Widget>[
@@ -242,8 +249,10 @@ class _HighlightPageInspectorPageState
             // Zoomable Hero Page Canvas + vertical drag-to-dismiss.
             Expanded(
               child: GestureDetector(
-                onVerticalDragUpdate: _handleVerticalDragUpdate,
-                onVerticalDragEnd: _handleVerticalDragEnd,
+                onVerticalDragUpdate:
+                    _currentZoom > 1.08 ? null : _handleVerticalDragUpdate,
+                onVerticalDragEnd:
+                    _currentZoom > 1.08 ? null : _handleVerticalDragEnd,
                 child: Transform.translate(
                   offset: Offset(0, _dragOffsetY),
                   child: Column(
@@ -263,8 +272,13 @@ class _HighlightPageInspectorPageState
                             maxScale: 2.5,
                             child: Center(
                               child: Hero(
-                                tag:
-                                    'book-highlight-${widget.detail.id}-${page.id}',
+                                tag: _pageIndex ==
+                                        widget.initialPageIndex.clamp(
+                                          0,
+                                          pages.length - 1,
+                                        )
+                                    ? 'book-highlight-${widget.detail.id}-${page.id}'
+                                    : 'book-highlight-${widget.detail.id}-${page.id}-slide',
                                 child: Material(
                                   type: MaterialType.transparency,
                                   child: _InspectorPageSpread(
@@ -455,6 +469,8 @@ class _HighlightPageInspectorPageState
               ),
             ),
           ],
+        ),
+      ),
         ),
       ),
     );

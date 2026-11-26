@@ -207,12 +207,12 @@ class HandoverController extends Notifier<HandoverThreadState> {
     }
   }
 
-  Future<void> rescheduleMeetup({
+  Future<bool> rescheduleMeetup({
     required CampusSafePoint safePoint,
     required String scheduledAtLabel,
   }) async {
     final meetup = state.activeMeetup;
-    if (meetup == null) return;
+    if (meetup == null) return false;
     final repo = ref.read(handoverRepositoryProvider);
     try {
       final updated = await repo.respondMeetupProposal(
@@ -221,14 +221,16 @@ class HandoverController extends Notifier<HandoverThreadState> {
         rescheduledPoint: safePoint,
         rescheduledTimeLabel: scheduledAtLabel,
       );
-      if (!ref.mounted) return;
+      if (!ref.mounted) return false;
       state = state.copyWith(
         activeMeetup: updated.copyWith(isSellerView: meetup.isSellerView),
         feedbackMessage: 'Đã đổi lịch hẹn sang ${safePoint.name} ($scheduledAtLabel).',
       );
+      return true;
     } on AppApiException catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted) return false;
       state = state.copyWith(feedbackMessage: e.message);
+      return false;
     }
   }
 

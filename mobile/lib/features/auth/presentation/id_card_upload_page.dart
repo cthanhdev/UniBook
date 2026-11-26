@@ -100,6 +100,11 @@ class IdCardUploadPage extends StatefulWidget {
 class _IdCardUploadPageState extends State<IdCardUploadPage> {
   late final TextEditingController _fullNameController;
   late final TextEditingController _mssvController;
+  late final FocusNode _fullNameFocusNode;
+  late final FocusNode _mssvFocusNode;
+  final GlobalKey _photoKey = GlobalKey();
+  final GlobalKey _fullNameFieldKey = GlobalKey();
+  final GlobalKey _mssvFieldKey = GlobalKey();
   int _photoShakeCount = 0;
 
   @override
@@ -107,6 +112,23 @@ class _IdCardUploadPageState extends State<IdCardUploadPage> {
     super.initState();
     _fullNameController = TextEditingController(text: widget.fullName);
     _mssvController = TextEditingController(text: widget.mssv);
+    _fullNameFocusNode = FocusNode();
+    _mssvFocusNode = FocusNode();
+  }
+
+  void _scrollToError(GlobalKey targetKey, FocusNode? focusNode) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = targetKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: UniBookMotionTokens.fadeQuick,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        );
+      }
+      focusNode?.requestFocus();
+    });
   }
 
   @override
@@ -130,6 +152,15 @@ class _IdCardUploadPageState extends State<IdCardUploadPage> {
         widget.idCardError != null && widget.idCardError!.isNotEmpty;
     if (hasError && (!hadError || oldWidget.idCardError != widget.idCardError)) {
       _photoShakeCount += 1;
+      _scrollToError(_photoKey, null);
+    } else if (widget.fullNameError != null &&
+        widget.fullNameError!.isNotEmpty &&
+        widget.fullNameError != oldWidget.fullNameError) {
+      _scrollToError(_fullNameFieldKey, _fullNameFocusNode);
+    } else if (widget.mssvError != null &&
+        widget.mssvError!.isNotEmpty &&
+        widget.mssvError != oldWidget.mssvError) {
+      _scrollToError(_mssvFieldKey, _mssvFocusNode);
     }
   }
 
@@ -137,6 +168,8 @@ class _IdCardUploadPageState extends State<IdCardUploadPage> {
   void dispose() {
     _fullNameController.dispose();
     _mssvController.dispose();
+    _fullNameFocusNode.dispose();
+    _mssvFocusNode.dispose();
     super.dispose();
   }
 
@@ -270,17 +303,20 @@ class _IdCardUploadPageState extends State<IdCardUploadPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  UniBookErrorShake(
-                    triggerCount: _photoShakeCount,
-                    child: _IdCardDropzone(
-                      photo: widget.pickedPhoto,
-                      fullName: widget.fullName,
-                      mssv: widget.mssv,
-                      maskSensitiveRegion: widget.maskSensitiveRegion,
-                      hasError: hasPhotoError,
-                      onPickPhoto: widget.onPickPhoto,
-                      onClearPhoto: widget.onClearPhoto,
-                      onTogglePrivacyMask: widget.onTogglePrivacyMask,
+                  KeyedSubtree(
+                    key: _photoKey,
+                    child: UniBookErrorShake(
+                      triggerCount: _photoShakeCount,
+                      child: _IdCardDropzone(
+                        photo: widget.pickedPhoto,
+                        fullName: widget.fullName,
+                        mssv: widget.mssv,
+                        maskSensitiveRegion: widget.maskSensitiveRegion,
+                        hasError: hasPhotoError,
+                        onPickPhoto: widget.onPickPhoto,
+                        onClearPhoto: widget.onClearPhoto,
+                        onTogglePrivacyMask: widget.onTogglePrivacyMask,
+                      ),
                     ),
                   ),
                   if (hasPhotoError) ...<Widget>[
@@ -300,35 +336,43 @@ class _IdCardUploadPageState extends State<IdCardUploadPage> {
                     ),
                   ],
                   const SizedBox(height: 14),
-                  UniBookTextField(
-                    key: const ValueKey<String>('id_card_fullname_field'),
-                    label: 'Họ và tên trên thẻ',
-                    isRequired: true,
-                    controller: _fullNameController,
-                    prefixIconName: 'badge',
-                    hintText: 'Nguyễn Minh Anh',
-                    errorText: widget.fullNameError,
-                    textInputAction: TextInputAction.next,
-                    onChanged: widget.onFullNameChanged,
+                  KeyedSubtree(
+                    key: _fullNameFieldKey,
+                    child: UniBookTextField(
+                      key: const ValueKey<String>('id_card_fullname_field'),
+                      label: 'Họ và tên trên thẻ',
+                      isRequired: true,
+                      controller: _fullNameController,
+                      focusNode: _fullNameFocusNode,
+                      prefixIconName: 'badge',
+                      hintText: 'Nguyễn Minh Anh',
+                      errorText: widget.fullNameError,
+                      textInputAction: TextInputAction.next,
+                      onChanged: widget.onFullNameChanged,
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  UniBookTextField(
-                    key: const ValueKey<String>('id_card_mssv_field'),
-                    label: 'Mã số sinh viên (MSSV)',
-                    isRequired: true,
-                    controller: _mssvController,
-                    prefixIconName: 'verified_user',
-                    hintText: 'Ví dụ: 2210482',
-                    helperText: 'Đối chiếu khớp với dãy số in trên thẻ SV.',
-                    errorText: widget.mssvError,
-                    tabularNums: true,
-                    keyboardType: TextInputType.text,
-                    textInputAction: TextInputAction.done,
-                    inputFormatters: <TextInputFormatter>[
-                      FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
-                    ],
-                    onChanged: widget.onMssvChanged,
-                    onSubmitted: (_) => widget.onSubmit(),
+                  KeyedSubtree(
+                    key: _mssvFieldKey,
+                    child: UniBookTextField(
+                      key: const ValueKey<String>('id_card_mssv_field'),
+                      label: 'Mã số sinh viên (MSSV)',
+                      isRequired: true,
+                      controller: _mssvController,
+                      focusNode: _mssvFocusNode,
+                      prefixIconName: 'verified_user',
+                      hintText: 'Ví dụ: 2210482',
+                      helperText: 'Đối chiếu khớp với dãy số in trên thẻ SV.',
+                      errorText: widget.mssvError,
+                      tabularNums: true,
+                      keyboardType: TextInputType.text,
+                      textInputAction: TextInputAction.done,
+                      inputFormatters: <TextInputFormatter>[
+                        FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
+                      ],
+                      onChanged: widget.onMssvChanged,
+                      onSubmitted: (_) => widget.onSubmit(),
+                    ),
                   ),
                 ],
               ),

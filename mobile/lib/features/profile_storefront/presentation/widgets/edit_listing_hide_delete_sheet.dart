@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/core.dart';
+import '../../../discovery/domain/discovery_repository.dart';
 import '../../../listing_wizard/domain/listing_wizard_repository.dart';
 import '../../domain/profile_storefront_repository.dart';
 
@@ -61,6 +62,7 @@ class _EditListingHideDeleteSheetState
   late List<String> _tags;
   bool _saving = false;
   int _photoCounter = 10;
+  String? _photoError;
 
   @override
   void initState() {
@@ -224,6 +226,12 @@ class _EditListingHideDeleteSheetState
                               _photos = _photos
                                   .where((item) => item.id != p.id)
                                   .toList(growable: false);
+                              _photoError = null;
+                            });
+                          } else {
+                            setState(() {
+                              _photoError =
+                                  'Tin đăng cần giữ tối thiểu 1 ảnh bìa hoặc ảnh highlight.';
                             });
                           }
                         },
@@ -251,6 +259,7 @@ class _EditListingHideDeleteSheetState
                           sizeKb: 175,
                         ),
                       ];
+                      _photoError = null;
                     });
                   },
                   child: Container(
@@ -335,14 +344,36 @@ class _EditListingHideDeleteSheetState
               ),
             ],
           ),
+          if (_photoError != null) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              _photoError!,
+              style: text.captionTimestamp.copyWith(color: tokens.alert.text),
+            ),
+          ],
           const SizedBox(height: 12),
-          UniBookTextField(
-            key: const ValueKey<String>('edit_price_input'),
-            label: 'Giá bán mong muốn (VNĐ)',
-            controller: _priceController,
-            keyboardType: TextInputType.number,
-            helperText: 'Gợi ý giá sinh viên trong trường: 35.000đ – 55.000đ',
-          ),
+          if (widget.item.mode == ListingExchangeMode.freebie)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: tokens.mint.bg,
+                borderRadius: UniBookRadius.inputBorderRadius,
+              ),
+              child: Text(
+                'Chế độ Tặng 0đ — không nhập giá bán cho tin đăng này.',
+                style: text.badgeMetadata.copyWith(color: tokens.mint.text),
+              ),
+            )
+          else
+            UniBookTextField(
+              key: const ValueKey<String>('edit_price_input'),
+              label: widget.item.mode == ListingExchangeMode.swap
+                  ? 'Bù trừ dự kiến tối đa (VNĐ)'
+                  : 'Giá bán mong muốn (VNĐ)',
+              controller: _priceController,
+              keyboardType: TextInputType.number,
+              helperText: 'Gợi ý giá sinh viên trong trường: 35.000đ – 55.000đ',
+            ),
           const SizedBox(height: 14),
           UniBookButton(
             key: const ValueKey<String>('edit_save_changes_button'),

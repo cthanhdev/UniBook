@@ -138,6 +138,24 @@ class _HomeExplorePageState extends State<HomeExplorePage> {
   }
 
   @override
+  void didUpdateWidget(covariant HomeExplorePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldF = oldWidget.filter;
+    final newF = widget.filter;
+    final filterChanged = oldF.query != newF.query ||
+        oldF.mode != newF.mode ||
+        oldF.minCondition85 != newF.minCondition85 ||
+        oldF.hasFreebie != newF.hasFreebie ||
+        oldF.lowHighlight != newF.lowHighlight ||
+        oldF.campusId != newF.campusId ||
+        oldF.courseCodeFilter != newF.courseCodeFilter;
+    if (filterChanged && _scrollController.hasClients) {
+      _scrollController.jumpTo(0.0);
+      widget.onScrollOffsetChanged(0.0);
+    }
+  }
+
+  @override
   void dispose() {
     _scrollController
       ..removeListener(_handleScroll)

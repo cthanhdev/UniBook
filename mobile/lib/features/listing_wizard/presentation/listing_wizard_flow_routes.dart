@@ -338,6 +338,7 @@ class MyDraftsAndSoldHost extends ConsumerWidget {
       soldEntries: state.soldEntries,
       isLoading: state.isLoading,
       errorMessage: state.errorMessage,
+      onRetry: controller.load,
       onBack: () {
         if (context.canPop()) {
           context.pop();

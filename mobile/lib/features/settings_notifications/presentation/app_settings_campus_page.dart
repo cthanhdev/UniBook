@@ -10,6 +10,12 @@ class AppSettingsCampusPage extends StatelessWidget {
   const AppSettingsCampusPage({
     super.key,
     required this.prefs,
+    this.isLoading = false,
+    this.errorMessage,
+    this.studentDisplayName = 'Nguyễn Minh Anh',
+    this.studentMetaLabel = 'K22 Khoa KH&KT Máy tính • MSSV 2210482',
+    this.onRetry,
+    this.onSignOut,
     required this.onBack,
     required this.onSwitchCampus,
     required this.onUndoCampusSwitch,
@@ -19,6 +25,12 @@ class AppSettingsCampusPage extends StatelessWidget {
   });
 
   final UserAppPreferences prefs;
+  final bool isLoading;
+  final String? errorMessage;
+  final String studentDisplayName;
+  final String studentMetaLabel;
+  final VoidCallback? onRetry;
+  final VoidCallback? onSignOut;
   final VoidCallback onBack;
   final Future<void> Function(String campusId, String campusName) onSwitchCampus;
   final Future<void> Function() onUndoCampusSwitch;
@@ -59,6 +71,20 @@ class AppSettingsCampusPage extends StatelessWidget {
         key: const ValueKey<String>('app_settings_scroll'),
         padding: const EdgeInsets.all(UniBookSpacing.gutter),
         children: <Widget>[
+          if (errorMessage != null) ...<Widget>[
+            UniBookAlertBanner.offline(
+              message: errorMessage!,
+              retryLabel: onRetry != null ? 'Thử lại' : 'Đóng',
+              onRetry: onRetry ?? () {},
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (isLoading)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 14),
+              child: UniBookSkeletonBox(height: 76, borderRadius: 16),
+            )
+          else
           // Student Hero Card
           Container(
             padding: const EdgeInsets.all(14),
@@ -73,7 +99,13 @@ class AppSettingsCampusPage extends StatelessWidget {
                   radius: 22,
                   backgroundColor: tokens.brandPrimarySoft,
                   child: Text(
-                    'MA',
+                    studentDisplayName
+                        .trim()
+                        .split(RegExp(r'\s+'))
+                        .where((w) => w.isNotEmpty)
+                        .take(2)
+                        .map((w) => w[0].toUpperCase())
+                        .join(),
                     style: text.cardTitle.copyWith(color: tokens.brandPrimary),
                   ),
                 ),
@@ -86,7 +118,7 @@ class AppSettingsCampusPage extends StatelessWidget {
                         children: <Widget>[
                           Flexible(
                             child: Text(
-                              'Nguyễn Minh Anh',
+                              studentDisplayName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: text.cardTitle,
@@ -98,7 +130,7 @@ class AppSettingsCampusPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'K22 Khoa KH&KT Máy tính • MSSV 2210482',
+                        studentMetaLabel,
                         style: text.captionTimestamp.tabularNums.copyWith(
                           color: tokens.textSecondary,
                         ),
@@ -268,13 +300,61 @@ class AppSettingsCampusPage extends StatelessWidget {
           const SizedBox(height: 10),
           UniBookButton(
             key: const ValueKey<String>('settings_open_safety_button'),
-            label: 'Trung tâm An toàn & Chặn TK (08-03)',
+            label: 'Trung tâm An toàn & Chặn TK',
             variant: UniBookButtonVariant.outline,
             leadingIcon: 'shield',
             onPressed: onOpenSafetyCenter,
           ),
+          if (onSignOut != null) ...<Widget>[
+            const SizedBox(height: 10),
+            UniBookButton(
+              key: const ValueKey<String>('settings_sign_out_button'),
+              label: 'Đăng xuất tài khoản',
+              variant: UniBookButtonVariant.destructive,
+              leadingIcon: 'logout',
+              onPressed: () => _confirmSignOut(context),
+            ),
+          ],
         ],
       ),
     );
+  }
+
+  Future<void> _confirmSignOut(BuildContext context) async {
+    final confirmed = await UniBookBottomSheet.show<bool>(
+      context: context,
+      title: 'Đăng xuất khỏi thiết bị này?',
+      subtitle: 'Bản nháp tin đăng cục bộ trên máy vẫn được giữ an toàn.',
+      builder: (sheetCtx) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          UniBookSpacing.gutter,
+          8,
+          UniBookSpacing.gutter,
+          16,
+        ),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: UniBookButton(
+                label: 'Ở lại',
+                variant: UniBookButtonVariant.outline,
+                onPressed: () => Navigator.of(sheetCtx).pop(false),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: UniBookButton(
+                label: 'Đăng xuất',
+                variant: UniBookButtonVariant.destructive,
+                onPressed: () => Navigator.of(sheetCtx).pop(true),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed == true) {
+      onSignOut?.call();
+    }
   }
 }

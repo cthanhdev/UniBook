@@ -37,20 +37,23 @@ Future<void> openCampusMeetupPickerForThread(
     isReschedule: isReschedule,
     onConfirmMeetup: (safePoint, slot) async {
       final ctrl = ref.read(handoverControllerProvider(threadId).notifier);
-      if (isReschedule) {
-        await ctrl.rescheduleMeetup(
-          safePoint: safePoint,
-          scheduledAtLabel: slot,
-        );
-      } else {
-        await ctrl.proposeMeetup(
-          listingId: listingId,
-          courseCode: courseCode,
-          title: title,
-          priceLabel: priceLabel,
-          safePoint: safePoint,
-          scheduledAtLabel: slot,
-        );
+      final ok = isReschedule
+          ? await ctrl.rescheduleMeetup(
+              safePoint: safePoint,
+              scheduledAtLabel: slot,
+            )
+          : await ctrl.proposeMeetup(
+              listingId: listingId,
+              courseCode: courseCode,
+              title: title,
+              priceLabel: priceLabel,
+              safePoint: safePoint,
+              scheduledAtLabel: slot,
+            );
+      if (!ok) {
+        final msg =
+            ref.read(handoverControllerProvider(threadId)).feedbackMessage;
+        throw StateError(msg ?? 'Không thể xác nhận lịch hẹn. Vui lòng thử lại.');
       }
     },
   );

@@ -112,6 +112,7 @@ class MockHandoverRepository implements HandoverRepository {
     required CampusSafePoint safePoint,
     required String scheduledAtLabel,
     bool asSellerView = false,
+    String? idempotencyKey,
   }) {
     return runMockCall(
       readEnv(),
@@ -145,6 +146,7 @@ class MockHandoverRepository implements HandoverRepository {
     required MeetupStatus nextStatus,
     CampusSafePoint? rescheduledPoint,
     String? rescheduledTimeLabel,
+    String? idempotencyKey,
   }) {
     return runMockCall(
       readEnv(),
@@ -171,6 +173,7 @@ class MockHandoverRepository implements HandoverRepository {
   Future<MeetupCardData> pingMeetupDelay({
     required String meetupId,
     int delayMinutes = 10,
+    String? idempotencyKey,
   }) {
     return runMockCall(
       readEnv(),
@@ -194,6 +197,7 @@ class MockHandoverRepository implements HandoverRepository {
   Future<MeetupCardData> cancelConfirmedMeetup({
     required String meetupId,
     String? reason,
+    String? idempotencyKey,
   }) {
     return runMockCall(
       readEnv(),
@@ -215,6 +219,7 @@ class MockHandoverRepository implements HandoverRepository {
   Future<MeetupCardData> reportNoShow({
     required String meetupId,
     required int waitedMinutes,
+    String? idempotencyKey,
   }) {
     return runMockCall(
       readEnv(),
@@ -260,6 +265,7 @@ class MockHandoverRepository implements HandoverRepository {
     required int priceVnd,
     required String dormAddress,
     required String carrierName,
+    String? idempotencyKey,
   }) {
     return runMockCall(
       readEnv(),
@@ -305,7 +311,10 @@ class MockHandoverRepository implements HandoverRepository {
 
   /// MOCK-API [M-HAND-04]: Free 100% cancel before shipper pickup (`06-09`, `RB-08`).
   @override
-  Future<CodOrderCardData> cancelCodRequest({required String orderId}) {
+  Future<CodOrderCardData> cancelCodRequest({
+    required String orderId,
+    String? idempotencyKey,
+  }) {
     return runMockCall(
       readEnv(),
       () async {
@@ -363,6 +372,7 @@ class MockHandoverRepository implements HandoverRepository {
     required CodRejectReason reason,
     required List<PickedHandoverEvidencePhoto> evidencePhotos,
     String? note,
+    String? idempotencyKey,
   }) {
     return runMockCall(
       readEnv(),
@@ -408,6 +418,7 @@ class MockHandoverRepository implements HandoverRepository {
     required String threadId,
     required bool isCod,
     required bool checklistAccepted,
+    String? idempotencyKey,
   }) {
     return runMockCall(
       readEnv(),
@@ -433,8 +444,9 @@ class MockHandoverRepository implements HandoverRepository {
   /// Xem hợp đồng nối BE thật tại: docs/api/FE-MOCK-TO-BE-CONTRACT.md#m-prof-03
   @override
   Future<SubmittedReviewResult> submitTransactionReview(
-    TransactionReviewPayload payload,
-  ) {
+    TransactionReviewPayload payload, {
+    String? idempotencyKey,
+  }) {
     return runMockCall(
       readEnv(),
       () async {

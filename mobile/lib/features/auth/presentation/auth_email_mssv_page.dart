@@ -109,12 +109,46 @@ class AuthEmailMssvPage extends StatefulWidget {
 class _AuthEmailMssvPageState extends State<AuthEmailMssvPage> {
   late final TextEditingController _emailController;
   late final TextEditingController _mssvController;
+  late final FocusNode _emailFocusNode;
+  late final FocusNode _mssvFocusNode;
+  final GlobalKey _emailFieldKey = GlobalKey();
+  final GlobalKey _mssvFieldKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
     _emailController = TextEditingController(text: widget.email);
     _mssvController = TextEditingController(text: widget.mssv);
+    _emailFocusNode = FocusNode();
+    _mssvFocusNode = FocusNode();
+  }
+
+  void _scrollToFirstError(GlobalKey fieldKey) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = fieldKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: UniBookMotionTokens.fadeQuick,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        );
+      }
+    });
+  }
+
+  void _handleSubmitPressed() {
+    widget.onSubmit();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.emailError != null && widget.emailError!.isNotEmpty) {
+        _scrollToFirstError(_emailFieldKey);
+        _emailFocusNode.requestFocus();
+      } else if (widget.mssvError != null && widget.mssvError!.isNotEmpty) {
+        _scrollToFirstError(_mssvFieldKey);
+        _mssvFocusNode.requestFocus();
+      }
+    });
   }
 
   @override
@@ -138,6 +172,8 @@ class _AuthEmailMssvPageState extends State<AuthEmailMssvPage> {
   void dispose() {
     _emailController.dispose();
     _mssvController.dispose();
+    _emailFocusNode.dispose();
+    _mssvFocusNode.dispose();
     super.dispose();
   }
 
@@ -213,7 +249,7 @@ class _AuthEmailMssvPageState extends State<AuthEmailMssvPage> {
                   : 'Gửi mã xác minh (OTP)',
               trailingIcon: 'arrow_forward',
               isLoading: widget.isSubmitting,
-              onPressed: widget.onSubmit,
+              onPressed: _handleSubmitPressed,
             ),
             const SizedBox(height: 4),
             Center(
@@ -362,10 +398,13 @@ class _AuthEmailMssvPageState extends State<AuthEmailMssvPage> {
                       const SizedBox(height: 14),
 
                       // Field 2: Student Email (.edu.vn)
-                      UniBookTextField(
-                        key: const ValueKey<String>('auth_email_field'),
-                        label: 'Email sinh viên (.edu.vn)',
-                        controller: _emailController,
+                      KeyedSubtree(
+                        key: _emailFieldKey,
+                        child: UniBookTextField(
+                          key: const ValueKey<String>('auth_email_field'),
+                          label: 'Email sinh viên (.edu.vn)',
+                          controller: _emailController,
+                          focusNode: _emailFocusNode,
                         hintText: 'ten.sv@$domainHint',
                         helperText: hasEmailError
                             ? null
@@ -418,13 +457,17 @@ class _AuthEmailMssvPageState extends State<AuthEmailMssvPage> {
                         onChanged: widget.onEmailChanged,
                         onBlur: widget.onEmailBlur,
                       ),
+                      ),
                       const SizedBox(height: 14),
 
                       // Field 3: MSSV
-                      UniBookTextField(
-                        key: const ValueKey<String>('auth_mssv_field'),
-                        label: 'Mã số sinh viên (MSSV)',
-                        controller: _mssvController,
+                      KeyedSubtree(
+                        key: _mssvFieldKey,
+                        child: UniBookTextField(
+                          key: const ValueKey<String>('auth_mssv_field'),
+                          label: 'Mã số sinh viên (MSSV)',
+                          controller: _mssvController,
+                          focusNode: _mssvFocusNode,
                         hintText: 'VD: 2210482',
                         errorText: widget.mssvError,
                         prefixIconName: 'badge',
@@ -448,6 +491,7 @@ class _AuthEmailMssvPageState extends State<AuthEmailMssvPage> {
                         onChanged: widget.onMssvChanged,
                         onBlur: widget.onMssvBlur,
                         onSubmitted: (_) => widget.onSubmit(),
+                      ),
                       ),
 
                       if (widget.draftSavedAt != null) ...<Widget>[

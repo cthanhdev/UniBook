@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../discovery/presentation/discovery_providers.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import '../../splash/presentation/splash_providers.dart';
 import '../domain/auth_repository.dart';
@@ -246,6 +247,11 @@ class VerifiedSelectCoursesHost extends ConsumerWidget {
     Future<void> completeAndGoHome() async {
       final saved = await controller.saveSelectedCourses();
       if (!context.mounted || !saved) return;
+      final selectedCourses =
+          ref.read(authFlowControllerProvider).selectedCourseCodes;
+      ref
+          .read(discoveryControllerProvider.notifier)
+          .syncCoursesFromAuth(selectedCourses);
       ref.read(sessionBootstrapControllerProvider.notifier).markStudentVerified(
             campusName: student.universityName,
           );
@@ -253,6 +259,13 @@ class VerifiedSelectCoursesHost extends ConsumerWidget {
     }
 
     void deferAndGoHome() {
+      final selectedCourses =
+          ref.read(authFlowControllerProvider).selectedCourseCodes;
+      if (selectedCourses.isNotEmpty) {
+        ref
+            .read(discoveryControllerProvider.notifier)
+            .syncCoursesFromAuth(selectedCourses);
+      }
       ref.read(sessionBootstrapControllerProvider.notifier).markStudentVerified(
             campusName: student.universityName,
           );

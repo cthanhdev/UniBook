@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../auth/presentation/auth_providers.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
+import '../../splash/presentation/splash_providers.dart';
 import 'app_settings_campus_page.dart';
 import 'notifications_center_page.dart';
 import 'security_sessions_privacy_page.dart';
@@ -32,6 +33,8 @@ class NotificationsCenterHost extends ConsumerWidget {
       filterTab: state.filterTab,
       initialShowActivityLog: initialShowActivityLog,
       errorMessage: state.errorMessage,
+      onRetry: ctrl.load,
+      onMarkNotificationRead: ctrl.markAsRead,
       onBack: () =>
           context.canPop() ? context.pop() : context.go(AppRoutes.home),
       onFilterChanged: ctrl.setFilterTab,
@@ -52,9 +55,22 @@ class AppSettingsHost extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(appSettingsControllerProvider);
     final ctrl = ref.read(appSettingsControllerProvider.notifier);
+    final authState = ref.watch(authFlowControllerProvider);
+    final mssv =
+        authState.mssv.trim().isNotEmpty ? authState.mssv.trim() : '2210482';
 
     return AppSettingsCampusPage(
       prefs: state.prefs,
+      isLoading: state.isLoading,
+      errorMessage: state.errorMessage,
+      studentMetaLabel: 'K22 Khoa KH&KT Máy tính • MSSV $mssv',
+      onRetry: ctrl.load,
+      onSignOut: () {
+        ref
+            .read(sessionBootstrapControllerProvider.notifier)
+            .signOutToWelcome();
+        context.go(AppRoutes.welcome);
+      },
       onBack: () =>
           context.canPop() ? context.pop() : context.go(AppRoutes.home),
       onSwitchCampus: (id, name) =>

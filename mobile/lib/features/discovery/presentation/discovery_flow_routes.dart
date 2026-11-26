@@ -304,11 +304,14 @@ class NextSemesterHost extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(discoveryControllerProvider);
+    final controller = ref.read(discoveryControllerProvider.notifier);
 
     return NextSemesterRecommendationsPage(
       selectedCourseCodes: state.settings.courseCodes,
       courseGroups: state.courseGroups,
       bottomReserve: bottomReserve,
+      isOffline: state.isOffline,
+      onRetryOffline: controller.loadRecommendations,
       onOpenCourseSettings: () => context.push(AppRoutes.nextSemesterCourses),
       onBrowseAllBooks: onBrowseAllBooks,
       onListingTap: (item) => context.push(AppRoutes.bookDetailFor(item.id)),

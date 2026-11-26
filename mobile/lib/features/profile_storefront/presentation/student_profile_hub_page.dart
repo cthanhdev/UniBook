@@ -202,9 +202,11 @@ class StudentProfileHubPage extends StatelessWidget {
         // 3-Column Quick Stats.
         _buildQuickStatsRow(context, tokens, text, data),
         const SizedBox(height: 12),
-        if (isNewMemberEmpty)
-          _buildNewMemberEmptyCard(context, tokens, text)
-        else ...<Widget>[
+        if (isNewMemberEmpty) ...<Widget>[
+          _buildNewMemberEmptyCard(context, tokens, text),
+          const SizedBox(height: 12),
+          _buildMenuCard(context, tokens, text, data),
+        ] else ...<Widget>[
           if (!isOffline && data.featuredListingTitle != null) ...<Widget>[
             _buildCompactStorefrontPreview(context, tokens, text, data),
             const SizedBox(height: 12),

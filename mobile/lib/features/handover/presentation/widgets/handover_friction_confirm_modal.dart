@@ -223,6 +223,16 @@ class _HandoverFrictionConfirmModalState
               const SizedBox(height: 6),
             ],
             const SizedBox(height: 8),
+            if (!_allChecked) ...<Widget>[
+              Text(
+                'Vui lòng tích đủ 3 mục kiểm tra ở trên để mở khóa nút xác nhận.',
+                textAlign: TextAlign.center,
+                style: text.captionTimestamp.copyWith(
+                  color: tokens.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 6),
+            ],
             UniBookButton(
               key: const ValueKey<String>('friction_confirm_submit_button'),
               label: _submitting

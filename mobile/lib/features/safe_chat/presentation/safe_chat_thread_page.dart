@@ -615,7 +615,7 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
                   label: 'Hẹn tại trường',
                   leadingIconName: 'school',
                   selected: false,
-                  onTap: widget.onOpenMeetupPicker ?? widget.onOpenSwapSheet,
+                  onTap: widget.onOpenMeetupPicker,
                 ),
                 const SizedBox(width: 8),
                 UniBookFilterChip(
@@ -623,7 +623,7 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
                   label: 'Giao COD đồng kiểm',
                   leadingIconName: 'local_shipping',
                   selected: false,
-                  onTap: widget.onOpenCodSetup ?? widget.onOpenSwapSheet,
+                  onTap: widget.onOpenCodSetup,
                 ),
                 const SizedBox(width: 8),
                 UniBookFilterChip(

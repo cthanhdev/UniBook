@@ -281,7 +281,10 @@ class MockListingWizardRepository implements ListingWizardRepository {
   /// MOCK-API [M-LIST-03]: Giả lập POST /api/v1/listings kèm `Idempotency-Key` (`05-03`).
   /// Xem hợp đồng nối BE thật tại: docs/api/FE-MOCK-TO-BE-CONTRACT.md#m-list-03
   @override
-  Future<PublishListingResult> publishListing(ListingWizardDraft draft) {
+  Future<PublishListingResult> publishListing(
+    ListingWizardDraft draft, {
+    String? idempotencyKey,
+  }) {
     return runMockCall(
       _readEnv(),
       () async {
@@ -350,7 +353,10 @@ class MockListingWizardRepository implements ListingWizardRepository {
   /// MOCK-API [M-LIST-04]: Giả lập POST /api/v1/listings/{id}/relist (`05-10`).
   /// Xem hợp đồng nối BE thật tại: docs/api/FE-MOCK-TO-BE-CONTRACT.md#m-list-04
   @override
-  Future<MyListingEntry> reopenListing(String listingId) {
+  Future<MyListingEntry> reopenListing(
+    String listingId, {
+    String? idempotencyKey,
+  }) {
     return runMockCall(
       _readEnv(),
       () async {

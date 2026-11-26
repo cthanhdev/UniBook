@@ -151,6 +151,17 @@ class NotificationsController extends Notifier<NotificationsState> {
     if (!ref.mounted) return;
     state = state.copyWith(items: restored);
   }
+
+  /// Marks a single notification as read when opened (`08-01`).
+  void markAsRead(String notificationId) {
+    state = state.copyWith(
+      items: state.items
+          .map(
+            (n) => n.id == notificationId ? n.copyWith(isRead: true) : n,
+          )
+          .toList(growable: false),
+    );
+  }
 }
 
 /// Global provider driving `08-01` & `UniBookTopBar.home(hasUnreadNotifications)`.

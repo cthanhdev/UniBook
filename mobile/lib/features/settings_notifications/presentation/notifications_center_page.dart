@@ -17,6 +17,8 @@ class NotificationsCenterPage extends StatefulWidget {
     required this.filterTab,
     this.initialShowActivityLog = false,
     this.errorMessage,
+    this.onRetry,
+    this.onMarkNotificationRead,
     required this.onBack,
     required this.onFilterChanged,
     required this.onMarkAllRead,
@@ -32,6 +34,8 @@ class NotificationsCenterPage extends StatefulWidget {
   final NotificationFilterTab filterTab;
   final bool initialShowActivityLog;
   final String? errorMessage;
+  final VoidCallback? onRetry;
+  final ValueChanged<String>? onMarkNotificationRead;
   final VoidCallback onBack;
   final ValueChanged<NotificationFilterTab> onFilterChanged;
   final Future<bool> Function() onMarkAllRead;
@@ -110,13 +114,40 @@ class _NotificationsCenterPageState extends State<NotificationsCenterPage> {
             ],
           ),
           const SizedBox(height: 12),
+          if (widget.errorMessage != null) ...<Widget>[
+            UniBookAlertBanner.offline(
+              message: widget.errorMessage!,
+              retryLabel: widget.onRetry != null ? 'Thử lại' : 'Đóng',
+              onRetry: widget.onRetry ?? () {},
+            ),
+            const SizedBox(height: 12),
+          ],
           if (_showActivityLog) ...<Widget>[
             Text(
-              'Nhật ký thao tác gần đây (Audit Trail • RB-10)',
+              'Nhật ký thao tác gần đây',
               style: text.cardTitle.tabularNums,
             ),
             const SizedBox(height: 10),
-            for (final log in widget.logs) ...<Widget>[
+            if (widget.isLoading)
+              const Column(
+                children: <Widget>[
+                  UniBookSkeletonBox(height: 72, borderRadius: 16),
+                  SizedBox(height: 10),
+                  UniBookSkeletonBox(height: 72, borderRadius: 16),
+                ],
+              )
+            else if (widget.logs.isEmpty)
+              UniBookEmptyState(
+                key: const ValueKey<String>('activity_log_empty_state'),
+                iconName: 'history',
+                headline: 'Chưa có nhật ký hoạt động',
+                body:
+                    'Các thao tác đăng sách, lịch hẹn và bảo mật tài khoản sẽ được ghi nhận tại đây.',
+                primaryLabel: 'Khám phá giáo trình ngay',
+                onPrimaryPressed: widget.onExplorePressed,
+              )
+            else
+              for (final log in widget.logs) ...<Widget>[
               InkWell(
                 key: ValueKey<String>('audit_log_${log.id}'),
                 borderRadius: UniBookRadius.cardBorderRadius,
@@ -240,7 +271,10 @@ class _NotificationsCenterPageState extends State<NotificationsCenterPage> {
     return InkWell(
       key: ValueKey<String>('notification_card_${item.id}'),
       borderRadius: UniBookRadius.cardBorderRadius,
-      onTap: () => widget.onOpenDeepLink(item.deepLinkRoute),
+      onTap: () {
+        widget.onMarkNotificationRead?.call(item.id);
+        widget.onOpenDeepLink(item.deepLinkRoute);
+      },
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(

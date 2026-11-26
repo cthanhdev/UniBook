@@ -15,6 +15,7 @@ class MyDraftsAndSoldPage extends StatelessWidget {
     required this.soldEntries,
     required this.isLoading,
     this.errorMessage,
+    this.onRetry,
     required this.onBack,
     required this.onCreateNew,
     required this.onSelectTab,
@@ -30,6 +31,7 @@ class MyDraftsAndSoldPage extends StatelessWidget {
   final bool isLoading;
   final String? errorMessage;
 
+  final VoidCallback? onRetry;
   final VoidCallback onBack;
   final VoidCallback onCreateNew;
   final ValueChanged<int> onSelectTab;
@@ -124,8 +126,8 @@ class MyDraftsAndSoldPage extends StatelessWidget {
           if (errorMessage != null) ...<Widget>[
             UniBookAlertBanner.offline(
               message: errorMessage!,
-              retryLabel: 'Đóng',
-              onRetry: () {},
+              retryLabel: onRetry != null ? 'Thử lại' : 'Đóng',
+              onRetry: onRetry ?? () {},
             ),
             const SizedBox(height: 10),
           ],

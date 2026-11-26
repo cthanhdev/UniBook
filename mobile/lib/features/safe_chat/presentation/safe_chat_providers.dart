@@ -163,7 +163,7 @@ class InboxController extends Notifier<InboxState> {
         threads: res.threads,
         errorMessage: null,
       );
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, errorMessage: e.message);
     }
@@ -277,6 +277,12 @@ class ChatThreadController extends Notifier<ChatThreadState> {
         isOffline: true,
         errorMessage: e.message,
       );
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: e.message,
+      );
     }
   }
 
@@ -350,6 +356,9 @@ class ChatThreadController extends Notifier<ChatThreadState> {
     } on OfflineException catch (e) {
       if (!ref.mounted) return;
       state = state.copyWith(isOffline: true, lastActionFeedback: e.message);
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(lastActionFeedback: e.message);
     }
   }
 

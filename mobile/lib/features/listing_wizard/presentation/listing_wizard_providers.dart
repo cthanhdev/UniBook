@@ -566,6 +566,16 @@ class ListingWizardController extends Notifier<ListingWizardState> {
         fallbackBannerMessage: e.message,
       );
       return false;
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return false;
+      _saveFallbackDraftToStore(isOffline: true);
+      state = state.copyWith(
+        isUploading: false,
+        uploadProgress: null,
+        isOfflineOrTimeoutFallback: true,
+        fallbackBannerMessage: e.message,
+      );
+      return false;
     }
   }
 
@@ -705,7 +715,7 @@ class MyDraftsAndSoldController extends Notifier<MyDraftsAndSoldState> {
         entries: fetched,
         errorMessage: null,
       );
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, errorMessage: e.message);
     }
@@ -753,7 +763,7 @@ class MyDraftsAndSoldController extends Notifier<MyDraftsAndSoldState> {
           .toList(growable: false);
       state = state.copyWith(entries: next, errorMessage: null);
       return true;
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return false;
       state = state.copyWith(errorMessage: e.message);
       return false;

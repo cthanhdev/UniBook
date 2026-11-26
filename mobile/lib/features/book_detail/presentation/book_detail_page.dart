@@ -314,29 +314,45 @@ class _BookDetailPageState extends State<BookDetailPage>
               onPressed: null,
             )
           : isOffline
-              ? Row(
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Expanded(
-                      child: UniBookButton(
-                        key: const ValueKey<String>(
-                          'book_offline_reconnect_button',
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'Cần kết nối mạng để mở chat với người bán.',
+                        textAlign: TextAlign.center,
+                        style: context.uniText.captionTimestamp.copyWith(
+                          color: tokens.textSecondary,
                         ),
-                        label: 'Thử kết nối lại',
-                        leadingIcon: 'sync',
-                        variant: UniBookButtonVariant.outline,
-                        onPressed: widget.onRetryLoad,
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: UniBookButton(
-                        key: const ValueKey<String>(
-                          'book_offline_chat_disabled',
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: UniBookButton(
+                            key: const ValueKey<String>(
+                              'book_offline_reconnect_button',
+                            ),
+                            label: 'Thử kết nối lại',
+                            leadingIcon: 'sync',
+                            variant: UniBookButtonVariant.outline,
+                            onPressed: widget.onRetryLoad,
+                          ),
                         ),
-                        label: 'Liên hệ qua Chat',
-                        leadingIcon: 'chat_bubble_outline',
-                        onPressed: null,
-                      ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: UniBookButton(
+                            key: const ValueKey<String>(
+                              'book_offline_chat_disabled',
+                            ),
+                            label: 'Liên hệ qua Chat',
+                            leadingIcon: 'chat_bubble_outline',
+                            onPressed: null,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 )

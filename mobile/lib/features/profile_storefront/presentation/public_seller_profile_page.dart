@@ -76,7 +76,7 @@ class PublicSellerProfilePage extends StatelessWidget {
                     ),
                     alignment: Alignment.center,
                     child: UniBookIcon(
-                      'image_search',
+                      'flag',
                       size: 20,
                       color: tokens.alert.text,
                     ),

@@ -231,6 +231,7 @@ class MockSafeChatRepository implements SafeChatRepository {
     required String clientMessageId,
     required String text,
     bool enableAutoReply = true,
+    String? idempotencyKey,
   }) async {
     final env = readEnv();
     if (env.simulateOffline) {
@@ -368,6 +369,7 @@ class MockSafeChatRepository implements SafeChatRepository {
     required int deltaVnd,
     String? note,
     bool simulateConflict409 = false,
+    String? idempotencyKey,
   }) {
     return runMockCall(
       readEnv(),
@@ -420,6 +422,7 @@ class MockSafeChatRepository implements SafeChatRepository {
     required SwapProposalStatus nextStatus,
     int? counterDeltaVnd,
     bool simulateConflict409 = false,
+    String? idempotencyKey,
   }) {
     return runMockCall(
       readEnv(),

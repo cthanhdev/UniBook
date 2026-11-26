@@ -122,6 +122,15 @@ class BlockedAccountsController extends Notifier<BlockedAccountsState> {
       state = state.copyWith(errorMessage: e.message);
     }
   }
+
+  /// Restores a recently unblocked account during the 8s Undo window (`RB-02`).
+  void restoreBlocked(BlockedAccountEntry entry) {
+    if (state.items.any((e) => e.userId == entry.userId)) return;
+    state = state.copyWith(
+      items: <BlockedAccountEntry>[entry, ...state.items],
+      errorMessage: null,
+    );
+  }
 }
 
 /// Provider driving `08-03` Safety Center (`M-SAFE-03`).

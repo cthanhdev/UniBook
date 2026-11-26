@@ -17,6 +17,7 @@ class MyStorefrontPage extends StatelessWidget {
     required this.isLoading,
     this.errorMessage,
     this.conflictBannerMessage,
+    this.onRetry,
     required this.onBack,
     required this.onCreateNew,
     required this.onSelectTab,
@@ -38,6 +39,7 @@ class MyStorefrontPage extends StatelessWidget {
   final String? errorMessage;
   final String? conflictBannerMessage;
 
+  final VoidCallback? onRetry;
   final VoidCallback onBack;
   final VoidCallback onCreateNew;
   final ValueChanged<StorefrontTab> onSelectTab;
@@ -312,8 +314,8 @@ class MyStorefrontPage extends StatelessWidget {
           if (errorMessage != null) ...<Widget>[
             UniBookAlertBanner.offline(
               message: errorMessage!,
-              retryLabel: 'Đóng',
-              onRetry: () {},
+              retryLabel: onRetry != null ? 'Thử lại' : 'Đóng',
+              onRetry: onRetry ?? () {},
             ),
             const SizedBox(height: 12),
           ],
@@ -526,8 +528,14 @@ class MyStorefrontPage extends StatelessWidget {
             const SizedBox(width: 8),
             UniBookSpringPressable(
               key: ValueKey<String>('relist_button_${item.id}'),
-              onTap: () {
-                onMarkSold(listingId: item.id, sold: false);
+              onTap: () async {
+                final ok = await onMarkSold(listingId: item.id, sold: false);
+                if (!ok || !context.mounted) return;
+                UniBookUndoSnackbar.show(
+                  context,
+                  message: 'Đã mở bán lại "${item.title}"',
+                  onUndo: () => onMarkSold(listingId: item.id, sold: true),
+                );
               },
               child: Container(
                 constraints: const BoxConstraints(
@@ -573,8 +581,14 @@ class MyStorefrontPage extends StatelessWidget {
                 leadingIcon: 'restore_from_trash',
                 variant: UniBookButtonVariant.secondary,
                 height: UniBookSpacing.minVisualTarget,
-                onPressed: () {
-                  onRestoreFromTrash(item.id);
+                onPressed: () async {
+                  final ok = await onRestoreFromTrash(item.id);
+                  if (!ok || !context.mounted) return;
+                  UniBookUndoSnackbar.show(
+                    context,
+                    message: 'Đã khôi phục "${item.courseCode}" về Gian hàng',
+                    onUndo: () => onSoftDelete(item.id),
+                  );
                 },
               ),
             ),

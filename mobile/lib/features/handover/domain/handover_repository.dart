@@ -264,6 +264,7 @@ abstract interface class HandoverRepository {
     required CampusSafePoint safePoint,
     required String scheduledAtLabel,
     bool asSellerView = false,
+    String? idempotencyKey,
   });
 
   /// Seller/Buyer responds to a proposed meetup (`06-05`, `06-11`, `M-HAND-02`).
@@ -272,24 +273,28 @@ abstract interface class HandoverRepository {
     required MeetupStatus nextStatus,
     CampusSafePoint? rescheduledPoint,
     String? rescheduledTimeLabel,
+    String? idempotencyKey,
   });
 
   /// Quick ~10 min delay ping (`06-14`, `M-HAND-03`).
   Future<MeetupCardData> pingMeetupDelay({
     required String meetupId,
     int delayMinutes = 10,
+    String? idempotencyKey,
   });
 
   /// Cancels confirmed meetup and atomically restores listing to ACTIVE (`RB-05`, `M-HAND-03`).
   Future<MeetupCardData> cancelConfirmedMeetup({
     required String meetupId,
     String? reason,
+    String? idempotencyKey,
   });
 
   /// Reports No-show (valid only when [waitedMinutes] >= 20) and unlocks listing (`06-14`, `M-HAND-03`).
   Future<MeetupCardData> reportNoShow({
     required String meetupId,
     required int waitedMinutes,
+    String? idempotencyKey,
   });
 
   /// Loads any active Co-Inspection COD shipment associated with [threadId].
@@ -304,10 +309,14 @@ abstract interface class HandoverRepository {
     required int priceVnd,
     required String dormAddress,
     required String carrierName,
+    String? idempotencyKey,
   });
 
   /// Free 100% cancel before shipper pickup (`06-09`, `RB-08`, `M-HAND-04`).
-  Future<CodOrderCardData> cancelCodRequest({required String orderId});
+  Future<CodOrderCardData> cancelCodRequest({
+    required String orderId,
+    String? idempotencyKey,
+  });
 
   /// Fetches/simulates COD tracking progression (`06-10`, `M-HAND-05`).
   Future<CodOrderCardData?> refreshCodTracking({
@@ -322,6 +331,7 @@ abstract interface class HandoverRepository {
     required CodRejectReason reason,
     required List<PickedHandoverEvidencePhoto> evidencePhotos,
     String? note,
+    String? idempotencyKey,
   });
 
   /// Completes Tier 3 friction handover confirmation (`06-16`, `M-HAND-06`).
@@ -330,12 +340,14 @@ abstract interface class HandoverRepository {
     required String threadId,
     required bool isCod,
     required bool checklistAccepted,
+    String? idempotencyKey,
   });
 
   /// Submits 1-5★ two-way review (`07-03`, `06-11`, `M-PROF-03`) with anti-duplicate protection.
   Future<SubmittedReviewResult> submitTransactionReview(
-    TransactionReviewPayload payload,
-  );
+    TransactionReviewPayload payload, {
+    String? idempotencyKey,
+  });
 }
 
 const Object _unset = Object();
