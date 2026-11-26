@@ -49,6 +49,10 @@ class ListingWizardPage extends StatefulWidget {
     required this.onContinueInBackground,
     required this.onRetryUpload,
     required this.onSaveOfflineDraft,
+    this.pendingResumeDraft,
+    this.onAcceptResumeDraft,
+    this.onDismissResumeDraft,
+    this.onSaveDraftOnExit,
   });
 
   final int step;
@@ -62,6 +66,10 @@ class ListingWizardPage extends StatefulWidget {
   final bool isOfflineOrTimeoutFallback;
   final String? fallbackBannerMessage;
   final bool isRunningInBackground;
+  final ListingWizardDraft? pendingResumeDraft;
+  final VoidCallback? onAcceptResumeDraft;
+  final VoidCallback? onDismissResumeDraft;
+  final VoidCallback? onSaveDraftOnExit;
 
   final VoidCallback onClose;
   final VoidCallback onBackToStep1;
@@ -221,9 +229,24 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
     }
 
     final isStep2 = widget.step == 2;
-    return Stack(
-      children: <Widget>[
-        UniBookScaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (widget.isUploading && !widget.isRunningInBackground) {
+          widget.onCancelUpload();
+          return;
+        }
+        if (isStep2) {
+          widget.onBackToStep1();
+          return;
+        }
+        widget.onSaveDraftOnExit?.call();
+        widget.onClose();
+      },
+      child: Stack(
+        children: <Widget>[
+          UniBookScaffold(
           ambientGlow: true,
           topBar: UniBookTopBar.subpage(
             title: isStep2 ? 'Chi tiết tình trạng' : 'Đăng sách mới',
@@ -266,6 +289,7 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
             onContinueInBackground: widget.onContinueInBackground,
           ),
       ],
+    ),
     );
   }
 
@@ -349,6 +373,22 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (widget.pendingResumeDraft != null) ...<Widget>[
+            UniBookAlertBanner.infoRetention(
+              key: const ValueKey<String>('wizard_resume_draft_banner'),
+              title:
+                  'Khôi phục bản nháp ${widget.pendingResumeDraft!.courseCode}?',
+              message: widget.pendingResumeDraft!.updatedAt != null
+                  ? 'Lưu gần nhất lúc ${widget.pendingResumeDraft!.updatedAt!.hour.toString().padLeft(2, '0')}:${widget.pendingResumeDraft!.updatedAt!.minute.toString().padLeft(2, '0')}.'
+                  : 'Bạn có một bản nháp tin đăng chưa hoàn tất trên máy.',
+              action: UniBookBannerAction(
+                label: 'Tiếp tục bản nháp',
+                onPressed: widget.onAcceptResumeDraft ?? () {},
+              ),
+              onDismiss: widget.onDismissResumeDraft,
+            ),
+            const SizedBox(height: 12),
+          ],
           if (widget.isRunningInBackground && widget.isUploading) ...<Widget>[
             UniBookAlertBanner.infoRetention(
               key: const ValueKey<String>('wizard_background_upload_banner'),

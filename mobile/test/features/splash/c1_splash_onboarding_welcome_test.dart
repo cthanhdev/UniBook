@@ -513,7 +513,7 @@ void main() {
         // Enter Guest Read-Only -> /home.
         await tester.tap(find.text('Xem thử giáo trình (Chỉ đọc)'));
         await tester.pumpAndSettle();
-        expect(find.byType(HomePlaceholderPage), findsOneWidget);
+        expect(find.byType(UniBookHomeShell), findsOneWidget);
         expect(find.text('Guest Read-Only'), findsOneWidget);
         expect(
           find.byKey(const ValueKey<String>('home_explore_scroll_view')),
@@ -561,7 +561,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 950));
         await tester.pumpAndSettle();
 
-        expect(find.byType(HomePlaceholderPage), findsOneWidget);
+        expect(find.byType(UniBookHomeShell), findsOneWidget);
         expect(find.text('Verified Student'), findsOneWidget);
         expect(
           find.byKey(const ValueKey<String>('home_explore_scroll_view')),

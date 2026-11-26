@@ -7,6 +7,7 @@ import '../../../core/core.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../listing_wizard/presentation/listing_wizard_providers.dart';
+import '../../safe_chat/presentation/safe_chat_providers.dart';
 import '../../splash/domain/session_bootstrap_repository.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import '../../splash/presentation/splash_providers.dart';
@@ -180,7 +181,13 @@ class PublicSellerProfileHost extends ConsumerWidget {
           ),
         ),
         onOpenListing: (id) => context.push(AppRoutes.bookDetailFor(id)),
-        onChatListing: (id) => context.push(AppRoutes.bookDetailFor(id)),
+        onChatListing: (id) {
+          final inboxThreads = ref.read(inboxControllerProvider).threads;
+          final matched = inboxThreads.where((t) => t.listingId == id);
+          final threadId =
+              matched.isNotEmpty ? matched.first.threadId : 'th-co2003-01';
+          context.push(AppRoutes.chatThreadFor(threadId));
+        },
         onOpenAllReviews: () => context.push(
           AppRoutes.sellerReviewsFor(profile.sellerId),
         ),

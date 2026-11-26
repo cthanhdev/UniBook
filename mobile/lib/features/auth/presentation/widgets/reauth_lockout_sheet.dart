@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/core.dart';
+import '../auth_providers.dart';
 import 'otp_pin_input.dart';
 
 /// Formats [totalSeconds] as `MM:SS` for `tabularNums` OTP & lockout timers.
@@ -69,10 +71,11 @@ class ReauthLockoutSheet extends StatefulWidget {
     final isLocked = lockoutSeconds > 0;
     return UniBookBottomSheet.show<void>(
       context: context,
+      scrollable: true,
       title: isLocked ? 'Tạm khóa xác thực OTP' : 'Phiên đã hết hạn',
       subtitle: isLocked
-          ? 'SEC-03 • Bảo vệ sau 5 lần nhập sai'
-          : 'FLOW-11 • Bảo toàn dữ liệu form',
+          ? 'Bảo vệ tài khoản sau 5 lần nhập sai'
+          : 'Dữ liệu form đang nhập đã được giữ lại',
       builder: (_) => ReauthLockoutSheet(
         email: email,
         draftSummary: draftSummary,
@@ -94,6 +97,8 @@ class _ReauthLockoutSheetState extends State<ReauthLockoutSheet> {
   String _otp = '';
   bool _submitting = false;
   String? _localError;
+  ProviderSubscription<AuthFlowState>? _authSub;
+  AuthFlowState? _liveAuthState;
 
   @override
   void initState() {
@@ -101,11 +106,42 @@ class _ReauthLockoutSheetState extends State<ReauthLockoutSheet> {
     _localError = widget.errorText;
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_authSub == null) {
+      try {
+        final container = ProviderScope.containerOf(context, listen: false);
+        _liveAuthState = container.read(authFlowControllerProvider);
+        _authSub = container.listen<AuthFlowState>(
+          authFlowControllerProvider,
+          (_, next) {
+            if (!mounted) return;
+            setState(() {
+              _liveAuthState = next;
+              if (next.otpError != null) {
+                _localError = next.otpError;
+              }
+            });
+          },
+        );
+      } on StateError {
+        // Standalone rendering without an enclosing ProviderScope.
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _authSub?.close();
+    super.dispose();
+  }
+
   Future<void> _handleConfirmReauth() async {
     if (_submitting || _otp.length < 6) {
       if (_otp.length < 6) {
         setState(() {
-          _localError = 'Vui lòng nhập đủ 6 chữ số OTP (gợi ý mock: 123456).';
+          _localError = 'Vui lòng nhập đủ 6 chữ số OTP đã gửi tới email .edu.vn.';
         });
       }
       return;
@@ -120,9 +156,11 @@ class _ReauthLockoutSheetState extends State<ReauthLockoutSheet> {
       Navigator.of(context).pop();
       return;
     }
+    final providerError = _liveAuthState?.otpError;
     setState(() {
       _submitting = false;
-      _localError = 'Mã OTP tái xác thực chưa đúng. Thử lại 123456.';
+      _localError = providerError ??
+          'Mã OTP tái xác thực chưa đúng. Vui lòng kiểm tra lại email .edu.vn.';
     });
   }
 
@@ -130,7 +168,11 @@ class _ReauthLockoutSheetState extends State<ReauthLockoutSheet> {
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final text = context.uniText;
-    final isLocked = widget.lockoutSeconds > 0;
+    final effectiveLockoutSeconds =
+        (_liveAuthState?.lockoutRemainingSeconds ?? 0) > 0
+            ? _liveAuthState!.lockoutRemainingSeconds
+            : widget.lockoutSeconds;
+    final isLocked = effectiveLockoutSeconds > 0;
 
     if (isLocked) {
       return Column(
@@ -167,7 +209,7 @@ class _ReauthLockoutSheetState extends State<ReauthLockoutSheet> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  formatMinutesSeconds(widget.lockoutSeconds),
+                  formatMinutesSeconds(effectiveLockoutSeconds),
                   style: text.displayHero.tabularNums.copyWith(
                     fontSize: 30,
                     color: tokens.alert.text,

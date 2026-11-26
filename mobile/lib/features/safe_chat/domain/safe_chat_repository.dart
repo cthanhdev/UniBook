@@ -98,6 +98,7 @@ enum SwapProposalStatus {
   pending,
   accepted,
   counterOffered,
+  rejected,
   withdrawn,
   expired24h,
   conflictUnavailable,

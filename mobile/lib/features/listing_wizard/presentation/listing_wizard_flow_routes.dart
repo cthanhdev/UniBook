@@ -67,8 +67,15 @@ class ListingWizardHost extends ConsumerWidget {
         isOfflineOrTimeoutFallback: state.isOfflineOrTimeoutFallback,
         fallbackBannerMessage: state.fallbackBannerMessage,
         isRunningInBackground: state.isRunningInBackground,
-        onClose: handleClose,
-      onBackToStep1: controller.goBackToStep1,
+        pendingResumeDraft: state.pendingResumeDraft,
+        onAcceptResumeDraft: controller.acceptPendingResumeDraft,
+        onDismissResumeDraft: controller.dismissPendingResumeDraft,
+        onSaveDraftOnExit: controller.saveDraftOnExit,
+        onClose: () {
+          controller.saveDraftOnExit();
+          handleClose();
+        },
+        onBackToStep1: controller.goBackToStep1,
       onPickPhoto: (isCover) => controller.pickPhoto(isCover: isCover),
       onRemovePhoto: controller.removePhoto,
       onModeChanged: controller.setMode,
@@ -89,7 +96,10 @@ class ListingWizardHost extends ConsumerWidget {
         handleSubmit();
       },
       onCancelUpload: controller.cancelUploadNow,
-      onContinueInBackground: controller.continueUploadInBackground,
+      onContinueInBackground: () {
+        controller.continueUploadInBackground();
+        handleClose();
+      },
       onRetryUpload: () {
         handleSubmit();
       },

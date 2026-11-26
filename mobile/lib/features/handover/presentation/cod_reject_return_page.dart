@@ -63,22 +63,46 @@ class _CodRejectReturnPageState extends State<CodRejectReturnPage> {
   Future<void> _submit() async {
     if (_photos.isEmpty) {
       setState(() {
-        _photoError = 'Vui lòng chụp ít nhất 1 ảnh đối chiếu tại chỗ trước khi hoàn hàng 0đ.';
+        _photoError =
+            'Vui lòng chụp ít nhất 1 ảnh đối chiếu tại chỗ trước khi hoàn hàng 0đ.';
         _shakeEpoch++;
       });
       return;
     }
-    setState(() => _submitting = true);
-    final res = await widget.onSubmitReject(
-      reason: _selectedReason,
-      evidencePhotos: List<PickedHandoverEvidencePhoto>.unmodifiable(_photos),
-      note: _noteController.text.trim(),
-    );
-    if (!mounted) return;
     setState(() {
-      _submitting = false;
-      _submittedResult = res;
+      _submitting = true;
+      _photoError = null;
     });
+    try {
+      final res = await widget.onSubmitReject(
+        reason: _selectedReason,
+        evidencePhotos: List<PickedHandoverEvidencePhoto>.unmodifiable(_photos),
+        note: _noteController.text.trim(),
+      );
+      if (!mounted) return;
+      setState(() {
+        _submittedResult = res;
+      });
+    } on AppApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _photoError = e.message;
+        _shakeEpoch++;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _photoError =
+            'Không thể gửi yêu cầu hoàn hàng 0đ lúc này. Vui lòng thử lại.';
+        _shakeEpoch++;
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+        });
+      }
+    }
   }
 
   @override

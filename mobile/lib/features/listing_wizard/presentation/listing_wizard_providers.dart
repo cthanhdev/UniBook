@@ -89,6 +89,7 @@ class ListingWizardState {
     this.isRunningInBackground = false,
     this.publishedResult,
     this.lastActionFeedback,
+    this.pendingResumeDraft,
   });
 
   /// Active wizard step (`1` or `2`).
@@ -130,6 +131,9 @@ class ListingWizardState {
   /// Transient action notice (`Hủy tải lên`, `Chạy nền`, `Lưu nháp`).
   final String? lastActionFeedback;
 
+  /// Most recent saved draft from [LocalListingDraftStore] offered for resume (`RB-07`).
+  final ListingWizardDraft? pendingResumeDraft;
+
   /// Returns an updated copy preserving omitted fields.
   ListingWizardState copyWith({
     int? step,
@@ -145,6 +149,7 @@ class ListingWizardState {
     bool? isRunningInBackground,
     Object? publishedResult = _unset,
     Object? lastActionFeedback = _unset,
+    Object? pendingResumeDraft = _unset,
   }) {
     return ListingWizardState(
       step: step ?? this.step,
@@ -172,6 +177,9 @@ class ListingWizardState {
       lastActionFeedback: lastActionFeedback == _unset
           ? this.lastActionFeedback
           : lastActionFeedback as String?,
+      pendingResumeDraft: pendingResumeDraft == _unset
+          ? this.pendingResumeDraft
+          : pendingResumeDraft as ListingWizardDraft?,
     );
   }
 }
@@ -185,7 +193,9 @@ class ListingWizardController extends Notifier<ListingWizardState> {
   @override
   ListingWizardState build() {
     Future<void>.microtask(() => loadPriceGuide('MT1005'));
+    final savedDrafts = ref.read(localListingDraftStoreProvider).loadDrafts();
     return ListingWizardState(
+      pendingResumeDraft: savedDrafts.isNotEmpty ? savedDrafts.first : null,
       draft: ListingWizardDraft(
         draftId: 'draft-active-wizard',
         title: 'Giáo trình Giải tích 2 — NXB ĐHQG',
@@ -200,6 +210,37 @@ class ListingWizardController extends Notifier<ListingWizardState> {
         ],
       ),
     );
+  }
+
+  /// Hydrates the wizard from [ListingWizardState.pendingResumeDraft] (`RB-07`).
+  void acceptPendingResumeDraft() {
+    final pending = state.pendingResumeDraft;
+    if (pending == null) return;
+    state = ListingWizardState(
+      step: 1,
+      draft: pending,
+      priceGuide: state.priceGuide,
+      lastActionFeedback: 'Đã khôi phục bản nháp ${pending.courseCode}.',
+    );
+    loadPriceGuide(pending.courseCode);
+  }
+
+  /// Dismisses the pending resume draft prompt without touching form inputs.
+  void dismissPendingResumeDraft() {
+    state = state.copyWith(pendingResumeDraft: null);
+  }
+
+  void _autosaveDraft() {
+    final d = state.draft;
+    if (d.title.trim().isEmpty && d.photos.isEmpty) return;
+    final saved = d.copyWith(updatedAt: DateTime.now());
+    ref.read(localListingDraftStoreProvider).saveDraft(saved);
+    state = state.copyWith(draft: saved);
+  }
+
+  /// Persists the active draft on unexpected exit or Back (`FLOW-06`, `RB-07`).
+  void saveDraftOnExit() {
+    _autosaveDraft();
   }
 
   /// Loads recommended student price range for [courseCode] (`M-LIST-01`).
@@ -227,6 +268,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
       draft: state.draft.copyWith(photos: nextPhotos),
       validationErrors: nextErrors,
     );
+    _autosaveDraft();
   }
 
   /// Removes a picked photo locally.
@@ -237,6 +279,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     state = state.copyWith(
       draft: state.draft.copyWith(photos: nextPhotos),
     );
+    _autosaveDraft();
   }
 
   /// Switches transaction mode (`sell` / `swap` / `freebie`, `05-01`/`05-07`).
@@ -255,6 +298,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
       ),
       validationErrors: nextErrors,
     );
+    _autosaveDraft();
   }
 
   /// Updates course code and refreshes `M-LIST-01` price guidance.
@@ -266,6 +310,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
       draft: state.draft.copyWith(courseCode: normalized),
       validationErrors: nextErrors,
     );
+    _autosaveDraft();
     loadPriceGuide(normalized);
   }
 
@@ -277,6 +322,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
       draft: state.draft.copyWith(title: title),
       validationErrors: nextErrors,
     );
+    _autosaveDraft();
   }
 
   /// Parses asking price input in VND.
@@ -289,6 +335,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
       draft: state.draft.copyWith(priceVnd: parsed),
       validationErrors: nextErrors,
     );
+    _autosaveDraft();
   }
 
   /// Applies suggested price directly from `M-LIST-01` pill.
@@ -300,6 +347,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
       draft: state.draft.copyWith(priceVnd: suggested),
       validationErrors: nextErrors,
     );
+    _autosaveDraft();
   }
 
   /// Updates swap target course/book (`05-07`).
@@ -310,6 +358,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
       draft: state.draft.copyWith(swapTargetCourse: value),
       validationErrors: nextErrors,
     );
+    _autosaveDraft();
   }
 
   /// Sets cash delta within `±15.000đ` (`-15000..15000`) (`05-07`).
@@ -318,6 +367,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     state = state.copyWith(
       draft: state.draft.copyWith(swapDeltaVnd: clamped),
     );
+    _autosaveDraft();
   }
 
   /// Sets physical condition percentage (`05-02`).
@@ -325,6 +375,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     state = state.copyWith(
       draft: state.draft.copyWith(conditionPercent: percent),
     );
+    _autosaveDraft();
   }
 
   /// Updates physical condition summary (`05-02`).
@@ -332,6 +383,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     state = state.copyWith(
       draft: state.draft.copyWith(conditionNote: note),
     );
+    _autosaveDraft();
   }
 
   /// Adds a highlight page breakdown chip (`05-02`).
@@ -466,25 +518,34 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     );
 
     try {
-      await for (final snap in repo.compressAndUploadPhotos(
-        state.draft.photos,
-        isCancelled: () => _uploadCancelled || !ref.mounted,
-        simulateTimeout15s: qa.simulateUploadTimeout15s,
-      )) {
-        if (_uploadCancelled || !ref.mounted) return false;
-        state = state.copyWith(uploadProgress: snap);
-      }
-      if (_uploadCancelled || !ref.mounted) return false;
+      Future<void> runUploadAndPublish() async {
+        await for (final snap in repo.compressAndUploadPhotos(
+          state.draft.photos,
+          isCancelled: () => _uploadCancelled || !ref.mounted,
+          simulateTimeout15s: qa.simulateUploadTimeout15s,
+        )) {
+          if (_uploadCancelled || !ref.mounted) return;
+          state = state.copyWith(uploadProgress: snap);
+        }
+        if (_uploadCancelled || !ref.mounted) return;
 
-      final result = await repo.publishListing(state.draft);
-      if (!ref.mounted) return false;
-      state = state.copyWith(
-        isUploading: false,
-        uploadProgress: null,
-        isRunningInBackground: false,
-        publishedResult: result,
+        final result = await repo.publishListing(state.draft);
+        if (!ref.mounted) return;
+        state = state.copyWith(
+          isUploading: false,
+          uploadProgress: null,
+          isRunningInBackground: false,
+          publishedResult: result,
+        );
+      }
+
+      await runUploadAndPublish().timeout(
+        const Duration(seconds: 15),
+        onTimeout: () => throw const Timeout15sException(
+          'Quá thời gian chờ 15 giây khi tải ảnh. Bản nháp đã được lưu tự động trên máy.',
+        ),
       );
-      return true;
+      return !_uploadCancelled && state.publishedResult != null;
     } on Timeout15sException catch (e) {
       if (!ref.mounted) return false;
       _saveFallbackDraftToStore(isOffline: true);

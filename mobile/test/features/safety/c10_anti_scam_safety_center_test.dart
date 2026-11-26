@@ -234,6 +234,21 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(ReportAndBlockScammerPage), findsOneWidget);
 
+        // Tier 3 confirmation required before submitting block & report (`RB-04`).
+        final scamScroll = find
+            .descendant(
+              of: find.byKey(const ValueKey<String>('report_scammer_scroll')),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        final tier3Confirm = find.byKey(
+          const ValueKey<String>('report_scam_tier3_confirm'),
+        );
+        await tester.scrollUntilVisible(tier3Confirm, 200, scrollable: scamScroll);
+        await tester.pumpAndSettle();
+        await tester.tap(tier3Confirm);
+        await tester.pumpAndSettle();
+
         // Submit -> 07-05
         await tester.tap(find.byKey(const ValueKey<String>('report_scammer_submit_button')));
         await tester.pumpAndSettle();

@@ -260,19 +260,28 @@ class CodRejectReturnHost extends ConsumerWidget {
   const CodRejectReturnHost({
     super.key,
     required this.orderId,
+    this.trackingCode,
+    this.totalCodVnd,
   });
 
   final String orderId;
+  final String? trackingCode;
+  final int? totalCodVnd;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.read(handoverRepositoryProvider);
     final picker = ref.read(handoverEvidencePickerProvider);
+    final resolvedTracking = trackingCode ??
+        (orderId.startsWith('UB-')
+            ? orderId.toUpperCase()
+            : 'UB-${orderId.toUpperCase()}');
+    final resolvedAmount = totalCodVnd ?? 60000;
 
     return CodRejectReturnPage(
       orderId: orderId,
-      trackingCode: 'UB-COD-84920',
-      totalCodVnd: 60000,
+      trackingCode: resolvedTracking,
+      totalCodVnd: resolvedAmount,
       onPickEvidencePhoto: picker.pickEvidencePhoto,
       onSubmitReject: ({
         required reason,

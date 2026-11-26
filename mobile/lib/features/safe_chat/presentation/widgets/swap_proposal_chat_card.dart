@@ -27,10 +27,26 @@ class SwapProposalChatCard extends StatelessWidget {
   final VoidCallback onPickAlternativeBook;
   final VoidCallback onOpenMeetupPicker;
 
+  String _formatVndDots(int amount) {
+    final digits = amount.abs().toString();
+    final buf = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      final rem = digits.length - i;
+      buf.write(digits[i]);
+      if (rem > 1 && rem % 3 == 1) {
+        buf.write('.');
+      }
+    }
+    return buf.toString();
+  }
+
   String _deltaBannerText(int delta) {
     if (delta == 0) return 'Đổi ngang 1–1 • Không bù trừ tiền mặt';
-    if (delta > 0) return 'Bù trừ chênh lệch: +15.000đ (Người đề xuất bù thêm)';
-    return 'Bù trừ chênh lệch: -15.000đ (Người nhận bù thêm)';
+    final formatted = _formatVndDots(delta);
+    if (delta > 0) {
+      return 'Bù trừ chênh lệch: +$formattedđ (Người đề xuất bù thêm)';
+    }
+    return 'Bù trừ chênh lệch: -$formattedđ (Người nhận bù thêm)';
   }
 
   @override
@@ -40,6 +56,7 @@ class SwapProposalChatCard extends StatelessWidget {
     final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
 
     final isConflict = card.status == SwapProposalStatus.conflictUnavailable;
+    final isRejected = card.status == SwapProposalStatus.rejected;
     final isWithdrawn = card.status == SwapProposalStatus.withdrawn;
     final isExpired = card.status == SwapProposalStatus.expired24h;
     final isAccepted = card.status == SwapProposalStatus.accepted;
@@ -99,6 +116,7 @@ class SwapProposalChatCard extends StatelessWidget {
                       switch (card.status) {
                         SwapProposalStatus.accepted => 'Đã chốt đổi',
                         SwapProposalStatus.counterOffered => 'Đang bù lại',
+                        SwapProposalStatus.rejected => 'Đã từ chối',
                         SwapProposalStatus.withdrawn => 'Đã thu hồi',
                         SwapProposalStatus.expired24h => 'Hết hạn 24h',
                         SwapProposalStatus.conflictUnavailable => 'Không khả dụng',
@@ -231,9 +249,11 @@ class SwapProposalChatCard extends StatelessWidget {
                   height: UniBookSpacing.minVisualTarget,
                   onPressed: onOpenMeetupPicker,
                 ),
-              ] else if (isWithdrawn || isExpired) ...<Widget>[
+              ] else if (isWithdrawn || isExpired || isRejected) ...<Widget>[
                 Text(
-                  'Cả hai cuốn sách đã tự động mở lại trạng thái Đang mở bán (RB-05).',
+                  isRejected
+                      ? 'Đề xuất đã bị từ chối. Cả hai cuốn sách đã tự động mở lại trạng thái Đang mở bán (RB-05).'
+                      : 'Cả hai cuốn sách đã tự động mở lại trạng thái Đang mở bán (RB-05).',
                   style: text.captionTimestamp.copyWith(
                     color: tokens.textSecondary,
                   ),

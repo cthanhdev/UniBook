@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../auth/presentation/auth_providers.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import 'app_settings_campus_page.dart';
 import 'notifications_center_page.dart';
@@ -75,9 +76,14 @@ class SecurityPrivacyHost extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(securityPrivacyControllerProvider);
     final ctrl = ref.read(securityPrivacyControllerProvider.notifier);
+    final authState = ref.watch(authFlowControllerProvider);
+    final resolvedStudentId =
+        authState.mssv.trim().isNotEmpty ? authState.mssv : '2210482';
 
     return SecuritySessionsPrivacyPage(
       isLoading: state.isLoading,
+      errorMessage: state.errorMessage,
+      studentId: resolvedStudentId,
       sessions: state.sessions,
       deletion: state.deletion,
       exportBannerMessage: state.exportBannerMessage,
@@ -85,6 +91,7 @@ class SecurityPrivacyHost extends ConsumerWidget {
       errorShakeEpoch: state.errorShakeEpoch,
       onBack: () =>
           context.canPop() ? context.pop() : context.go(AppRoutes.home),
+      onRetry: ctrl.load,
       onRevokeSession: ctrl.revokeSession,
       onRevokeAllOthers: ctrl.revokeAllOthers,
       onRequestExport: ctrl.requestExport,
