@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
@@ -76,8 +77,8 @@ class StudentProfileHubPage extends StatelessWidget {
             key: const ValueKey<String>('profile_top_settings_button'),
             onTap: onOpenSettings,
             child: SizedBox(
-              width: UniBookSpacing.minVisualTarget,
-              height: UniBookSpacing.minVisualTarget,
+              width: UniBookSpacing.minTouchTarget,
+              height: UniBookSpacing.minTouchTarget,
               child: Center(
                 child: UniBookIcon(
                   'settings',
@@ -202,9 +203,11 @@ class StudentProfileHubPage extends StatelessWidget {
         // 3-Column Quick Stats.
         _buildQuickStatsRow(context, tokens, text, data),
         const SizedBox(height: 12),
-        if (isNewMemberEmpty)
-          _buildNewMemberEmptyCard(context, tokens, text)
-        else ...<Widget>[
+        if (isNewMemberEmpty) ...<Widget>[
+          _buildNewMemberEmptyCard(context, tokens, text),
+          const SizedBox(height: 12),
+          _buildMenuCard(context, tokens, text, data),
+        ] else ...<Widget>[
           if (!isOffline && data.featuredListingTitle != null) ...<Widget>[
             _buildCompactStorefrontPreview(context, tokens, text, data),
             const SizedBox(height: 12),
@@ -224,14 +227,16 @@ class StudentProfileHubPage extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 12),
-        UniBookButton(
-          key: const ValueKey<String>('home_open_dev_components_button'),
-          label: 'Mở UI Components Showcase',
-          variant: UniBookButtonVariant.outline,
-          leadingIcon: 'explore',
-          onPressed: onOpenDevComponents,
-        ),
+        if (kDebugMode) ...<Widget>[
+          const SizedBox(height: 12),
+          UniBookButton(
+            key: const ValueKey<String>('home_open_dev_components_button'),
+            label: 'Bộ thành phần giao diện (Dev)',
+            variant: UniBookButtonVariant.outline,
+            leadingIcon: 'explore',
+            onPressed: onOpenDevComponents,
+          ),
+        ],
       ],
     );
   }
@@ -296,7 +301,7 @@ class StudentProfileHubPage extends StatelessWidget {
                           UniBookIcon(
                             'verified_user',
                             size: 13,
-                            color: tokens.mint.accent,
+                            color: tokens.mint.text,
                           ),
                           const SizedBox(width: 4),
                           Flexible(
@@ -527,11 +532,21 @@ class StudentProfileHubPage extends StatelessWidget {
           UniBookSpringPressable(
             key: const ValueKey<String>('profile_quick_manage_storefront'),
             onTap: onOpenStorefront,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-              child: Text(
-                'Quản lý →',
-                style: text.cardTitle.copyWith(color: tokens.brandPrimary),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: UniBookSpacing.minTouchTarget,
+                minHeight: UniBookSpacing.minTouchTarget,
+              ),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                  child: Text(
+                    'Quản lý →',
+                    style: text.cardTitle.copyWith(color: tokens.brandPrimary),
+                  ),
+                ),
               ),
             ),
           ),
@@ -634,78 +649,77 @@ class _ProfileMenuTile extends StatelessWidget {
     final tokens = context.uniTokens;
     final text = context.uniText;
 
-    return Opacity(
-      opacity: isOfflineDisabled ? 0.52 : 1.0,
-      child: InkWell(
-        key: tileKey,
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(
-            minHeight: UniBookSpacing.minVisualTarget + 4,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            children: <Widget>[
-              UniBookIcon(
-                iconName,
-                size: 20,
-                color: isOfflineDisabled
-                    ? tokens.textMuted
-                    : (iconColor ?? tokens.brandPrimary),
+    return InkWell(
+      key: tileKey,
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(
+          minHeight: UniBookSpacing.minTouchTarget,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: <Widget>[
+            UniBookIcon(
+              iconName,
+              size: 20,
+              color: isOfflineDisabled
+                  ? tokens.textMuted
+                  : (iconColor ?? tokens.brandPrimary),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodyRegular.tabularNums.copyWith(
+                  color: isOfflineDisabled ? tokens.textMuted : null,
+                ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
+            ),
+            const SizedBox(width: 8),
+            if (offlineReadyBadge != null)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  color: tokens.mint.bg,
+                  borderRadius: UniBookRadius.pillBorderRadius,
+                ),
                 child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodyRegular.tabularNums,
+                  offlineReadyBadge!,
+                  style: text.captionTimestamp.copyWith(
+                    color: tokens.mint.text,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
+              )
+            else if (isOfflineDisabled)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  color: tokens.surfaceSubtle,
+                  borderRadius: UniBookRadius.pillBorderRadius,
+                ),
+                child: Text(
+                  'Cần mạng',
+                  style: text.captionTimestamp.copyWith(
+                    color: tokens.textMuted,
+                  ),
+                ),
+              )
+            else
+              UniBookIcon(
+                'chevron_right',
+                size: 18,
+                color: tokens.textMuted,
               ),
-              const SizedBox(width: 8),
-              if (offlineReadyBadge != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: tokens.mint.bg,
-                    borderRadius: UniBookRadius.pillBorderRadius,
-                  ),
-                  child: Text(
-                    offlineReadyBadge!,
-                    style: text.captionTimestamp.copyWith(
-                      color: tokens.mint.text,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                )
-              else if (isOfflineDisabled)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: tokens.surfaceSubtle,
-                    borderRadius: UniBookRadius.pillBorderRadius,
-                  ),
-                  child: Text(
-                    'Cần mạng',
-                    style: text.captionTimestamp.copyWith(
-                      color: tokens.textMuted,
-                    ),
-                  ),
-                )
-              else
-                UniBookIcon(
-                  'chevron_right',
-                  size: 18,
-                  color: tokens.textMuted,
-                ),
-            ],
-          ),
+          ],
         ),
       ),
     );

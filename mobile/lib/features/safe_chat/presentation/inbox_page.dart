@@ -88,8 +88,8 @@ class _InboxPageState extends State<InboxPage> {
                 key: const ValueKey<String>('inbox_toggle_search_button'),
                 onTap: () => setState(() => _showSearchBar = !_showSearchBar),
                 child: SizedBox(
-                  width: UniBookSpacing.minVisualTarget,
-                  height: UniBookSpacing.minVisualTarget,
+                  width: UniBookSpacing.minTouchTarget,
+                  height: UniBookSpacing.minTouchTarget,
                   child: Center(
                     child: UniBookIcon(
                       'search',
@@ -238,7 +238,7 @@ class _InboxPageState extends State<InboxPage> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: tokens.brandPrimary,
+                color: tokens.brandCta,
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
@@ -270,7 +270,7 @@ class _InboxPageState extends State<InboxPage> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: tokens.brandPrimary,
+                          color: tokens.brandCta,
                           borderRadius: UniBookRadius.pillBorderRadius,
                         ),
                         child: Text(
@@ -335,15 +335,18 @@ class _InboxPageState extends State<InboxPage> {
                     Positioned(
                       right: 0,
                       bottom: 0,
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: tokens.mint.accent,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.surface,
-                            width: 2,
+                      child: Semantics(
+                        label: 'Đang hoạt động',
+                        child: Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: tokens.mint.accent,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.surface,
+                              width: 2,
+                            ),
                           ),
                         ),
                       ),
@@ -370,7 +373,7 @@ class _InboxPageState extends State<InboxPage> {
                           UniBookIcon(
                             'verified',
                             size: 14,
-                            color: tokens.mint.accent,
+                            color: tokens.mint.text,
                           ),
                         ],
                         const SizedBox(width: 4),
@@ -436,7 +439,7 @@ class _InboxPageState extends State<InboxPage> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: tokens.brandPrimary,
+                          color: tokens.brandCta,
                           shape: BoxShape.circle,
                         ),
                         child: Text(

@@ -100,11 +100,11 @@ class _CodShippingSetupSheetState extends State<CodShippingSetupSheet> {
       type: MaterialType.transparency,
       child: SingleChildScrollView(
         key: const ValueKey<String>('cod_setup_sheet_scroll'),
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           UniBookSpacing.gutter,
           4,
           UniBookSpacing.gutter,
-          MediaQuery.viewInsetsOf(context).bottom + 16,
+          16,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

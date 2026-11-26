@@ -56,7 +56,7 @@ class _UniBookSkeletonBoxState extends State<UniBookSkeletonBox>
     } else {
       _controller ??= AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 1500),
+        duration: UniBookMotionTokens.shimmerCycle,
       )..repeat(reverse: true);
     }
   }
@@ -460,7 +460,7 @@ class _EmptySecondaryButton extends StatelessWidget {
         onTap: onPressed,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            minHeight: UniBookSpacing.minVisualTarget,
+            minHeight: UniBookSpacing.minTouchTarget,
           ),
           child: SizedBox(
             width: double.infinity,

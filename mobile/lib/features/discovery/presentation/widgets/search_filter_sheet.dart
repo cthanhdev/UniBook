@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/core.dart';
@@ -56,6 +58,7 @@ class SearchFilterSheet extends StatefulWidget {
 class _SearchFilterSheetState extends State<SearchFilterSheet> {
   late DiscoveryFilter _draft;
   late final TextEditingController _queryController;
+  Timer? _previewDebounce;
   int _previewCount = 0;
   bool _isCounting = false;
 
@@ -70,6 +73,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
 
   @override
   void dispose() {
+    _previewDebounce?.cancel();
     _queryController.dispose();
     super.dispose();
   }
@@ -93,11 +97,20 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
     await _fetchPreviewCount();
   }
 
-  void _updateDraft(DiscoveryFilter next) {
+  void _updateDraft(DiscoveryFilter next, {bool debounce = false}) {
     setState(() {
       _draft = next;
+      _isCounting = true;
     });
-    _refreshPreview();
+    _previewDebounce?.cancel();
+    if (debounce) {
+      _previewDebounce = Timer(
+        const Duration(milliseconds: 120),
+        _refreshPreview,
+      );
+    } else {
+      _refreshPreview();
+    }
   }
 
   void _handleReset() {
@@ -131,6 +144,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
                     hintText: 'Tìm tên giáo trình, mã môn (VD: CO2003, MT3011)...',
                     onChanged: (q) => _updateDraft(
                       _draft.copyWith(query: q, courseCodeFilter: null),
+                      debounce: true,
                     ),
                     onClear: () {
                       _queryController.clear();

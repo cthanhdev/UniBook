@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/core.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import '../domain/handover_repository.dart';
 import 'cod_reject_return_page.dart';
@@ -37,20 +38,23 @@ Future<void> openCampusMeetupPickerForThread(
     isReschedule: isReschedule,
     onConfirmMeetup: (safePoint, slot) async {
       final ctrl = ref.read(handoverControllerProvider(threadId).notifier);
-      if (isReschedule) {
-        await ctrl.rescheduleMeetup(
-          safePoint: safePoint,
-          scheduledAtLabel: slot,
-        );
-      } else {
-        await ctrl.proposeMeetup(
-          listingId: listingId,
-          courseCode: courseCode,
-          title: title,
-          priceLabel: priceLabel,
-          safePoint: safePoint,
-          scheduledAtLabel: slot,
-        );
+      final ok = isReschedule
+          ? await ctrl.rescheduleMeetup(
+              safePoint: safePoint,
+              scheduledAtLabel: slot,
+            )
+          : await ctrl.proposeMeetup(
+              listingId: listingId,
+              courseCode: courseCode,
+              title: title,
+              priceLabel: priceLabel,
+              safePoint: safePoint,
+              scheduledAtLabel: slot,
+            );
+      if (!ok) {
+        final msg =
+            ref.read(handoverControllerProvider(threadId)).feedbackMessage;
+        throw StateError(msg ?? 'Không thể xác nhận lịch hẹn. Vui lòng thử lại.');
       }
     },
   );
@@ -161,9 +165,7 @@ Widget? buildThreadActiveHandoverSlot(
       if (!context.mounted) return;
       final msg = ref.read(handoverControllerProvider(threadId)).feedbackMessage;
       if (msg != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(msg)),
-        );
+        UniBookUndoSnackbar.showToast(context, message: msg);
         ctrl.clearFeedback();
       }
     });
@@ -260,19 +262,28 @@ class CodRejectReturnHost extends ConsumerWidget {
   const CodRejectReturnHost({
     super.key,
     required this.orderId,
+    this.trackingCode,
+    this.totalCodVnd,
   });
 
   final String orderId;
+  final String? trackingCode;
+  final int? totalCodVnd;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.read(handoverRepositoryProvider);
     final picker = ref.read(handoverEvidencePickerProvider);
+    final resolvedTracking = trackingCode ??
+        (orderId.startsWith('UB-')
+            ? orderId.toUpperCase()
+            : 'UB-${orderId.toUpperCase()}');
+    final resolvedAmount = totalCodVnd ?? 60000;
 
     return CodRejectReturnPage(
       orderId: orderId,
-      trackingCode: 'UB-COD-84920',
-      totalCodVnd: 60000,
+      trackingCode: resolvedTracking,
+      totalCodVnd: resolvedAmount,
       onPickEvidencePhoto: picker.pickEvidencePhoto,
       onSubmitReject: ({
         required reason,

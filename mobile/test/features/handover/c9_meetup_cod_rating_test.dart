@@ -377,7 +377,7 @@ void main() {
         expect(find.text('ĐÃ XÁC NHẬN'), findsOneWidget);
 
         // Open 06-14 Exception Sheet -> No-show locked at < 20 min, test 10m ping
-        await tester.tap(find.text('Quản lý / Báo sự cố (06-14)'));
+        await tester.tap(find.text('Quản lý / Báo sự cố'));
         await tester.pumpAndSettle();
         expect(find.textContaining('Đang khóa: Cần chờ đủ 20 phút'), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey<String>('meetup_exc_ping_delay_button')));
@@ -487,7 +487,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tap 06-15 Reject & Return 0đ
-        final rejectBtn = find.text('Từ chối nhận & Hoàn trả 0đ (06-15)');
+        final rejectBtn = find.text('Từ chối nhận & Hoàn trả 0đ');
         await tester.ensureVisible(rejectBtn);
         await tester.tap(rejectBtn);
         await tester.pumpAndSettle();

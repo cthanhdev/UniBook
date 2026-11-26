@@ -513,8 +513,8 @@ class _SplashSkipButton extends StatelessWidget {
         pressedScale: UniBookMotionTokens.pressScaleButton,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            minWidth: UniBookSpacing.minVisualTarget,
-            minHeight: UniBookSpacing.minVisualTarget,
+            minWidth: UniBookSpacing.minTouchTarget,
+            minHeight: UniBookSpacing.minTouchTarget,
           ),
           child: Center(
             child: DecoratedBox(
@@ -574,8 +574,8 @@ class _SplashReplayButton extends StatelessWidget {
           pressedScale: UniBookMotionTokens.pressScaleButton,
           child: ConstrainedBox(
             constraints: const BoxConstraints(
-              minWidth: UniBookSpacing.minVisualTarget,
-              minHeight: UniBookSpacing.minVisualTarget,
+              minWidth: UniBookSpacing.minTouchTarget,
+              minHeight: UniBookSpacing.minTouchTarget,
             ),
             child: Center(
               child: DecoratedBox(

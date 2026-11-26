@@ -134,6 +134,20 @@ class SessionBootstrapController
       ),
     );
   }
+
+  /// Signs out of the active session back to Welcome (`08-02`).
+  void signOutToWelcome() {
+    _repository.setDebugStartupState(SessionStartupState.firstLaunch);
+    final current = state.asData?.value ?? const SessionBootstrapStatus();
+    state = AsyncData(
+      current.copyWith(
+        startupState: SessionStartupState.firstLaunch,
+        isVerifiedStudent: false,
+        isIdCardPending24h: false,
+        clearCampusName: true,
+      ),
+    );
+  }
 }
 
 /// Global Riverpod provider exposing [SessionBootstrapStatus] and its

@@ -81,6 +81,11 @@ class UniBookUndoSnackbar extends StatefulWidget {
 
   static UniBookUndoSnackbarController? _activeController;
 
+  /// Dismisses the currently visible floating snackbar, if any.
+  static void dismissCurrent() {
+    _activeController?.dismiss();
+  }
+
   /// Presents a floating [UniBookUndoSnackbar] on the root [Overlay],
   /// replacing any currently active undo snackbar so banners never stack.
   static UniBookUndoSnackbarController show(
@@ -138,6 +143,25 @@ class UniBookUndoSnackbar extends StatefulWidget {
 
     overlay.insert(entry);
     return controller;
+  }
+
+  /// Presents a lightweight status toast using the canonical UniBook floating
+  /// banner (`C-HIGH-02`) without requiring a fake Undo callback.
+  static UniBookUndoSnackbarController showToast(
+    BuildContext context, {
+    required String message,
+    String? subtitle,
+    Duration duration = const Duration(seconds: 4),
+    double bottomMargin = 12,
+  }) {
+    return show(
+      context,
+      message: message,
+      subtitle: subtitle,
+      actionLabel: 'Đóng',
+      duration: duration,
+      bottomMargin: bottomMargin,
+    );
   }
 
   @override
@@ -331,8 +355,8 @@ class _UniBookUndoSnackbarState extends State<UniBookUndoSnackbar> {
                 borderRadius: BorderRadius.circular(10),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    minWidth: UniBookSpacing.minVisualTarget,
-                    minHeight: UniBookSpacing.minVisualTarget,
+                    minWidth: UniBookSpacing.minTouchTarget,
+                    minHeight: UniBookSpacing.minTouchTarget,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 14),

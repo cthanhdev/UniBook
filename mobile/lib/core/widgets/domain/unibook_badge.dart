@@ -287,8 +287,8 @@ class UniBookBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved = _resolveStyle(context);
     final baseStyle = context.uniText.badgeMetadata.copyWith(
-      fontSize: compact ? 10.5 : 12,
-      height: compact ? 14 / 10.5 : 16 / 12,
+      fontSize: compact ? 11 : 12,
+      height: compact ? 14 / 11 : 16 / 12,
       fontWeight: FontWeight.w600,
       color: resolved.fg,
     );

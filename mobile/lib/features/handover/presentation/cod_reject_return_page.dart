@@ -63,22 +63,46 @@ class _CodRejectReturnPageState extends State<CodRejectReturnPage> {
   Future<void> _submit() async {
     if (_photos.isEmpty) {
       setState(() {
-        _photoError = 'Vui lòng chụp ít nhất 1 ảnh đối chiếu tại chỗ trước khi hoàn hàng 0đ.';
+        _photoError =
+            'Vui lòng chụp ít nhất 1 ảnh đối chiếu tại chỗ trước khi hoàn hàng 0đ.';
         _shakeEpoch++;
       });
       return;
     }
-    setState(() => _submitting = true);
-    final res = await widget.onSubmitReject(
-      reason: _selectedReason,
-      evidencePhotos: List<PickedHandoverEvidencePhoto>.unmodifiable(_photos),
-      note: _noteController.text.trim(),
-    );
-    if (!mounted) return;
     setState(() {
-      _submitting = false;
-      _submittedResult = res;
+      _submitting = true;
+      _photoError = null;
     });
+    try {
+      final res = await widget.onSubmitReject(
+        reason: _selectedReason,
+        evidencePhotos: List<PickedHandoverEvidencePhoto>.unmodifiable(_photos),
+        note: _noteController.text.trim(),
+      );
+      if (!mounted) return;
+      setState(() {
+        _submittedResult = res;
+      });
+    } on AppApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _photoError = e.message;
+        _shakeEpoch++;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _photoError =
+            'Không thể gửi yêu cầu hoàn hàng 0đ lúc này. Vui lòng thử lại.';
+        _shakeEpoch++;
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+        });
+      }
+    }
   }
 
   @override
@@ -380,21 +404,43 @@ class _CodRejectReturnPageState extends State<CodRejectReturnPage> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: <Widget>[
-                                    Text(
-                                      _photos[i].label,
-                                      style: text.captionTimestamp.copyWith(
-                                        color: tokens.sand.text,
-                                        fontWeight: FontWeight.w700,
+                                    Flexible(
+                                      child: Text(
+                                        _photos[i].label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: text.captionTimestamp.copyWith(
+                                          color: tokens.sand.text,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    InkWell(
-                                      onTap: () =>
-                                          setState(() => _photos.removeAt(i)),
-                                      child: UniBookIcon(
-                                        'close',
-                                        size: 14,
-                                        color: tokens.alert.text,
+                                    Semantics(
+                                      button: true,
+                                      label: 'Xóa ${_photos[i].label}',
+                                      child: Tooltip(
+                                        message: 'Xóa ảnh ${_photos[i].label}',
+                                        child: InkWell(
+                                          borderRadius:
+                                              UniBookRadius.pillBorderRadius,
+                                          onTap: () => setState(
+                                            () => _photos.removeAt(i),
+                                          ),
+                                          child: SizedBox(
+                                            width:
+                                                UniBookSpacing.minTouchTarget,
+                                            height:
+                                                UniBookSpacing.minTouchTarget,
+                                            child: Center(
+                                              child: UniBookIcon(
+                                                'close',
+                                                size: 16,
+                                                color: tokens.alert.text,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -408,9 +454,13 @@ class _CodRejectReturnPageState extends State<CodRejectReturnPage> {
                                 borderRadius: UniBookRadius.inputBorderRadius,
                                 onTap: _addPhoto,
                                 child: Container(
+                                  constraints: const BoxConstraints(
+                                    minWidth: UniBookSpacing.minTouchTarget,
+                                    minHeight: UniBookSpacing.minTouchTarget,
+                                  ),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 14,
-                                    vertical: 10,
+                                    vertical: 12,
                                   ),
                                   decoration: BoxDecoration(
                                     color: tokens.surfaceSubtle,

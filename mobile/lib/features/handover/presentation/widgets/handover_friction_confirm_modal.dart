@@ -176,53 +176,25 @@ class _HandoverFrictionConfirmModalState
             ),
             const SizedBox(height: 12),
             for (var i = 0; i < checklistLabels.length; i++) ...<Widget>[
-              InkWell(
+              UniBookCheckboxTile(
                 key: ValueKey<String>('friction_checkbox_$i'),
-                borderRadius: UniBookRadius.inputBorderRadius,
-                onTap: () => setState(() => _checks[i] = !_checks[i]),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _checks[i]
-                        ? tokens.brandPrimarySoft
-                        : Theme.of(context).colorScheme.surface,
-                    borderRadius: UniBookRadius.inputBorderRadius,
-                    border: Border.all(
-                      color: _checks[i]
-                          ? tokens.brandPrimary
-                          : tokens.borderSubtle,
-                    ),
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        _checks[i]
-                            ? Icons.check_box
-                            : Icons.check_box_outline_blank,
-                        color: _checks[i]
-                            ? tokens.brandPrimary
-                            : tokens.textMuted,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          checklistLabels[i],
-                          style: text.badgeMetadata.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                value: _checks[i],
+                label: checklistLabels[i],
+                onChanged: (next) => setState(() => _checks[i] = next),
               ),
               const SizedBox(height: 6),
             ],
             const SizedBox(height: 8),
+            if (!_allChecked) ...<Widget>[
+              Text(
+                'Vui lòng tích đủ 3 mục kiểm tra ở trên để mở khóa nút xác nhận.',
+                textAlign: TextAlign.center,
+                style: text.captionTimestamp.copyWith(
+                  color: tokens.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 6),
+            ],
             UniBookButton(
               key: const ValueKey<String>('friction_confirm_submit_button'),
               label: _submitting

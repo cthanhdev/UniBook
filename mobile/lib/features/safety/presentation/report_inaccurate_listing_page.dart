@@ -134,17 +134,7 @@ class _ReportInaccurateListingPageState
       ),
       bottomBar: _submittedResult != null
           ? null
-          : Container(
-              padding: EdgeInsets.fromLTRB(
-                UniBookSpacing.gutter,
-                10,
-                UniBookSpacing.gutter,
-                MediaQuery.paddingOf(context).bottom + 12,
-              ),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                border: Border(top: BorderSide(color: tokens.borderSubtle)),
-              ),
+          : UniBookStickyBottomBar(
               child: UniBookButton(
                 key: const ValueKey<String>('report_listing_submit_button'),
                 label: _submitting
@@ -382,12 +372,26 @@ class _ReportInaccurateListingPageState
                           ),
                         ),
                         const SizedBox(width: 6),
-                        InkWell(
-                          onTap: () => setState(() => _photos.removeAt(i)),
-                          child: UniBookIcon(
-                            'close',
-                            size: 14,
-                            color: tokens.alert.text,
+                        Semantics(
+                          button: true,
+                          label: 'Xóa ${_photos[i].label}',
+                          child: Tooltip(
+                            message: 'Xóa ảnh ${_photos[i].label}',
+                            child: InkWell(
+                              borderRadius: UniBookRadius.pillBorderRadius,
+                              onTap: () => setState(() => _photos.removeAt(i)),
+                              child: SizedBox(
+                                width: UniBookSpacing.minTouchTarget,
+                                height: UniBookSpacing.minTouchTarget,
+                                child: Center(
+                                  child: UniBookIcon(
+                                    'close',
+                                    size: 16,
+                                    color: tokens.alert.text,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -399,9 +403,13 @@ class _ReportInaccurateListingPageState
                     borderRadius: UniBookRadius.inputBorderRadius,
                     onTap: _pickPhoto,
                     child: Container(
+                      constraints: const BoxConstraints(
+                        minWidth: UniBookSpacing.minTouchTarget,
+                        minHeight: UniBookSpacing.minTouchTarget,
+                      ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
-                        vertical: 10,
+                        vertical: 12,
                       ),
                       decoration: BoxDecoration(
                         color: tokens.surfaceSubtle,

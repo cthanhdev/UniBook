@@ -239,8 +239,7 @@ class SavedFavoritesPage extends StatelessWidget {
     int index,
   ) {
     final tokens = context.uniTokens;
-    final activeHeartColor =
-        context.isDarkMode ? tokens.peach.text : tokens.peach.accent;
+    final activeHeartColor = tokens.peach.text;
     final isSoldOrRemoved = item.status != BookListingStatus.available;
 
     return UniBookStaggerEntrance(
@@ -274,8 +273,8 @@ class SavedFavoritesPage extends StatelessWidget {
             key: ValueKey<String>('favorite_remove_button_${item.id}'),
             onTap: () => _handleUnfavoriteWithUndo(context, item, index),
             child: Container(
-              width: UniBookSpacing.minVisualTarget,
-              height: UniBookSpacing.minVisualTarget,
+              width: UniBookSpacing.minTouchTarget,
+              height: UniBookSpacing.minTouchTarget,
               decoration: BoxDecoration(
                 color: tokens.peach.bg,
                 shape: BoxShape.circle,
@@ -313,18 +312,18 @@ class SavedFavoritesPage extends StatelessWidget {
                     isSoldOrRemoved ? onOpenBook(item) : onChatTap(item),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    minHeight: UniBookSpacing.minVisualTarget,
+                    minHeight: UniBookSpacing.minTouchTarget,
                   ),
                   child: Center(
                     widthFactor: 1,
                     heightFactor: 1,
                     child: Container(
-                      height: 36,
+                      height: UniBookSpacing.minTouchTarget,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
                         color: isSoldOrRemoved
                             ? tokens.brandPrimarySoft
-                            : tokens.brandPrimary,
+                            : tokens.brandCta,
                         borderRadius: UniBookRadius.inputBorderRadius,
                       ),
                       child: Row(

@@ -55,6 +55,13 @@ class _UniBookErrorShakeState extends State<UniBookErrorShake>
       vsync: this,
       duration: widget.duration,
     );
+    if (widget.triggerCount > 0 || widget.shakeKey != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _triggerShake();
+        }
+      });
+    }
   }
 
   @override

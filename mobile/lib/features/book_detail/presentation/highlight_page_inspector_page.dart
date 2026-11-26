@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/physics.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
@@ -134,8 +135,14 @@ class _HighlightPageInspectorPageState
     final heroTextColor = UniBookColors.darkTextPrimary;
     final borderOnDark = heroTextColor.withValues(alpha: 0.14);
 
-    return Scaffold(
-      backgroundColor: canvasInkBg,
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): widget.onClose,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: canvasInkBg,
       body: SafeArea(
         child: Column(
           children: <Widget>[
@@ -156,8 +163,8 @@ class _HighlightPageInspectorPageState
                       ),
                       onTap: widget.onClose,
                       child: Container(
-                        width: UniBookSpacing.minVisualTarget,
-                        height: UniBookSpacing.minVisualTarget,
+                        width: UniBookSpacing.minTouchTarget,
+                        height: UniBookSpacing.minTouchTarget,
                         decoration: BoxDecoration(
                           color: controlPillBg,
                           shape: BoxShape.circle,
@@ -207,7 +214,7 @@ class _HighlightPageInspectorPageState
                       ),
                       onTap: _toggleQuickZoom,
                       child: Container(
-                        height: UniBookSpacing.minVisualTarget,
+                        height: UniBookSpacing.minTouchTarget,
                         padding: const EdgeInsets.symmetric(horizontal: 11),
                         decoration: BoxDecoration(
                           color: controlPillBg,
@@ -242,8 +249,10 @@ class _HighlightPageInspectorPageState
             // Zoomable Hero Page Canvas + vertical drag-to-dismiss.
             Expanded(
               child: GestureDetector(
-                onVerticalDragUpdate: _handleVerticalDragUpdate,
-                onVerticalDragEnd: _handleVerticalDragEnd,
+                onVerticalDragUpdate:
+                    _currentZoom > 1.08 ? null : _handleVerticalDragUpdate,
+                onVerticalDragEnd:
+                    _currentZoom > 1.08 ? null : _handleVerticalDragEnd,
                 child: Transform.translate(
                   offset: Offset(0, _dragOffsetY),
                   child: Column(
@@ -263,8 +272,13 @@ class _HighlightPageInspectorPageState
                             maxScale: 2.5,
                             child: Center(
                               child: Hero(
-                                tag:
-                                    'book-highlight-${widget.detail.id}-${page.id}',
+                                tag: _pageIndex ==
+                                        widget.initialPageIndex.clamp(
+                                          0,
+                                          pages.length - 1,
+                                        )
+                                    ? 'book-highlight-${widget.detail.id}-${page.id}'
+                                    : 'book-highlight-${widget.detail.id}-${page.id}-slide',
                                 child: Material(
                                   type: MaterialType.transparency,
                                   child: _InspectorPageSpread(
@@ -440,11 +454,27 @@ class _HighlightPageInspectorPageState
                             'inspector_report_mismatch_button',
                           ),
                           onTap: widget.onReportMismatch,
-                          child: Text(
-                            'Phản ánh sai lệch',
-                            style: text.captionTimestamp.copyWith(
-                              color: tokens.brandPrimary,
-                              fontWeight: FontWeight.w700,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: UniBookSpacing.minTouchTarget,
+                              minHeight: UniBookSpacing.minTouchTarget,
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 6,
+                                ),
+                                child: Text(
+                                  'Phản ánh sai lệch',
+                                  style: text.captionTimestamp.copyWith(
+                                    color: tokens.brandPrimary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -455,6 +485,8 @@ class _HighlightPageInspectorPageState
               ),
             ),
           ],
+        ),
+      ),
         ),
       ),
     );
@@ -476,11 +508,11 @@ class _InspectorPageSpread extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final text = context.uniText;
-    // Intentional cream paper spread (`sandLight.bg` token family) with high contrast ink.
-    final paperBg = UniBookColors.sandLight.bg;
-    final paperBorder = UniBookColors.sandLight.accent;
-    final paperInk = UniBookColors.textPrimary;
-    final paperSecondary = UniBookColors.textSecondary;
+    // Semantic paper spread adapting cleanly across Light & Dark modes.
+    final paperBg = tokens.sand.bg;
+    final paperBorder = tokens.sand.accent;
+    final paperInk = tokens.textPrimary;
+    final paperSecondary = tokens.textSecondary;
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 358),
@@ -541,7 +573,7 @@ class _InspectorPageSpread extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               border: Border(
                 left: BorderSide(
-                  color: UniBookColors.peachLight.accent,
+                  color: tokens.peach.accent,
                   width: 4,
                 ),
               ),
@@ -550,7 +582,7 @@ class _InspectorPageSpread extends StatelessWidget {
               page.highlightNotePeach,
               style: text.badgeMetadata.copyWith(
                 fontSize: 11,
-                color: UniBookColors.peachLight.text,
+                color: tokens.peach.text,
               ),
             ),
           ),
@@ -563,7 +595,7 @@ class _InspectorPageSpread extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 decoration: BoxDecoration(
-                  color: UniBookColors.surfaceCard,
+                  color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: paperBorder),
                 ),
@@ -571,7 +603,7 @@ class _InspectorPageSpread extends StatelessWidget {
                   page.highlightFormulaSand,
                   style: text.badgeMetadata.copyWith(
                     fontSize: 11,
-                    color: UniBookColors.sandLight.text,
+                    color: tokens.sand.text,
                   ),
                 ),
               ),
@@ -632,7 +664,7 @@ class _InspectorPageSpread extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: text.captionTimestamp.copyWith(
-                    fontSize: 10,
+                    fontSize: 11,
                     color: paperSecondary,
                   ),
                 ),
@@ -641,33 +673,43 @@ class _InspectorPageSpread extends StatelessWidget {
               InkWell(
                 onTap: onZoomTap,
                 borderRadius: UniBookRadius.pillBorderRadius,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: UniBookSpacing.minTouchTarget,
+                    minHeight: UniBookSpacing.minTouchTarget,
                   ),
-                  decoration: BoxDecoration(
-                    color: UniBookColors.surfaceCard,
-                    borderRadius: UniBookRadius.pillBorderRadius,
-                    border: Border.all(color: UniBookColors.borderDefault),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      UniBookIcon(
-                        'zoom_in',
-                        size: 12,
-                        color: tokens.brandPrimary,
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
                       ),
-                      const SizedBox(width: 3),
-                      Text(
-                        '${(zoomLevel < 1.05 ? 1.5 : zoomLevel).toStringAsFixed(1)}×',
-                        style: text.captionTimestamp.tabularNums.copyWith(
-                          color: UniBookColors.brandPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius: UniBookRadius.pillBorderRadius,
+                        border: Border.all(color: tokens.borderDefault),
                       ),
-                    ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          UniBookIcon(
+                            'zoom_in',
+                            size: 12,
+                            color: tokens.brandPrimary,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${(zoomLevel < 1.05 ? 1.5 : zoomLevel).toStringAsFixed(1)}×',
+                            style: text.captionTimestamp.tabularNums.copyWith(
+                              color: tokens.brandPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),

@@ -7,6 +7,7 @@ import '../../../core/core.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../listing_wizard/presentation/listing_wizard_providers.dart';
+import '../../safe_chat/presentation/safe_chat_providers.dart';
 import '../../splash/domain/session_bootstrap_repository.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import '../../splash/presentation/splash_providers.dart';
@@ -79,7 +80,7 @@ class StudentProfileHubHost extends ConsumerWidget {
 }
 
 /// Host connecting `/listings/storefront` (`07-02`, `05-09..11`) to Riverpod.
-class MyStorefrontHost extends ConsumerWidget {
+class MyStorefrontHost extends ConsumerStatefulWidget {
   /// Creates a [MyStorefrontHost].
   const MyStorefrontHost({
     super.key,
@@ -89,7 +90,25 @@ class MyStorefrontHost extends ConsumerWidget {
   final StorefrontTab initialTab;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MyStorefrontHost> createState() => _MyStorefrontHostState();
+}
+
+class _MyStorefrontHostState extends ConsumerState<MyStorefrontHost> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.initialTab != StorefrontTab.active) {
+        ref
+            .read(myStorefrontControllerProvider.notifier)
+            .selectTab(widget.initialTab);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(myStorefrontControllerProvider);
     final controller = ref.read(myStorefrontControllerProvider.notifier);
 
@@ -99,6 +118,7 @@ class MyStorefrontHost extends ConsumerWidget {
       isLoading: state.isLoading,
       errorMessage: state.errorMessage,
       conflictBannerMessage: state.conflictBannerMessage,
+      onRetry: controller.load,
       onBack: () {
         if (context.canPop()) {
           context.pop();
@@ -180,7 +200,13 @@ class PublicSellerProfileHost extends ConsumerWidget {
           ),
         ),
         onOpenListing: (id) => context.push(AppRoutes.bookDetailFor(id)),
-        onChatListing: (id) => context.push(AppRoutes.bookDetailFor(id)),
+        onChatListing: (id) {
+          final inboxThreads = ref.read(inboxControllerProvider).threads;
+          final matched = inboxThreads.where((t) => t.listingId == id);
+          final threadId =
+              matched.isNotEmpty ? matched.first.threadId : 'th-co2003-01';
+          context.push(AppRoutes.chatThreadFor(threadId));
+        },
         onOpenAllReviews: () => context.push(
           AppRoutes.sellerReviewsFor(profile.sellerId),
         ),

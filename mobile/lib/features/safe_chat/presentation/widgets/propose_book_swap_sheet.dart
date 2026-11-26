@@ -87,10 +87,23 @@ class _ProposeBookSwapSheetState extends State<ProposeBookSwapSheet> {
     super.dispose();
   }
 
+  String _formatVndDots(int amount) {
+    final digits = amount.abs().toString();
+    final buf = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      final rem = digits.length - i;
+      buf.write(digits[i]);
+      if (rem > 1 && rem % 3 == 1) {
+        buf.write('.');
+      }
+    }
+    return buf.toString();
+  }
+
   String _deltaLabel(int v) {
     if (v == 0) return 'Đổi ngang 0đ';
-    if (v > 0) return '+15.000đ';
-    return '-15.000đ';
+    final prefix = v > 0 ? '+' : '-';
+    return '$prefix${_formatVndDots(v)}đ';
   }
 
   void _handleSend() {
@@ -115,17 +128,16 @@ class _ProposeBookSwapSheetState extends State<ProposeBookSwapSheet> {
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final text = context.uniText;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Material(
       type: MaterialType.transparency,
       child: SingleChildScrollView(
         key: const ValueKey<String>('propose_swap_sheet_scroll'),
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           UniBookSpacing.gutter,
           4,
           UniBookSpacing.gutter,
-          bottomInset + 16,
+          16,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

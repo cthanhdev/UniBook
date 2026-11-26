@@ -7,13 +7,17 @@ import 'widgets/discovery_state_views.dart';
 /// Covers `03-03` (Next-Semester Auto-Match grouped by `Course Code` +
 /// 1-tap `"Nhắn hỏi"` CTA) and `03-07` (`NoNextSemesterCoursesEmptyView`
 /// when `selectedCourseCodes` is empty).
-class NextSemesterRecommendationsPage extends StatelessWidget {
+class NextSemesterRecommendationsPage extends StatefulWidget {
   /// Creates a [NextSemesterRecommendationsPage].
   const NextSemesterRecommendationsPage({
     super.key,
     required this.selectedCourseCodes,
     required this.courseGroups,
     this.bottomReserve = 96.0,
+    this.isOffline = false,
+    this.initialScrollOffset = 0.0,
+    this.onRetryOffline,
+    this.onScrollOffsetChanged,
     required this.onOpenCourseSettings,
     required this.onBrowseAllBooks,
     required this.onAskListing,
@@ -29,6 +33,18 @@ class NextSemesterRecommendationsPage extends StatelessWidget {
   /// Bottom safe-area + bottom-nav clearance.
   final double bottomReserve;
 
+  /// Whether network is offline (`A-MED-02`).
+  final bool isOffline;
+
+  /// Saved scroll offset for `NAV-05`.
+  final double initialScrollOffset;
+
+  /// Retry callback when offline.
+  final VoidCallback? onRetryOffline;
+
+  /// Reports vertical scroll offset changes.
+  final ValueChanged<double>? onScrollOffsetChanged;
+
   /// Opens `07-07` Course Settings (`/courses/next-semester`).
   final VoidCallback onOpenCourseSettings;
 
@@ -42,26 +58,69 @@ class NextSemesterRecommendationsPage extends StatelessWidget {
   final ValueChanged<ListingSummary> onListingTap;
 
   @override
+  State<NextSemesterRecommendationsPage> createState() =>
+      _NextSemesterRecommendationsPageState();
+}
+
+class _NextSemesterRecommendationsPageState
+    extends State<NextSemesterRecommendationsPage> {
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController(
+      initialScrollOffset: widget.initialScrollOffset,
+    );
+    _scrollController.addListener(_handleScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_handleScroll)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _handleScroll() {
+    if (_scrollController.hasClients) {
+      widget.onScrollOffsetChanged?.call(_scrollController.offset);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final text = context.uniText;
 
     return SingleChildScrollView(
       key: const ValueKey<String>('next_semester_scroll_view'),
+      controller: _scrollController,
       padding: EdgeInsets.fromLTRB(
         UniBookSpacing.gutter,
         12,
         UniBookSpacing.gutter,
-        bottomReserve,
+        widget.bottomReserve,
       ),
-      child: selectedCourseCodes.isEmpty
+      child: widget.selectedCourseCodes.isEmpty
           ? NoNextSemesterCoursesEmptyView(
-              onSelectCourses: onOpenCourseSettings,
-              onBrowseAllBooks: onBrowseAllBooks,
+              onSelectCourses: widget.onOpenCourseSettings,
+              onBrowseAllBooks: widget.onBrowseAllBooks,
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                if (widget.isOffline) ...<Widget>[
+                  UniBookAlertBanner.offline(
+                    title: 'Đang ngoại tuyến — Hiển thị gợi ý đã lưu',
+                    message:
+                        'Kiểm tra kết nối mạng để cập nhật giáo trình mới cho các môn Kỳ 2.',
+                    retryLabel: 'Thử lại',
+                    onRetry: widget.onRetryOffline ?? widget.onBrowseAllBooks,
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -81,7 +140,7 @@ class NextSemesterRecommendationsPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Đang theo dõi ${selectedCourseCodes.length} môn học kỳ tới',
+                              'Đang theo dõi ${widget.selectedCourseCodes.length} môn học kỳ tới',
                               style: text.captionTimestamp.tabularNums.copyWith(
                                 color: tokens.textSecondary,
                               ),
@@ -98,23 +157,23 @@ class NextSemesterRecommendationsPage extends StatelessWidget {
                         variant: UniBookButtonVariant.secondary,
                         leadingIcon: 'tune',
                         expanded: false,
-                        height: UniBookSpacing.minVisualTarget,
-                        onPressed: onOpenCourseSettings,
+                        height: UniBookSpacing.minTouchTarget,
+                        onPressed: widget.onOpenCourseSettings,
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 12),
-                ...courseGroups.asMap().entries.map(
+                ...widget.courseGroups.asMap().entries.map(
                       (entry) => Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: UniBookStaggerEntrance(
                           index: entry.key,
                           child: _CourseGroupCard(
                             group: entry.value,
-                            onListingTap: onListingTap,
-                            onAskListing: onAskListing,
-                            onAddCourseSettings: onOpenCourseSettings,
+                            onListingTap: widget.onListingTap,
+                            onAskListing: widget.onAskListing,
+                            onAddCourseSettings: widget.onOpenCourseSettings,
                           ),
                         ),
                       ),
@@ -154,22 +213,28 @@ class _CourseGroupCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               UniBookBadge.courseCode(group.courseCode, solid: true),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  group.courseName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.cardTitle.copyWith(fontSize: 13.5),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '${group.listings.length} sách khóa trên',
-                style: text.captionTimestamp.tabularNums.copyWith(
-                  color: tokens.textSecondary,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      group.courseName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.cardTitle.copyWith(fontSize: 13.5),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${group.listings.length} sách khóa trên',
+                      style: text.captionTimestamp.tabularNums.copyWith(
+                        color: tokens.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -239,7 +304,7 @@ class _CourseGroupCard extends StatelessWidget {
                         key: ValueKey<String>('next_sem_ask_${item.id}'),
                         label: 'Nhắn hỏi',
                         expanded: false,
-                        height: UniBookSpacing.minVisualTarget,
+                        height: UniBookSpacing.minTouchTarget,
                         onPressed: () => onAskListing(item),
                       ),
                     ],

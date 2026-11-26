@@ -406,8 +406,16 @@ const Object _unset = Object();
 
 /// Controller managing `04-03` Saved Favorites List + `8s` Undo (`RB-02`).
 class FavoritesListController extends Notifier<FavoritesListState> {
+  bool _isSyncingLocal = false;
+
   @override
   FavoritesListState build() {
+    ref.listen<Set<String>>(sharedFavoriteIdsProvider, (prev, next) {
+      if (_isSyncingLocal || prev == next) return;
+      if (ref.mounted) {
+        Future<void>.microtask(load);
+      }
+    });
     Future<void>.microtask(load);
     return const FavoritesListState();
   }
@@ -486,8 +494,13 @@ class FavoritesListController extends Notifier<FavoritesListState> {
   }
 
   void _syncDiscovery(String id, bool isFavorite) {
-    ref.read(favoritesStoreProvider).setFavorite(id, isFavorite);
-    ref.read(sharedFavoriteIdsProvider.notifier).setFavorite(id, isFavorite);
+    _isSyncingLocal = true;
+    try {
+      ref.read(favoritesStoreProvider).setFavorite(id, isFavorite);
+      ref.read(sharedFavoriteIdsProvider.notifier).setFavorite(id, isFavorite);
+    } finally {
+      _isSyncingLocal = false;
+    }
   }
 }
 

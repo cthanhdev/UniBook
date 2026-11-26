@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/core.dart';
@@ -313,7 +314,7 @@ class OtpVerificationPage extends StatelessWidget {
                               onTap: canResend ? onResendOtp : null,
                               child: ConstrainedBox(
                                 constraints: const BoxConstraints(
-                                  minHeight: UniBookSpacing.minVisualTarget,
+                                  minHeight: UniBookSpacing.minTouchTarget,
                                 ),
                                 child: Center(
                                   widthFactor: 1,
@@ -330,13 +331,15 @@ class OtpVerificationPage extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Mẹo test nhanh (Mock): nhập 123456 để xác minh, 000000 để mô phỏng hết hạn.',
-                          style: text.captionTimestamp.tabularNums.copyWith(
-                            color: tokens.textMuted,
+                        if (kDebugMode) ...<Widget>[
+                          const SizedBox(height: 6),
+                          Text(
+                            'Mã kiểm thử: nhập 123456 để xác minh, 000000 để thử hết hạn.',
+                            style: text.captionTimestamp.tabularNums.copyWith(
+                              color: tokens.textMuted,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ],
                   ),

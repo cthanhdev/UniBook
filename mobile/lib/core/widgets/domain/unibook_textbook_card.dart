@@ -109,15 +109,15 @@ class UniBookTextbookGridCard extends StatelessWidget {
         color: surface,
         borderRadius: UniBookRadius.cardBorderRadius,
         border: Border.all(color: tokens.borderSubtle, width: 1),
-        boxShadow: context.isDarkMode
-            ? null
-            : const <BoxShadow>[
-                BoxShadow(
-                  color: UniBookColors.shadowInkLight,
-                  blurRadius: 16,
-                  offset: Offset(0, 4),
-                ),
-              ],
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: context.isDarkMode
+                ? UniBookColors.shadowInkDark
+                : UniBookColors.shadowInkLight,
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -229,21 +229,20 @@ class _GridFavoriteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final surface = Theme.of(context).colorScheme.surface;
-    final activeHeartColor =
-        context.isDarkMode ? tokens.peach.text : tokens.peach.accent;
+    final activeHeartColor = tokens.peach.text;
 
     return Semantics(
       button: true,
       toggled: isFavorite,
       label: isFavorite ? 'Bỏ yêu thích' : 'Lưu vào yêu thích',
       child: SizedBox(
-        width: UniBookSpacing.minVisualTarget,
-        height: UniBookSpacing.minVisualTarget,
+        width: UniBookSpacing.minTouchTarget,
+        height: UniBookSpacing.minTouchTarget,
         child: Material(
           type: MaterialType.transparency,
           child: InkResponse(
             onTap: onTap,
-            radius: UniBookSpacing.minVisualTarget / 2,
+            radius: UniBookSpacing.minTouchTarget / 2,
             containedInkWell: true,
             customBorder: const CircleBorder(),
             child: Center(
@@ -367,15 +366,15 @@ class UniBookTextbookListCard extends StatelessWidget {
         color: surface,
         borderRadius: UniBookRadius.cardBorderRadius,
         border: Border.all(color: tokens.borderSubtle, width: 1),
-        boxShadow: context.isDarkMode
-            ? null
-            : const <BoxShadow>[
-                BoxShadow(
-                  color: UniBookColors.shadowInkLight,
-                  blurRadius: 16,
-                  offset: Offset(0, 4),
-                ),
-              ],
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: context.isDarkMode
+                ? UniBookColors.shadowInkDark
+                : UniBookColors.shadowInkLight,
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(

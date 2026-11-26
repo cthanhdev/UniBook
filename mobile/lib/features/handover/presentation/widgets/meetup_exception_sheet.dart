@@ -113,7 +113,7 @@ class MeetupExceptionSheet extends StatelessWidget {
                   children: <Widget>[
                     CircleAvatar(
                       radius: 16,
-                      backgroundColor: tokens.brandPrimary,
+                      backgroundColor: tokens.brandCta,
                       child: const UniBookIcon(
                         'schedule',
                         size: 16,
@@ -230,7 +230,7 @@ class MeetupExceptionSheet extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Sách ${meetup.courseCode} tự động khôi phục trạng thái Đang mở bán (RB-05)',
+                            'Sách ${meetup.courseCode} tự động khôi phục trạng thái Đang mở bán.',
                             style: text.captionTimestamp.copyWith(
                               color: tokens.textSecondary,
                             ),
@@ -266,7 +266,7 @@ class MeetupExceptionSheet extends StatelessWidget {
                     children: <Widget>[
                       CircleAvatar(
                         radius: 16,
-                        backgroundColor: tokens.alert.accent,
+                        backgroundColor: Theme.of(context).colorScheme.error,
                         child: const UniBookIcon(
                           'person_off',
                           size: 16,

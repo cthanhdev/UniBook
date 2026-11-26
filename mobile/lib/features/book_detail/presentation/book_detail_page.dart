@@ -282,8 +282,7 @@ class _BookDetailPageState extends State<BookDetailPage>
   }) {
     final tokens = context.uniTokens;
     final bottomSafe = MediaQuery.paddingOf(context).bottom;
-    final favHeartColor =
-        context.isDarkMode ? tokens.peach.text : tokens.peach.accent;
+    final favHeartColor = tokens.peach.text;
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -314,29 +313,45 @@ class _BookDetailPageState extends State<BookDetailPage>
               onPressed: null,
             )
           : isOffline
-              ? Row(
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Expanded(
-                      child: UniBookButton(
-                        key: const ValueKey<String>(
-                          'book_offline_reconnect_button',
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'Cần kết nối mạng để mở chat với người bán.',
+                        textAlign: TextAlign.center,
+                        style: context.uniText.captionTimestamp.copyWith(
+                          color: tokens.textSecondary,
                         ),
-                        label: 'Thử kết nối lại',
-                        leadingIcon: 'sync',
-                        variant: UniBookButtonVariant.outline,
-                        onPressed: widget.onRetryLoad,
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: UniBookButton(
-                        key: const ValueKey<String>(
-                          'book_offline_chat_disabled',
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: UniBookButton(
+                            key: const ValueKey<String>(
+                              'book_offline_reconnect_button',
+                            ),
+                            label: 'Thử kết nối lại',
+                            leadingIcon: 'sync',
+                            variant: UniBookButtonVariant.outline,
+                            onPressed: widget.onRetryLoad,
+                          ),
                         ),
-                        label: 'Liên hệ qua Chat',
-                        leadingIcon: 'chat_bubble_outline',
-                        onPressed: null,
-                      ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: UniBookButton(
+                            key: const ValueKey<String>(
+                              'book_offline_chat_disabled',
+                            ),
+                            label: 'Liên hệ qua Chat',
+                            leadingIcon: 'chat_bubble_outline',
+                            onPressed: null,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 )
@@ -360,7 +375,7 @@ class _BookDetailPageState extends State<BookDetailPage>
                                     !reduceMotion
                                 ? 1.0 +
                                     0.18 *
-                                        Curves.elasticOut.transform(
+                                        Curves.easeOutBack.transform(
                                           _heartController.value,
                                         )
                                 : 1.0;
@@ -482,21 +497,19 @@ class _BookTransparentBody extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           // Course Code + Condition + Timestamp row.
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               UniBookBadge.courseCode(detail.courseCode),
-              const SizedBox(width: 8),
               UniBookBadge.condition(detail.conditionPercent),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  detail.postedAgoLabel,
-                  textAlign: TextAlign.end,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.captionTimestamp.copyWith(
-                    color: tokens.textMuted,
-                  ),
+              Text(
+                detail.postedAgoLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.captionTimestamp.copyWith(
+                  color: tokens.textMuted,
                 ),
               ),
             ],
@@ -591,25 +604,40 @@ class _BookTransparentBody extends StatelessWidget {
                           style: text.cardTitle.copyWith(fontSize: 13),
                         ),
                       ),
-                      UniBookSpringPressable(
-                        key: const ValueKey<String>(
-                          'book_detail_inspect_pages_link',
-                        ),
-                        onTap: () => onInspectPage(
-                          pages.indexWhere((p) => !p.isCover) >= 0
-                              ? pages.indexWhere((p) => !p.isCover)
-                              : 0,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 4,
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: UniBookSpringPressable(
+                          key: const ValueKey<String>(
+                            'book_detail_inspect_pages_link',
                           ),
-                          child: Text(
-                            'Soi trang 1.5× →',
-                            style: text.badgeMetadata.copyWith(
-                              color: tokens.brandPrimary,
-                              fontWeight: FontWeight.w700,
+                          onTap: () => onInspectPage(
+                            pages.indexWhere((p) => !p.isCover) >= 0
+                                ? pages.indexWhere((p) => !p.isCover)
+                                : 0,
+                          ),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: UniBookSpacing.minTouchTarget,
+                              minHeight: UniBookSpacing.minTouchTarget,
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 6,
+                                ),
+                                child: Text(
+                                  'Soi trang 1.5× →',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.badgeMetadata.copyWith(
+                                    color: tokens.brandPrimary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -627,11 +655,19 @@ class _BookTransparentBody extends StatelessWidget {
                         key: ValueKey<String>('highlight_chip_${p.id}'),
                         borderRadius: UniBookRadius.pillBorderRadius,
                         onTap: () => onInspectPage(pageIdx),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: UniBookSpacing.minTouchTarget,
+                            minHeight: UniBookSpacing.minTouchTarget,
                           ),
+                          child: Center(
+                            widthFactor: 1,
+                            heightFactor: 1,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
                           decoration: BoxDecoration(
                             color: tokens.sand.bg,
                             borderRadius: UniBookRadius.inputBorderRadius,
@@ -659,6 +695,8 @@ class _BookTransparentBody extends StatelessWidget {
                                 ),
                               ),
                             ],
+                          ),
+                        ),
                           ),
                         ),
                       );
@@ -784,13 +822,17 @@ class _BookTransparentBody extends StatelessWidget {
                                     : tokens.brandPrimary,
                               ),
                               const SizedBox(width: 5),
-                              Text(
-                                spot,
-                                style: text.badgeMetadata.copyWith(
-                                  fontSize: 11.5,
-                                  color: isCod
-                                      ? tokens.textSecondary
-                                      : tokens.textPrimary,
+                              Flexible(
+                                child: Text(
+                                  spot,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.badgeMetadata.copyWith(
+                                    fontSize: 11.5,
+                                    color: isCod
+                                        ? tokens.textSecondary
+                                        : tokens.textPrimary,
+                                  ),
                                 ),
                               ),
                             ],
@@ -840,7 +882,7 @@ class _HeroBookShowcase extends StatelessWidget {
           key: const ValueKey<String>('book_detail_hero_preview'),
           onTap: onInspectTap,
           child: Container(
-            height: 204,
+            constraints: const BoxConstraints(minHeight: 204),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -901,11 +943,15 @@ class _HeroBookShowcase extends StatelessWidget {
                                   color: tokens.sand.text,
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  'Soi 1.5×',
-                                  style: text.captionTimestamp.copyWith(
-                                    color: tokens.sand.text,
-                                    fontWeight: FontWeight.w700,
+                                Flexible(
+                                  child: Text(
+                                    'Soi 1.5×',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.captionTimestamp.copyWith(
+                                      color: tokens.sand.text,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -979,9 +1025,14 @@ class _HeroBookShowcase extends StatelessWidget {
                     borderRadius: UniBookRadius.inputBorderRadius,
                     onTap: () => onSlideChanged(idx),
                     child: Container(
+                      constraints: const BoxConstraints(
+                        minWidth: UniBookSpacing.minTouchTarget,
+                        minHeight: UniBookSpacing.minTouchTarget,
+                      ),
+                      alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
+                        horizontal: 12,
+                        vertical: 10,
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
@@ -1055,10 +1106,10 @@ class _MiniHighlightedPagePreview extends StatelessWidget {
             ),
             child: Text(
               page.highlightNotePeach,
-              maxLines: 3,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: text.captionTimestamp.copyWith(
-                fontSize: 9.5,
+                fontSize: 11,
                 color: tokens.peach.text,
               ),
             ),
@@ -1068,7 +1119,7 @@ class _MiniHighlightedPagePreview extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: text.captionTimestamp.copyWith(
-              fontSize: 9.5,
+              fontSize: 11,
               color: tokens.sand.text,
               fontWeight: FontWeight.w700,
             ),
@@ -1423,7 +1474,7 @@ class _AlternativesSection extends StatelessWidget {
                 UniBookButton(
                   label: 'Xem sách',
                   expanded: false,
-                  height: UniBookSpacing.minVisualTarget,
+                  height: UniBookSpacing.minTouchTarget,
                   trailingIcon: 'chevron_right',
                   onPressed: () => onAlternativeTap(alt),
                 ),
@@ -1538,8 +1589,8 @@ class _HeaderCircleAction extends StatelessWidget {
       child: UniBookSpringPressable(
         onTap: onPressed,
         child: Container(
-          width: UniBookSpacing.minVisualTarget,
-          height: UniBookSpacing.minVisualTarget,
+          width: UniBookSpacing.minTouchTarget,
+          height: UniBookSpacing.minTouchTarget,
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             shape: BoxShape.circle,
@@ -1584,7 +1635,7 @@ class _HeaderReportPill extends StatelessWidget {
       child: UniBookSpringPressable(
         onTap: onPressed,
         child: Container(
-          height: UniBookSpacing.minVisualTarget,
+          height: UniBookSpacing.minTouchTarget,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: tokens.alert.bg,

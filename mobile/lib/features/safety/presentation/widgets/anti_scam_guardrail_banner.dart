@@ -33,8 +33,17 @@ class AntiScamGuardrailBanner extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: tokens.alert.bg,
-          borderRadius: UniBookRadius.cardBorderRadius,
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: tokens.alert.accent, width: 1.5),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: context.isDarkMode
+                  ? UniBookColors.shadowInkDark
+                  : UniBookColors.textPrimary.withValues(alpha: 0.14),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -97,7 +106,7 @@ class AntiScamGuardrailBanner extends StatelessWidget {
                     label: 'Báo cáo & Chặn ngay',
                     variant: UniBookButtonVariant.destructive,
                     leadingIcon: 'flag',
-                    height: UniBookSpacing.minVisualTarget,
+                    height: UniBookSpacing.minTouchTarget,
                     onPressed: onReportAndBlock,
                   ),
                 ),
@@ -110,7 +119,7 @@ class AntiScamGuardrailBanner extends StatelessWidget {
                     label: 'Nguyên tắc 0đ cọc',
                     variant: UniBookButtonVariant.outline,
                     leadingIcon: 'shield',
-                    height: UniBookSpacing.minVisualTarget,
+                    height: UniBookSpacing.minTouchTarget,
                     onPressed: onOpenSafetyCenter,
                   ),
                 ),

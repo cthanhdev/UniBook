@@ -282,7 +282,8 @@ class MockAuthRepository implements AuthRepository {
         final trimmedCode = otpCode.trim();
         if (trimmedCode == expiredMockOtp) {
           _failedAttempts += 1;
-          if (_failedAttempts >= maxOtpAttempts) {
+          final remaining = maxOtpAttempts - _failedAttempts;
+          if (remaining <= 0) {
             _lockedUntil = _clock().add(const Duration(minutes: 15));
             throw const RateLimitLockedException(
               retryAfter: Duration(minutes: 15),
@@ -290,11 +291,13 @@ class MockAuthRepository implements AuthRepository {
                   'Nhập sai OTP 5 lần liên tiếp. Tạm khóa 15:00 để bảo vệ tài khoản.',
             );
           }
-          throw const ValidationApiException(
+          throw ValidationApiException(
             fieldErrors: <String, String>{
-              'otp': 'Mã OTP không chính xác hoặc đã hết hạn sau 5 phút.',
+              'otp':
+                  'Mã OTP đã hết hạn sau 5 phút (còn $remaining lần thử trước khi tạm khóa 15 phút).',
             },
-            message: 'Mã OTP không chính xác hoặc đã hết hạn sau 5 phút.',
+            message:
+                'Mã OTP đã hết hạn sau 5 phút (còn $remaining lần thử trước khi tạm khóa 15 phút).',
           );
         }
 
@@ -502,7 +505,7 @@ class MockAuthRepository implements AuthRepository {
           expectedReviewBy: now.add(const Duration(hours: 24)),
           estimatedRemainingText: '~04:15',
           maskedPreviewLabel: photo.autoMaskApplied
-              ? 'Đã che vùng số CMND/CCCD & ngày sinh (SEC-01)'
+              ? 'Đã che vùng số CMND/CCCD & ngày sinh'
               : 'Chưa bật che vùng nhạy cảm',
         );
         _idCardSubmission = submission;

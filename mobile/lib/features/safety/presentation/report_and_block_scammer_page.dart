@@ -41,7 +41,7 @@ class ReportAndBlockScammerPage extends StatefulWidget {
 class _ReportAndBlockScammerPageState extends State<ReportAndBlockScammerPage> {
   UserScamReportReason _reason = UserScamReportReason.depositOrQrTransfer;
   bool _blockImmediately = true;
-  bool _confirmedTier3 = true;
+  bool _confirmedTier3 = false;
   final List<SafetyEvidencePhoto> _photos = <SafetyEvidencePhoto>[];
   late final TextEditingController _noteController;
   bool _submitting = false;
@@ -100,17 +100,7 @@ class _ReportAndBlockScammerPageState extends State<ReportAndBlockScammerPage> {
         backVariant: UniBookBackButtonVariant.close,
         onBack: widget.onBack,
       ),
-      bottomBar: Container(
-        padding: EdgeInsets.fromLTRB(
-          UniBookSpacing.gutter,
-          10,
-          UniBookSpacing.gutter,
-          MediaQuery.paddingOf(context).bottom + 12,
-        ),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border(top: BorderSide(color: tokens.borderSubtle)),
-        ),
+      bottomBar: UniBookStickyBottomBar(
         child: UniBookButton(
           key: const ValueKey<String>('report_scammer_submit_button'),
           label: _submitting
@@ -118,7 +108,10 @@ class _ReportAndBlockScammerPageState extends State<ReportAndBlockScammerPage> {
               : 'Gửi báo cáo & Chặn tài khoản',
           variant: UniBookButtonVariant.destructive,
           leadingIcon: 'block',
-          onPressed: _submitting || !_confirmedTier3 ? null : _submit,
+          onPressed:
+              _submitting || (_blockImmediately && !_confirmedTier3)
+                  ? null
+                  : _submit,
         ),
       ),
       body: ListView(
@@ -278,24 +271,50 @@ class _ReportAndBlockScammerPageState extends State<ReportAndBlockScammerPage> {
                     children: <Widget>[
                       for (final p in _photos)
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
+                          padding: const EdgeInsets.only(left: 10),
                           decoration: BoxDecoration(
                             color: tokens.sand.bg,
                             borderRadius: UniBookRadius.inputBorderRadius,
                           ),
-                          child: Text(p.label, style: text.captionTimestamp),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Text(p.label, style: text.captionTimestamp),
+                              Semantics(
+                                button: true,
+                                label: 'Xóa ${p.label}',
+                                child: InkWell(
+                                  key: ValueKey<String>('remove_scam_photo_${p.id}'),
+                                  borderRadius: UniBookRadius.pillBorderRadius,
+                                  onTap: () => setState(() => _photos.remove(p)),
+                                  child: const SizedBox(
+                                    width: UniBookSpacing.minTouchTarget,
+                                    height: UniBookSpacing.minTouchTarget,
+                                    child: Center(
+                                      child: UniBookIcon(
+                                        'close',
+                                        size: 16,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       if (_photos.length < 3)
                         InkWell(
                           key: const ValueKey<String>('report_scam_add_photo'),
+                          borderRadius: UniBookRadius.inputBorderRadius,
                           onTap: _addPhoto,
                           child: Container(
+                            constraints: const BoxConstraints(
+                              minWidth: UniBookSpacing.minTouchTarget,
+                              minHeight: UniBookSpacing.minTouchTarget,
+                            ),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
+                              horizontal: 12,
+                              vertical: 10,
                             ),
                             decoration: BoxDecoration(
                               color: tokens.surfaceSubtle,

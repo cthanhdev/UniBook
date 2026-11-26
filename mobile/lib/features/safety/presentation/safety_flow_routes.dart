@@ -176,6 +176,7 @@ class SafetyCenterHost extends ConsumerWidget {
       isLoading: state.isLoading,
       blockedAccounts: state.items,
       errorMessage: state.errorMessage,
+      onRestoreBlocked: ctrl.restoreBlocked,
       onBack: () =>
           context.canPop() ? context.pop() : context.go(AppRoutes.home),
       onRetry: ctrl.load,

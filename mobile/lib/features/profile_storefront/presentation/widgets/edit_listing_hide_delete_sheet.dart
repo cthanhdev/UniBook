@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/core.dart';
+import '../../../discovery/domain/discovery_repository.dart';
 import '../../../listing_wizard/domain/listing_wizard_repository.dart';
 import '../../domain/profile_storefront_repository.dart';
 
@@ -61,6 +62,7 @@ class _EditListingHideDeleteSheetState
   late List<String> _tags;
   bool _saving = false;
   int _photoCounter = 10;
+  String? _photoError;
 
   @override
   void initState() {
@@ -103,17 +105,16 @@ class _EditListingHideDeleteSheetState
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final text = context.uniText;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Material(
       type: MaterialType.transparency,
       child: SingleChildScrollView(
         key: const ValueKey<String>('edit_listing_sheet_scroll'),
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           UniBookSpacing.gutter,
           4,
           UniBookSpacing.gutter,
-          bottomInset + 16,
+          16,
         ),
         child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,21 +217,41 @@ class _EditListingHideDeleteSheetState
                         ),
                       ),
                       const SizedBox(width: 4),
-                      InkWell(
-                        key: ValueKey<String>('edit_remove_photo_${p.id}'),
-                        onTap: () {
-                          if (_photos.length > 1) {
-                            setState(() {
-                              _photos = _photos
-                                  .where((item) => item.id != p.id)
-                                  .toList(growable: false);
-                            });
-                          }
-                        },
-                        child: UniBookIcon(
-                          'close',
-                          size: 14,
-                          color: tokens.brandPrimary,
+                      Semantics(
+                        button: true,
+                        label: 'Xóa ${p.label}',
+                        child: Tooltip(
+                          message: 'Xóa ảnh ${p.label}',
+                          child: InkWell(
+                            key: ValueKey<String>('edit_remove_photo_${p.id}'),
+                            borderRadius: UniBookRadius.pillBorderRadius,
+                            onTap: () {
+                              if (_photos.length > 1) {
+                                setState(() {
+                                  _photos = _photos
+                                      .where((item) => item.id != p.id)
+                                      .toList(growable: false);
+                                  _photoError = null;
+                                });
+                              } else {
+                                setState(() {
+                                  _photoError =
+                                      'Tin đăng cần giữ tối thiểu 1 ảnh bìa hoặc ảnh highlight.';
+                                });
+                              }
+                            },
+                            child: SizedBox(
+                              width: UniBookSpacing.minTouchTarget,
+                              height: UniBookSpacing.minTouchTarget,
+                              child: Center(
+                                child: UniBookIcon(
+                                  'close',
+                                  size: 16,
+                                  color: tokens.brandPrimary,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -239,6 +260,7 @@ class _EditListingHideDeleteSheetState
               if (_photos.length < 4)
                 InkWell(
                   key: const ValueKey<String>('edit_add_photo_button'),
+                  borderRadius: UniBookRadius.inputBorderRadius,
                   onTap: () {
                     final idx = _photoCounter++;
                     setState(() {
@@ -251,12 +273,17 @@ class _EditListingHideDeleteSheetState
                           sizeKb: 175,
                         ),
                       ];
+                      _photoError = null;
                     });
                   },
                   child: Container(
+                    constraints: const BoxConstraints(
+                      minWidth: UniBookSpacing.minTouchTarget,
+                      minHeight: UniBookSpacing.minTouchTarget,
+                    ),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
+                      horizontal: 12,
+                      vertical: 10,
                     ),
                     decoration: BoxDecoration(
                       color: tokens.surfaceSubtle,
@@ -305,6 +332,7 @@ class _EditListingHideDeleteSheetState
           ),
           const SizedBox(height: 8),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
               Expanded(
                 child: UniBookTextField(
@@ -315,34 +343,53 @@ class _EditListingHideDeleteSheetState
                 ),
               ),
               const SizedBox(width: 8),
-              Padding(
-                padding: const EdgeInsets.only(top: 22),
-                child: UniBookButton(
-                  key: const ValueKey<String>('edit_add_highlight_button'),
-                  label: '+ Thêm',
-                  expanded: false,
-                  variant: UniBookButtonVariant.secondary,
-                  onPressed: () {
-                    final v = _newTagController.text.trim();
-                    if (v.isNotEmpty && !_tags.contains(v)) {
-                      setState(() {
-                        _tags = <String>[..._tags, v];
-                        _newTagController.clear();
-                      });
-                    }
-                  },
-                ),
+              UniBookButton(
+                key: const ValueKey<String>('edit_add_highlight_button'),
+                label: '+ Thêm',
+                expanded: false,
+                variant: UniBookButtonVariant.secondary,
+                onPressed: () {
+                  final v = _newTagController.text.trim();
+                  if (v.isNotEmpty && !_tags.contains(v)) {
+                    setState(() {
+                      _tags = <String>[..._tags, v];
+                      _newTagController.clear();
+                    });
+                  }
+                },
               ),
             ],
           ),
+          if (_photoError != null) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              _photoError!,
+              style: text.captionTimestamp.copyWith(color: tokens.alert.text),
+            ),
+          ],
           const SizedBox(height: 12),
-          UniBookTextField(
-            key: const ValueKey<String>('edit_price_input'),
-            label: 'Giá bán mong muốn (VNĐ)',
-            controller: _priceController,
-            keyboardType: TextInputType.number,
-            helperText: 'Gợi ý giá sinh viên trong trường: 35.000đ – 55.000đ',
-          ),
+          if (widget.item.mode == ListingExchangeMode.freebie)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: tokens.mint.bg,
+                borderRadius: UniBookRadius.inputBorderRadius,
+              ),
+              child: Text(
+                'Chế độ Tặng 0đ — không nhập giá bán cho tin đăng này.',
+                style: text.badgeMetadata.copyWith(color: tokens.mint.text),
+              ),
+            )
+          else
+            UniBookTextField(
+              key: const ValueKey<String>('edit_price_input'),
+              label: widget.item.mode == ListingExchangeMode.swap
+                  ? 'Bù trừ dự kiến tối đa (VNĐ)'
+                  : 'Giá bán mong muốn (VNĐ)',
+              controller: _priceController,
+              keyboardType: TextInputType.number,
+              helperText: 'Gợi ý giá sinh viên trong trường: 35.000đ – 55.000đ',
+            ),
           const SizedBox(height: 14),
           UniBookButton(
             key: const ValueKey<String>('edit_save_changes_button'),
@@ -445,8 +492,8 @@ class _EditListingHideDeleteSheetState
                         ),
                         Text(
                           widget.item.hasActiveDeal
-                              ? 'Hủy lịch hẹn Campus Meetup/COD trước khi xóa (RB-05)'
-                              : 'Có thể khôi phục trong 30 ngày hoặc Undo 8s (RB-03)',
+                              ? 'Hủy lịch hẹn Campus Meetup/COD trước khi xóa'
+                              : 'Có thể khôi phục trong 30 ngày hoặc hoàn tác 8s',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: text.captionTimestamp.copyWith(

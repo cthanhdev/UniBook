@@ -234,7 +234,7 @@ class UniBookBookCover extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.captionTimestamp.copyWith(
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: tokens.textPrimary,
                           ),
@@ -245,7 +245,7 @@ class UniBookBookCover extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.captionTimestamp.copyWith(
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.w500,
                             color: tokens.textMuted,
                           ),
@@ -303,7 +303,7 @@ class UniBookBookCover extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.captionTimestamp.copyWith(
-                            fontSize: 8,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: inkAccent,
                             height: 1.1,
@@ -344,7 +344,7 @@ class UniBookBookCover extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: textTheme.captionTimestamp.copyWith(
-                          fontSize: 8,
+                          fontSize: 11,
                           fontWeight: FontWeight.w500,
                           color: palette.text.withValues(alpha: 0.78),
                           height: 1.1,
@@ -453,7 +453,9 @@ class UniBookBookCover extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.all(12),
-          child: Column(
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.35,
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
@@ -480,7 +482,7 @@ class UniBookBookCover extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.badgeMetadata
                             .copyWith(
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: UniBookColors.surfaceCard,
                             )
@@ -534,7 +536,7 @@ class UniBookBookCover extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.captionTimestamp
                                   .copyWith(
-                                    fontSize: 9,
+                                    fontSize: 11,
                                     color: tokens.textMuted,
                                   )
                                   .tabularNums,
@@ -566,6 +568,7 @@ class UniBookBookCover extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           ),
         ),
         if (topTrailing != null)

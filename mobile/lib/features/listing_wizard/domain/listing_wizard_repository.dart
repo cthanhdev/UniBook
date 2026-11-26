@@ -324,11 +324,17 @@ abstract class ListingWizardRepository {
   });
 
   /// Publishes [draft] (`M-LIST-03`, `05-03`) with `Idempotency-Key`.
-  Future<PublishListingResult> publishListing(ListingWizardDraft draft);
+  Future<PublishListingResult> publishListing(
+    ListingWizardDraft draft, {
+    String? idempotencyKey,
+  });
 
   /// Fetches saved drafts & sold listings for `05-10` (`M-LIST-04`).
   Future<List<MyListingEntry>> fetchDraftsAndSoldListings();
 
   /// Reopens a sold listing (`M-LIST-04` *"Mở bán lại 1 chạm"*).
-  Future<MyListingEntry> reopenListing(String listingId);
+  Future<MyListingEntry> reopenListing(
+    String listingId, {
+    String? idempotencyKey,
+  });
 }

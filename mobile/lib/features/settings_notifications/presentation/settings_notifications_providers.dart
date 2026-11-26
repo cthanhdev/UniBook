@@ -151,6 +151,17 @@ class NotificationsController extends Notifier<NotificationsState> {
     if (!ref.mounted) return;
     state = state.copyWith(items: restored);
   }
+
+  /// Marks a single notification as read when opened (`08-01`).
+  void markAsRead(String notificationId) {
+    state = state.copyWith(
+      items: state.items
+          .map(
+            (n) => n.id == notificationId ? n.copyWith(isRead: true) : n,
+          )
+          .toList(growable: false),
+    );
+  }
 }
 
 /// Global provider driving `08-01` & `UniBookTopBar.home(hasUnreadNotifications)`.
@@ -263,6 +274,7 @@ class SecurityPrivacyState {
   /// Creates a [SecurityPrivacyState].
   const SecurityPrivacyState({
     this.isLoading = true,
+    this.errorMessage,
     this.sessions = const <ActiveDeviceSession>[],
     this.deletion = const AccountDeletionRequestState(isPendingDeletion: false),
     this.exportBannerMessage,
@@ -271,6 +283,7 @@ class SecurityPrivacyState {
   });
 
   final bool isLoading;
+  final String? errorMessage;
   final List<ActiveDeviceSession> sessions;
   final AccountDeletionRequestState deletion;
   final String? exportBannerMessage;
@@ -279,6 +292,7 @@ class SecurityPrivacyState {
 
   SecurityPrivacyState copyWith({
     bool? isLoading,
+    Object? errorMessage = _unset,
     List<ActiveDeviceSession>? sessions,
     AccountDeletionRequestState? deletion,
     Object? exportBannerMessage = _unset,
@@ -287,6 +301,9 @@ class SecurityPrivacyState {
   }) {
     return SecurityPrivacyState(
       isLoading: isLoading ?? this.isLoading,
+      errorMessage: errorMessage == _unset
+          ? this.errorMessage
+          : errorMessage as String?,
       sessions: sessions ?? this.sessions,
       deletion: deletion ?? this.deletion,
       exportBannerMessage: exportBannerMessage == _unset
@@ -310,32 +327,57 @@ class SecurityPrivacyController extends Notifier<SecurityPrivacyState> {
 
   Future<void> load() async {
     if (!ref.mounted) return;
+    state = state.copyWith(isLoading: true, errorMessage: null);
     final repo = ref.read(settingsNotificationsRepositoryProvider);
-    final list = await repo.fetchActiveSessions();
-    if (!ref.mounted) return;
-    state = state.copyWith(isLoading: false, sessions: list);
+    try {
+      final list = await repo.fetchActiveSessions();
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: null,
+        sessions: list,
+      );
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoading: false, errorMessage: e.message);
+    }
   }
 
   Future<void> revokeSession(String sessionId) async {
     final repo = ref.read(settingsNotificationsRepositoryProvider);
-    final list = await repo.revokeSession(sessionId);
-    if (!ref.mounted) return;
-    state = state.copyWith(sessions: list);
+    try {
+      final list = await repo.revokeSession(sessionId);
+      if (!ref.mounted) return;
+      state = state.copyWith(sessions: list, errorMessage: null);
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(errorMessage: e.message);
+    }
   }
 
   Future<void> revokeAllOthers() async {
     final repo = ref.read(settingsNotificationsRepositoryProvider);
-    final list = await repo.revokeAllOtherSessions();
-    if (!ref.mounted) return;
-    state = state.copyWith(sessions: list);
+    try {
+      final list = await repo.revokeAllOtherSessions();
+      if (!ref.mounted) return;
+      state = state.copyWith(sessions: list, errorMessage: null);
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(errorMessage: e.message);
+    }
   }
 
   Future<void> requestExport() async {
-    final msg = await ref
-        .read(settingsNotificationsRepositoryProvider)
-        .requestDataExport();
-    if (!ref.mounted) return;
-    state = state.copyWith(exportBannerMessage: msg);
+    try {
+      final msg = await ref
+          .read(settingsNotificationsRepositoryProvider)
+          .requestDataExport();
+      if (!ref.mounted) return;
+      state = state.copyWith(exportBannerMessage: msg, errorMessage: null);
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(errorMessage: e.message);
+    }
   }
 
   Future<bool> requestDeletion(String confirmStudentId) async {
@@ -344,7 +386,11 @@ class SecurityPrivacyController extends Notifier<SecurityPrivacyState> {
           .read(settingsNotificationsRepositoryProvider)
           .requestAccountDeletion(confirmStudentId);
       if (!ref.mounted) return false;
-      state = state.copyWith(deletion: next, deletionError: null);
+      state = state.copyWith(
+        deletion: next,
+        deletionError: null,
+        errorMessage: null,
+      );
       return true;
     } on AppApiException catch (e) {
       if (!ref.mounted) return false;
@@ -357,11 +403,20 @@ class SecurityPrivacyController extends Notifier<SecurityPrivacyState> {
   }
 
   Future<void> cancelDeletion() async {
-    final next = await ref
-        .read(settingsNotificationsRepositoryProvider)
-        .cancelAccountDeletion();
-    if (!ref.mounted) return;
-    state = state.copyWith(deletion: next, deletionError: null);
+    try {
+      final next = await ref
+          .read(settingsNotificationsRepositoryProvider)
+          .cancelAccountDeletion();
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        deletion: next,
+        deletionError: null,
+        errorMessage: null,
+      );
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(errorMessage: e.message);
+    }
   }
 }
 

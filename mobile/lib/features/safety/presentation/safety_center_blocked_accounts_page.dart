@@ -12,6 +12,8 @@ class SafetyCenterBlockedAccountsPage extends StatelessWidget {
     required this.isLoading,
     required this.blockedAccounts,
     this.errorMessage,
+    this.latestReportSummary,
+    this.onRestoreBlocked,
     required this.onBack,
     required this.onRetry,
     required this.onUnblock,
@@ -20,6 +22,8 @@ class SafetyCenterBlockedAccountsPage extends StatelessWidget {
   final bool isLoading;
   final List<BlockedAccountEntry> blockedAccounts;
   final String? errorMessage;
+  final String? latestReportSummary;
+  final ValueChanged<BlockedAccountEntry>? onRestoreBlocked;
   final VoidCallback onBack;
   final VoidCallback onRetry;
   final ValueChanged<String> onUnblock;
@@ -28,28 +32,47 @@ class SafetyCenterBlockedAccountsPage extends StatelessWidget {
     BuildContext context,
     BlockedAccountEntry entry,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await UniBookBottomSheet.show<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Bỏ chặn tài khoản?'),
-        content: Text(
+      title: 'Bỏ chặn tài khoản?',
+      subtitle:
           'Bạn có muốn bỏ chặn ${entry.displayName}? Hai bên có thể xem lại tin đăng và nhắn hỏi qua Safe Chat.',
+      builder: (sheetCtx) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          UniBookSpacing.gutter,
+          8,
+          UniBookSpacing.gutter,
+          16,
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Giữ chặn'),
-          ),
-          TextButton(
-            key: ValueKey<String>('confirm_unblock_${entry.userId}'),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Bỏ chặn'),
-          ),
-        ],
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: UniBookButton(
+                label: 'Giữ chặn',
+                variant: UniBookButtonVariant.outline,
+                onPressed: () => Navigator.of(sheetCtx).pop(false),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: UniBookButton(
+                key: ValueKey<String>('confirm_unblock_${entry.userId}'),
+                label: 'Bỏ chặn',
+                variant: UniBookButtonVariant.destructive,
+                onPressed: () => Navigator.of(sheetCtx).pop(true),
+              ),
+            ),
+          ],
+        ),
       ),
     );
-    if (confirmed == true) {
+    if (confirmed == true && context.mounted) {
       onUnblock(entry.userId);
+      UniBookUndoSnackbar.show(
+        context,
+        message: 'Đã bỏ chặn ${entry.displayName}',
+        onUndo: () => onRestoreBlocked?.call(entry),
+      );
     }
   }
 
@@ -92,7 +115,9 @@ class SafetyCenterBlockedAccountsPage extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        'Báo cáo #UB-902',
+                        blockedAccounts.isNotEmpty
+                            ? 'Theo dõi xử lý vi phạm (${blockedAccounts.length})'
+                            : 'Báo cáo an toàn (SLA ≤ 2 giờ)',
                         style: text.cardTitle.tabularNums,
                       ),
                     ),
@@ -107,7 +132,9 @@ class SafetyCenterBlockedAccountsPage extends StatelessWidget {
                         borderRadius: UniBookRadius.pillBorderRadius,
                       ),
                       child: Text(
-                        'Đã khóa TK vi phạm',
+                        blockedAccounts.isNotEmpty
+                            ? 'Đang chặn bảo vệ'
+                            : 'Chưa có báo cáo mở',
                         style: text.captionTimestamp.copyWith(
                           color: tokens.mint.text,
                           fontWeight: FontWeight.w700,
@@ -118,7 +145,10 @@ class SafetyCenterBlockedAccountsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Đòi cọc STK -> Đã xử lý sau 42 phút • Cam kết SLA 2 giờ',
+                  latestReportSummary ??
+                      (blockedAccounts.isNotEmpty
+                          ? '${blockedAccounts.first.reasonSummary} • Đã chặn 2 chiều & tiếp nhận SLA 2 giờ'
+                          : 'Mọi báo cáo chuyển khoản cọc hoặc sai lệch nội dung sẽ được BQT phản hồi trong 2 giờ.'),
                   style: text.badgeMetadata.tabularNums.copyWith(
                     color: tokens.mint.text,
                   ),
@@ -216,7 +246,7 @@ class SafetyCenterBlockedAccountsPage extends StatelessWidget {
                               ),
                               label: 'Bỏ chặn',
                               variant: UniBookButtonVariant.outline,
-                              height: 36,
+                              height: UniBookSpacing.minTouchTarget,
                               onPressed: () {
                                 Future<void>.microtask(() {
                                   if (context.mounted) {

@@ -31,19 +31,13 @@ class ReportConfirmedProtectedPage extends StatelessWidget {
         title: 'Đã bảo vệ an toàn',
         trailing: UniBookBadge.verifiedStudent('SLA $slaHours giờ'),
       ),
-      bottomBar: Container(
-        padding: EdgeInsets.fromLTRB(
-          UniBookSpacing.gutter,
-          10,
-          UniBookSpacing.gutter,
-          MediaQuery.paddingOf(context).bottom + 12,
-        ),
+      bottomBar: UniBookStickyBottomBar(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             UniBookButton(
               key: const ValueKey<String>('report_confirmed_blocked_button'),
-              label: 'Xem danh sách đã chặn (08-03)',
+              label: 'Xem danh sách đã chặn',
               variant: UniBookButtonVariant.outline,
               leadingIcon: 'shield',
               onPressed: onOpenBlockedList,

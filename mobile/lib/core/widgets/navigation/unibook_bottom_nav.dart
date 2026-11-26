@@ -79,16 +79,22 @@ class UniBookBottomNav5Tab extends StatelessWidget {
         : DecoratedBox(decoration: barDecoration);
 
     return SizedBox(
-      height: UniBookSpacing.bottomNavHeight + bottomInset,
+      height: UniBookSpacing.bottomNavHeight + 16 + bottomInset,
       child: Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
-          Positioned.fill(child: glassBackdrop),
+          Positioned(
+            top: 16,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: glassBackdrop,
+          ),
           Positioned(
             top: 0,
             left: 0,
             right: 0,
-            height: UniBookSpacing.bottomNavHeight,
+            height: UniBookSpacing.bottomNavHeight + 16,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
@@ -171,9 +177,11 @@ class _NavTabButton extends StatelessWidget {
     final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
 
     final badgeText = badgeCount > 99 ? '99+' : '$badgeCount';
-    final semanticsLabel = badgeCount > 0
-        ? '$label, $badgeCount tin chưa đọc'
-        : label;
+    final semanticsLabel = <String>[
+      label,
+      if (badgeCount > 0) '$badgeCount tin chưa đọc',
+      if (showDot) 'Có gợi ý kỳ tới mới',
+    ].join(', ');
 
     return Semantics(
       button: true,
@@ -187,7 +195,7 @@ class _NavTabButton extends StatelessWidget {
           onTap();
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.fromLTRB(0, 18, 0, 4),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
@@ -226,7 +234,7 @@ class _NavTabButton extends StatelessWidget {
                             badgeText,
                             style: text.captionTimestamp
                                 .copyWith(
-                                  fontSize: 10,
+                                  fontSize: 11,
                                   height: 1.1,
                                   fontWeight: FontWeight.w700,
                                   color: tokens.peach.text,
@@ -239,20 +247,23 @@ class _NavTabButton extends StatelessWidget {
                       Positioned(
                         top: -2,
                         right: -4,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: tokens.peach.accent,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: surfaceCard, width: 1),
+                        child: Semantics(
+                          label: 'Có cập nhật mới',
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: tokens.peach.accent,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: surfaceCard, width: 1),
+                            ),
                           ),
                         ),
                       ),
                   ],
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               Text(
                 label,
                 maxLines: 1,
@@ -313,7 +324,7 @@ class _CenterPostButtonState extends State<_CenterPostButton> {
             alignment: Alignment.center,
             children: <Widget>[
               Positioned(
-                top: -16,
+                top: 0,
                 child: AnimatedContainer(
                   duration: reduceMotion
                       ? Duration.zero

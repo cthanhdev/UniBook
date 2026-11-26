@@ -241,7 +241,7 @@ class MyStorefrontController extends Notifier<MyStorefrontState> {
         items: fetched,
         errorMessage: null,
       );
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, errorMessage: e.message);
     }
@@ -532,7 +532,7 @@ class StudentReviewsController extends Notifier<StudentReviewsState> {
       );
       if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, data: res, errorMessage: null);
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, errorMessage: e.message);
     }

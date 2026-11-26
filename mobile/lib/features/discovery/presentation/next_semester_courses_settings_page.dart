@@ -61,6 +61,7 @@ class NextSemesterCoursesSettingsPage extends StatefulWidget {
 class _NextSemesterCoursesSettingsPageState
     extends State<NextSemesterCoursesSettingsPage> {
   late final TextEditingController _courseInputController;
+  String? _inputError;
 
   @override
   void initState() {
@@ -76,7 +77,15 @@ class _NextSemesterCoursesSettingsPageState
 
   void _submitNewCourse() {
     final code = _courseInputController.text.trim().toUpperCase();
-    if (code.length < 3) return;
+    if (code.length < 3) {
+      setState(() {
+        _inputError = 'Mã môn cần tối thiểu 3 ký tự (VD: CO3001).';
+      });
+      return;
+    }
+    setState(() {
+      _inputError = null;
+    });
     widget.onAddCourseCode(code);
     _courseInputController.clear();
   }
@@ -168,9 +177,15 @@ class _NextSemesterCoursesSettingsPageState
                           label: 'Thêm mã môn học',
                           controller: _courseInputController,
                           hintText: 'Ví dụ: CO3001',
+                          errorText: _inputError,
                           prefixIconName: 'bookmark_add',
                           tabularNums: true,
                           textInputAction: TextInputAction.done,
+                          onChanged: (_) {
+                            if (_inputError != null) {
+                              setState(() => _inputError = null);
+                            }
+                          },
                           onSubmitted: (_) => _submitNewCourse(),
                         ),
                       ),

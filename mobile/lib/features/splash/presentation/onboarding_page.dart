@@ -439,7 +439,7 @@ class _Step1Transparency extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 328),
           child: Text(
-            'Biết chính xác độ mới 92% của sách, trang đã highlight (Tr. 42–48) và tài liệu Bundled Freebie được khóa trên tặng kèm.',
+            'Biết chính xác độ mới 92% của sách, trang đã highlight (Tr. 42–48) và tài liệu tặng kèm được khóa trên chia sẻ.',
             textAlign: TextAlign.center,
             style: text.bodyRegular
                 .copyWith(
@@ -526,7 +526,7 @@ class _Step2NextSemSafety extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: text.captionTimestamp
                                       .copyWith(
-                                        fontSize: 9,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                         color: tokens.brandPrimary,
                                       )
@@ -816,7 +816,7 @@ class _DeferStepButton extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minWidth: double.infinity,
-            minHeight: UniBookSpacing.minVisualTarget,
+            minHeight: UniBookSpacing.minTouchTarget,
           ),
           child: Center(
             heightFactor: 1,

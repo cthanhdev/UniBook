@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'unibook_colors.dart';
@@ -151,7 +150,7 @@ class UniBookTypography extends ThemeExtension<UniBookTypography> {
     required double letterSpacing,
     Color? color,
   }) {
-    final baseStyle = TextStyle(
+    return TextStyle(
       fontFamily: fontFamily,
       fontFamilyFallback: _fallbackFamilies,
       fontSize: fontSize,
@@ -160,15 +159,6 @@ class UniBookTypography extends ThemeExtension<UniBookTypography> {
       letterSpacing: letterSpacing,
       color: color,
     );
-
-    try {
-      return GoogleFonts.plusJakartaSans(textStyle: baseStyle).copyWith(
-        fontFamilyFallback: _fallbackFamilies,
-      );
-    } catch (_) {
-      // Safe offline/test fallback using the declared family name.
-      return baseStyle;
-    }
   }
 
   /// `display-hero`: 24/32, Bold (700), -0.02em.
@@ -221,17 +211,10 @@ class UniBookTypography extends ThemeExtension<UniBookTypography> {
       labelSmall: captionTimestamp,
     );
 
-    try {
-      return GoogleFonts.plusJakartaSansTextTheme(base).apply(
-        bodyColor: bodyColor,
-        displayColor: displayColor,
-      );
-    } catch (_) {
-      return base.apply(
-        bodyColor: bodyColor,
-        displayColor: displayColor,
-      );
-    }
+    return base.apply(
+      bodyColor: bodyColor,
+      displayColor: displayColor,
+    );
   }
 
   @override

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -134,7 +135,7 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
         pageBuilder: (context, state) => UniBookPageTransitions.tabCrossFade(
           key: state.pageKey,
           name: state.name,
-          child: const HomePlaceholderPage(),
+          child: const UniBookHomeShell(),
         ),
       ),
       GoRoute(
@@ -442,26 +443,28 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
           child: const SecurityPrivacyHost(),
         ),
       ),
-      GoRoute(
-        path: AppRoutes.devComponents,
-        name: 'dev-components',
-        pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
-          key: state.pageKey,
-          name: state.name,
-          child: const ComponentsShowcasePage(),
-        ),
-        routes: <RouteBase>[
-          GoRoute(
-            path: 'motion-detail',
-            name: 'dev-motion-detail',
-            pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
-              key: state.pageKey,
-              name: state.name,
-              child: const MotionTransitionDetailPage(),
-            ),
+      if (kDebugMode)
+        GoRoute(
+          path: AppRoutes.devComponents,
+          name: 'dev-components',
+          pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
+            key: state.pageKey,
+            name: state.name,
+            child: const ComponentsShowcasePage(),
           ),
-        ],
-      ),
+          routes: <RouteBase>[
+            GoRoute(
+              path: 'motion-detail',
+              name: 'dev-motion-detail',
+              pageBuilder: (context, state) =>
+                  UniBookPageTransitions.hierarchical(
+                key: state.pageKey,
+                name: state.name,
+                child: const MotionTransitionDetailPage(),
+              ),
+            ),
+          ],
+        ),
     ],
   );
 }
@@ -501,6 +504,9 @@ class UniBookApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'UniBook',
       debugShowCheckedModeBanner: false,
+      locale: const Locale('vi', 'VN'),
+      supportedLocales: const <Locale>[Locale('vi', 'VN')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: UniBookTheme.light(),
       darkTheme: UniBookTheme.dark(),
       themeMode: themeMode,

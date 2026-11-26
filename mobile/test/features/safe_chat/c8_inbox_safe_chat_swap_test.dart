@@ -541,7 +541,7 @@ void main() {
         await tester.tap(withdrawFinder);
         await tester.pumpAndSettle();
         expect(
-          find.text('Cả hai cuốn sách đã tự động mở lại trạng thái Đang mở bán (RB-05).'),
+          find.text('Cả hai cuốn sách đã tự động mở lại trạng thái Đang mở bán.'),
           findsAtLeastNWidgets(1),
         );
 

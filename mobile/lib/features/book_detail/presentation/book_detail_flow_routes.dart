@@ -9,6 +9,7 @@ import '../../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 import '../../discovery/domain/discovery_repository.dart';
 import '../../discovery/presentation/discovery_providers.dart';
 import '../../safe_chat/presentation/safe_chat_flow_routes.dart';
+import '../../safe_chat/presentation/safe_chat_providers.dart';
 import '../../splash/domain/session_bootstrap_repository.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import '../../splash/presentation/splash_providers.dart';
@@ -59,10 +60,9 @@ Future<bool> _ensureVerifiedOrShowGate403({
       );
     case UnverifiedGateAction.saveDraftFirst:
       ref.read(authFlowControllerProvider.notifier).saveDraftBeforeGate403();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Đã lưu quan tâm vào bản nháp (Draft Mode).'),
-        ),
+      UniBookUndoSnackbar.showToast(
+        context,
+        message: 'Đã lưu quan tâm vào bản nháp.',
       );
     case UnverifiedGateAction.dismissed:
       break;
@@ -93,9 +93,7 @@ class BookDetailHost extends ConsumerWidget {
 
     void showMessage(String message) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      UniBookUndoSnackbar.showToast(context, message: message);
     }
 
     if (state.lastActionFeedback != null) {
@@ -119,11 +117,23 @@ class BookDetailHost extends ConsumerWidget {
       if (!allowed || !context.mounted) return;
 
       final detail = state.detail;
+      final inboxThreads = ref.read(inboxControllerProvider).threads;
+      final matchedThread = inboxThreads.where(
+        (t) =>
+            t.listingId == listingId ||
+            (detail != null && t.courseCode == detail.courseCode),
+      );
+      final resolvedThreadId = matchedThread.isNotEmpty
+          ? matchedThread.first.threadId
+          : (detail?.mode == ListingExchangeMode.swap
+              ? 'th-mt2013-02'
+              : 'th-co2003-01');
+
       if (detail?.mode == ListingExchangeMode.swap) {
         await openProposeSwapSheetForThread(
           context,
           ref,
-          threadId: 'th-mt2013-02',
+          threadId: resolvedThreadId,
           targetCourseCode: detail!.courseCode,
           targetTitle: detail.title,
           targetConditionPercent: detail.conditionPercent,
@@ -133,7 +143,7 @@ class BookDetailHost extends ConsumerWidget {
         );
         return;
       }
-      context.push(AppRoutes.chatThreadFor('th-co2003-01'));
+      context.push(AppRoutes.chatThreadFor(resolvedThreadId));
     }
 
     void goBack() {
@@ -258,13 +268,13 @@ class SavedFavoritesHost extends ConsumerWidget {
         actionDescription: 'Nhắn hỏi người bán sách ${item.courseCode}',
       );
       if (!allowed || !context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Đã sẵn sàng mở chat với ${item.sellerName} (Cụm 8).',
-          ),
-        ),
+      final inboxThreads = ref.read(inboxControllerProvider).threads;
+      final matched = inboxThreads.where(
+        (t) => t.listingId == item.id || t.courseCode == item.courseCode,
       );
+      final threadId =
+          matched.isNotEmpty ? matched.first.threadId : 'th-co2003-01';
+      context.push(AppRoutes.chatThreadFor(threadId));
     }
 
     return SavedFavoritesPage(

@@ -55,16 +55,29 @@ class _CampusMeetupPickerSheetState extends State<CampusMeetupPickerSheet> {
   int _selectedPointIdx = 0;
   int _selectedSlotIdx = 0;
   bool _submitting = false;
+  String? _submitError;
 
   Future<void> _submit() async {
     if (_submitting || widget.safePoints.isEmpty) return;
-    setState(() => _submitting = true);
-    await widget.onConfirmMeetup(
-      widget.safePoints[_selectedPointIdx],
-      _timeSlots[_selectedSlotIdx],
-    );
-    if (mounted) {
-      Navigator.of(context).pop();
+    setState(() {
+      _submitting = true;
+      _submitError = null;
+    });
+    try {
+      await widget.onConfirmMeetup(
+        widget.safePoints[_selectedPointIdx],
+        _timeSlots[_selectedSlotIdx],
+      );
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _submitError = e.toString().replaceFirst('Bad state: ', '');
+        });
+      }
     }
   }
 
@@ -72,17 +85,16 @@ class _CampusMeetupPickerSheetState extends State<CampusMeetupPickerSheet> {
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final text = context.uniText;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Material(
       type: MaterialType.transparency,
       child: SingleChildScrollView(
         key: const ValueKey<String>('meetup_picker_sheet_scroll'),
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           UniBookSpacing.gutter,
           4,
           UniBookSpacing.gutter,
-          bottomInset + 16,
+          16,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -94,6 +106,13 @@ class _CampusMeetupPickerSheetState extends State<CampusMeetupPickerSheet> {
                   : 'Chọn hình thức nhận sách',
               style: text.screenTitle,
             ),
+            if (_submitError != null) ...<Widget>[
+              const SizedBox(height: 10),
+              UniBookAlertBanner.offline(
+                title: 'Chưa thể lưu lịch hẹn',
+                message: _submitError!,
+              ),
+            ],
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

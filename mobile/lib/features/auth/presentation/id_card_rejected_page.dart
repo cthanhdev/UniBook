@@ -320,7 +320,7 @@ class _IdCardRejectedPageState extends State<IdCardRejectedPage> {
                       onTap: widget.onContactSupport,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(
-                          minHeight: UniBookSpacing.minVisualTarget,
+                          minHeight: UniBookSpacing.minTouchTarget,
                         ),
                         child: Center(
                           widthFactor: 1,

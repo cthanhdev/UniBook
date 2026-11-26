@@ -8,6 +8,8 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../auth/presentation/widgets/unverified_action_gate_sheet.dart';
 import '../../discovery/presentation/discovery_flow_routes.dart';
 import '../../discovery/presentation/discovery_providers.dart';
+import '../../listing_wizard/domain/listing_wizard_repository.dart';
+import '../../listing_wizard/presentation/listing_wizard_providers.dart';
 import '../../profile_storefront/presentation/profile_storefront_flow_routes.dart';
 import '../../safe_chat/presentation/safe_chat_flow_routes.dart';
 import '../../safe_chat/presentation/safe_chat_providers.dart';
@@ -281,7 +283,10 @@ class _SplashScreenHostState extends ConsumerState<SplashScreenHost> {
       isCheckingSession: isCheckingSession,
       onAnimationComplete: _handleSplashSequenceComplete,
       onSkipPressed: () {
-        if (sessionState.hasError) {
+        if (sessionState.hasValue) {
+          _splashSequenceDone = true;
+          _tryNavigate(sessionState);
+        } else {
           _continueToWelcome();
         }
       },
@@ -402,27 +407,18 @@ class _WelcomeScreenHostState extends ConsumerState<WelcomeScreenHost> {
   }
 }
 
-/// Temporary Cluster 1 Home Shell (`/home`) representing the Guest Read-Only
-/// and Verified Student landing boundary until Cluster 3 Market Feed lands.
-class HomePlaceholderPage extends ConsumerStatefulWidget {
-  /// Creates a [HomePlaceholderPage].
-  const HomePlaceholderPage({super.key});
+/// Primary 4-tab + center post shell (`/home`) hosting Explore, Next-Semester,
+/// Safe Chat Inbox, and Student Profile Hub (`03-01`, `03-03`, `06-01`, `07-01`).
+class UniBookHomeShell extends ConsumerStatefulWidget {
+  /// Creates a [UniBookHomeShell].
+  const UniBookHomeShell({super.key});
 
   @override
-  ConsumerState<HomePlaceholderPage> createState() =>
-      _HomePlaceholderPageState();
+  ConsumerState<UniBookHomeShell> createState() => _UniBookHomeShellState();
 }
 
-class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
+class _UniBookHomeShellState extends ConsumerState<UniBookHomeShell> {
   int _currentTab = 0;
-
-  static const List<String> _tabNames = <String>[
-    'Khám phá giáo trình',
-    'Gợi ý kỳ tới',
-    'Đăng sách (+)',
-    'Tin nhắn campus',
-    'Cá nhân',
-  ];
 
   Future<void> _handleProtectedTabOrAction(String actionLabel) async {
     final bootstrapStatus = ref.read(sessionBootstrapControllerProvider).asData?.value;
@@ -439,13 +435,7 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
     if (isVerified) {
       if (actionLabel.contains('Đăng bán') || actionLabel.contains('Đăng sách')) {
         context.push(AppRoutes.listingCreate);
-        return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Đã mở quyền $actionLabel cho tài khoản đã xác minh.'),
-        ),
-      );
       return;
     }
 
@@ -472,12 +462,20 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
           ref
               .read(authFlowControllerProvider.notifier)
               .saveDraftBeforeGate403();
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Đã lưu bản nháp tin đăng cục bộ (Draft Mode). Bạn có thể hoàn tất xác minh sau.',
+          final draftStore = ref.read(localListingDraftStoreProvider);
+          if (draftStore.loadDrafts().isEmpty) {
+            draftStore.saveDraft(
+              ListingWizardDraft(
+                draftId: 'draft-gate403',
+                updatedAt: DateTime.now(),
+                isOfflineFallback: true,
               ),
-            ),
+            );
+          }
+          UniBookUndoSnackbar.showToast(
+            context,
+            message:
+                'Đã lưu bản nháp tin đăng cục bộ. Bạn có thể hoàn tất xác minh sau.',
           );
         case UnverifiedGateAction.openIdCardFlow:
           if (effectiveCaps.idCardStatus == IdCardReviewStatus.pending24h) {
@@ -512,17 +510,12 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.uniTokens;
-    final textTheme = context.uniText;
     final status = ref.watch(sessionBootstrapControllerProvider).asData?.value;
-    final authState = ref.watch(authFlowControllerProvider);
     final discoveryState = ref.watch(discoveryControllerProvider);
     final discoveryCtrl = ref.read(discoveryControllerProvider.notifier);
     final inboxState = ref.watch(inboxControllerProvider);
     final notificationsState = ref.watch(notificationsControllerProvider);
     final mockEnv = ref.watch(mockEnvProvider);
-    final isPendingIdCard = (status?.isIdCardPending24h ?? false) ||
-        authState.idCardSubmission?.status == IdCardReviewStatus.pending24h;
     final isVerified = (status?.startupState == SessionStartupState.authenticated ||
             (status?.isVerifiedStudent ?? false)) &&
         !mockEnv.simulate403Unverified;
@@ -559,117 +552,10 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
           bottomReserve: bottomReserve,
           onProtectedAction: _handleProtectedTabOrAction,
         ),
-      _ => ListView(
-          padding: EdgeInsets.fromLTRB(
-            UniBookSpacing.gutter,
-            16,
-            UniBookSpacing.gutter,
-            bottomReserve,
-          ),
-          children: <Widget>[
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: UniBookRadius.cardBorderRadius,
-                border: Border.all(color: tokens.borderSubtle),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: <Widget>[
-                      if (isVerified)
-                        UniBookBadge.verifiedStudent('Verified Student')
-                      else if (isPendingIdCard)
-                        UniBookBadge.highlight('Đang duyệt Thẻ SV (24h)')
-                      else
-                        UniBookBadge.highlight('Guest Read-Only'),
-                      UniBookBadge.courseCode(_tabNames[_currentTab]),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Không gian ${_tabNames[_currentTab]}',
-                    style: textTheme.sectionHeader,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    isVerified
-                        ? 'Bạn có thể cài đặt môn học Kỳ 2, mở Showcase/Mock Harness hoặc chuyển về Tab Khám phá giáo trình.'
-                        : 'Bạn đang ở chế độ chỉ đọc. Xác minh sinh viên để đăng sách và nhắn tin an toàn.',
-                    style: textTheme.bodyRegular.copyWith(
-                      fontSize: 13.5,
-                      height: 19 / 13.5,
-                      color: tokens.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  if (!isVerified) ...<Widget>[
-                    UniBookButton(
-                      key: const ValueKey<String>('home_verify_student_button'),
-                      label: isPendingIdCard
-                          ? 'Xem tiến trình duyệt thẻ SV (24h)'
-                          : 'Xác minh sinh viên (.edu.vn)',
-                      variant: UniBookButtonVariant.primary,
-                      leadingIcon:
-                          isPendingIdCard ? 'hourglass_top' : 'verified_user',
-                      onPressed: () => context.push(
-                        isPendingIdCard
-                            ? AppRoutes.authIdCardPending
-                            : AppRoutes.authVerify,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  UniBookButton(
-                    key: const ValueKey<String>('home_open_favorites_button'),
-                    label: 'Sách đã thả tim (04-03)',
-                    variant: UniBookButtonVariant.secondary,
-                    leadingIcon: 'favorite',
-                    onPressed: () => context.push(AppRoutes.favorites),
-                  ),
-                  const SizedBox(height: 10),
-                  UniBookButton(
-                    key: const ValueKey<String>('home_open_my_drafts_button'),
-                    label: 'Bản nháp & Đã bán (05-10)',
-                    variant: UniBookButtonVariant.secondary,
-                    leadingIcon: 'inventory_2',
-                    onPressed: () => context.push(AppRoutes.myDraftsSold),
-                  ),
-                  const SizedBox(height: 10),
-                  UniBookButton(
-                    key: const ValueKey<String>('home_open_course_settings_button'),
-                    label: 'Cài đặt môn học Kỳ 2 (07-07)',
-                    variant: UniBookButtonVariant.secondary,
-                    leadingIcon: 'bookmark_add',
-                    onPressed: () =>
-                        context.push(AppRoutes.nextSemesterCourses),
-                  ),
-                  const SizedBox(height: 10),
-                  UniBookButton(
-                    key: const ValueKey<String>(
-                      'home_open_dev_components_button',
-                    ),
-                    label: 'Mở UI Components Showcase',
-                    variant: UniBookButtonVariant.outline,
-                    leadingIcon: 'explore',
-                    onPressed: () => context.push(AppRoutes.devComponents),
-                  ),
-                  const SizedBox(height: 10),
-                  UniBookButton(
-                    key: const ValueKey<String>('home_open_splash_button'),
-                    label: 'Mở lại luồng Splash',
-                    variant: UniBookButtonVariant.outline,
-                    leadingIcon: 'refresh',
-                    onPressed: () => context.go(AppRoutes.splash),
-                  ),
-                ],
-              ),
-            ),
-          ],
+      _ => HomeExploreHost(
+          bottomReserve: bottomReserve,
+          onOpenNextSemesterTab: () => setState(() => _currentTab = 1),
+          onOpenProtectedAction: _handleProtectedTabOrAction,
         ),
     };
 
@@ -690,7 +576,6 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
             }
           });
         },
-        onLogoTap: () => context.go(AppRoutes.devComponents),
       ),
       bottomNavigationBar: UniBookBottomNav5Tab(
         currentIndex: _currentTab,
@@ -713,147 +598,6 @@ class _HomePlaceholderPageState extends ConsumerState<HomePlaceholderPage> {
         },
       ),
       body: tabBody,
-    );
-  }
-}
-
-/// Temporary Cluster 1 -> Cluster 2 placeholder for Student `.edu.vn` verification
-/// (`02-02`), providing a zero-dead-end [UniBookBackButton] back to [AppRoutes.welcome].
-class AuthVerifyPlaceholderPage extends StatelessWidget {
-  /// Creates an [AuthVerifyPlaceholderPage].
-  const AuthVerifyPlaceholderPage({super.key});
-
-  void _backToWelcome(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
-      return;
-    }
-    context.go(AppRoutes.welcome);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return _AuthBoundaryPlaceholderScaffold(
-      title: 'Xác minh sinh viên',
-      badgeLabel: 'Cụm 2 • 02-02 Verify',
-      heading: 'Xác minh email .edu.vn & Thẻ sinh viên',
-      description:
-          'Màn hình xác minh danh tính sinh viên thuộc Cụm 2 sẽ được tích hợp tại route /auth/verify.',
-      backButtonKey: const ValueKey<String>('auth_verify_back_welcome_button'),
-      onBack: () => _backToWelcome(context),
-    );
-  }
-}
-
-/// Temporary Cluster 1 -> Cluster 2 placeholder for Student Sign-In (`02-07`),
-/// providing a zero-dead-end [UniBookBackButton] back to [AppRoutes.welcome].
-class AuthSignInPlaceholderPage extends StatelessWidget {
-  /// Creates an [AuthSignInPlaceholderPage].
-  const AuthSignInPlaceholderPage({super.key});
-
-  void _backToWelcome(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
-      return;
-    }
-    context.go(AppRoutes.welcome);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return _AuthBoundaryPlaceholderScaffold(
-      title: 'Đăng nhập UniBook',
-      badgeLabel: 'Cụm 2 • 02-07 Sign-In',
-      heading: 'Đăng nhập tài khoản sinh viên',
-      description:
-          'Luồng đăng nhập sinh viên thuộc Cụm 2 sẽ được tích hợp tại route /auth/signin.',
-      backButtonKey: const ValueKey<String>('auth_signin_back_welcome_button'),
-      onBack: () => _backToWelcome(context),
-    );
-  }
-}
-
-class _AuthBoundaryPlaceholderScaffold extends StatelessWidget {
-  const _AuthBoundaryPlaceholderScaffold({
-    required this.title,
-    required this.badgeLabel,
-    required this.heading,
-    required this.description,
-    required this.backButtonKey,
-    required this.onBack,
-  });
-
-  final String title;
-  final String badgeLabel;
-  final String heading;
-  final String description;
-  final Key backButtonKey;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.uniTokens;
-    final textTheme = context.uniText;
-
-    return UniBookScaffold(
-      ambientGlow: true,
-      topBar: UniBookTopBar.subpage(
-        title: title,
-        frosted: true,
-        onBack: onBack,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(UniBookSpacing.gutter),
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: UniBookRadius.cardBorderRadius,
-              border: Border.all(color: tokens.borderSubtle),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: UniBookBadge.courseCode(badgeLabel),
-                ),
-                const SizedBox(height: 12),
-                Text(heading, style: textTheme.sectionHeader),
-                const SizedBox(height: 6),
-                Text(
-                  description,
-                  style: textTheme.bodyRegular.copyWith(
-                    fontSize: 13.5,
-                    height: 19 / 13.5,
-                    color: tokens.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: <Widget>[
-                    UniBookBackButton(
-                      onPressed: onBack,
-                      semanticsLabel: 'Quay lại Welcome',
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: UniBookButton(
-                        key: backButtonKey,
-                        label: 'Quay lại Welcome',
-                        variant: UniBookButtonVariant.outline,
-                        leadingIcon: 'arrow_back',
-                        onPressed: onBack,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

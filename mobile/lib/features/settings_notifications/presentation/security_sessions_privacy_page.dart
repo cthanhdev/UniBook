@@ -10,12 +10,15 @@ class SecuritySessionsPrivacyPage extends StatefulWidget {
   const SecuritySessionsPrivacyPage({
     super.key,
     required this.isLoading,
+    this.errorMessage,
+    this.studentId = '2210482',
     required this.sessions,
     required this.deletion,
     this.exportBannerMessage,
     this.deletionError,
     required this.errorShakeEpoch,
     required this.onBack,
+    this.onRetry,
     required this.onRevokeSession,
     required this.onRevokeAllOthers,
     required this.onRequestExport,
@@ -24,12 +27,15 @@ class SecuritySessionsPrivacyPage extends StatefulWidget {
   });
 
   final bool isLoading;
+  final String? errorMessage;
+  final String studentId;
   final List<ActiveDeviceSession> sessions;
   final AccountDeletionRequestState deletion;
   final String? exportBannerMessage;
   final String? deletionError;
   final int errorShakeEpoch;
   final VoidCallback onBack;
+  final VoidCallback? onRetry;
   final ValueChanged<String> onRevokeSession;
   final VoidCallback onRevokeAllOthers;
   final VoidCallback onRequestExport;
@@ -45,6 +51,7 @@ class _SecuritySessionsPrivacyPageState
     extends State<SecuritySessionsPrivacyPage> {
   final TextEditingController _mssvController = TextEditingController();
   bool _showDeleteConfirmForm = false;
+  bool _deleting = false;
 
   @override
   void dispose() {
@@ -53,24 +60,38 @@ class _SecuritySessionsPrivacyPageState
   }
 
   Future<void> _confirmRevokeAll() async {
-    final ok = await showDialog<bool>(
+    final ok = await UniBookBottomSheet.show<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Đăng xuất khỏi mọi thiết bị khác?'),
-        content: const Text(
+      title: 'Đăng xuất khỏi mọi thiết bị khác?',
+      subtitle:
           'Phiên đăng nhập trên máy tính và các thiết bị khác sẽ bị thu hồi ngay lập tức.',
+      builder: (sheetCtx) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          UniBookSpacing.gutter,
+          8,
+          UniBookSpacing.gutter,
+          16,
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Hủy'),
-          ),
-          TextButton(
-            key: const ValueKey<String>('confirm_revoke_all_dialog_button'),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Đăng xuất tất cả'),
-          ),
-        ],
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: UniBookButton(
+                label: 'Hủy',
+                variant: UniBookButtonVariant.outline,
+                onPressed: () => Navigator.of(sheetCtx).pop(false),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: UniBookButton(
+                key: const ValueKey<String>('confirm_revoke_all_dialog_button'),
+                label: 'Đăng xuất tất cả',
+                variant: UniBookButtonVariant.destructive,
+                onPressed: () => Navigator.of(sheetCtx).pop(true),
+              ),
+            ),
+          ],
+        ),
       ),
     );
     if (ok == true) {
@@ -94,6 +115,18 @@ class _SecuritySessionsPrivacyPageState
         key: const ValueKey<String>('security_privacy_scroll'),
         padding: const EdgeInsets.all(UniBookSpacing.gutter),
         children: <Widget>[
+          if (widget.errorMessage != null) ...<Widget>[
+            UniBookAlertBanner.offline(
+              message: widget.errorMessage!,
+              onRetry: widget.onRetry,
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (widget.isLoading) ...<Widget>[
+            const UniBookSkeletonBox(height: 120),
+            const SizedBox(height: 14),
+            const UniBookSkeletonBox(height: 96),
+          ] else ...<Widget>[
           Text(
             'Thiết bị đang đăng nhập (${widget.sessions.length})',
             style: text.cardTitle.tabularNums,
@@ -148,17 +181,23 @@ class _SecuritySessionsPrivacyPageState
                       ),
                       const SizedBox(width: 8),
                       if (s.isCurrentDevice)
-                        UniBookBadge.verifiedStudent('Đang hoạt động')
+                        Flexible(
+                          child: UniBookBadge.verifiedStudent('Đang hoạt động'),
+                        )
                       else
-                        SizedBox(
-                          width: 96,
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: 96,
+                            maxWidth: 150,
+                          ),
                           child: UniBookButton(
                             key: ValueKey<String>(
                               'revoke_session_${s.sessionId}',
                             ),
                             label: 'Đăng xuất',
                             variant: UniBookButtonVariant.outline,
-                            height: 36,
+                            expanded: false,
+                            height: UniBookSpacing.minTouchTarget,
                             onPressed: () => widget.onRevokeSession(s.sessionId),
                           ),
                         ),
@@ -269,7 +308,7 @@ class _SecuritySessionsPrivacyPageState
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Nhập chính xác MSSV (2210482) để xác nhận. Bạn có 14 ngày để hoàn tác trước khi xóa vĩnh viễn.',
+                      'Nhập chính xác MSSV (${widget.studentId}) để xác nhận. Bạn có 14 ngày để hoàn tác trước khi xóa vĩnh viễn.',
                       style: text.captionTimestamp.tabularNums.copyWith(
                         color: tokens.alert.text,
                       ),
@@ -277,25 +316,39 @@ class _SecuritySessionsPrivacyPageState
                     const SizedBox(height: 10),
                     UniBookTextField(
                       key: const ValueKey<String>('delete_account_mssv_input'),
-                      label: 'Nhập MSSV (VD: 2210482)',
+                      label: 'Nhập MSSV (VD: ${widget.studentId})',
                       controller: _mssvController,
                       errorText: widget.deletionError,
                     ),
                     const SizedBox(height: 10),
                     UniBookButton(
                       key: const ValueKey<String>('confirm_delete_account_button'),
-                      label: 'Xác nhận yêu cầu xóa tài khoản',
+                      label: _deleting
+                          ? 'Đang gửi yêu cầu...'
+                          : 'Xác nhận yêu cầu xóa tài khoản',
                       variant: UniBookButtonVariant.destructive,
-                      onPressed: () {
-                        Future<void>.microtask(() async {
-                          final ok = await widget.onRequestDeletion(
-                            _mssvController.text,
-                          );
-                          if (ok && mounted) {
-                            setState(() => _showDeleteConfirmForm = false);
-                          }
-                        });
-                      },
+                      isLoading: _deleting,
+                      onPressed: _deleting
+                          ? null
+                          : () {
+                              setState(() => _deleting = true);
+                              Future<void>.microtask(() async {
+                                try {
+                                  final ok = await widget.onRequestDeletion(
+                                    _mssvController.text,
+                                  );
+                                  if (ok && mounted) {
+                                    setState(
+                                      () => _showDeleteConfirmForm = false,
+                                    );
+                                  }
+                                } finally {
+                                  if (mounted) {
+                                    setState(() => _deleting = false);
+                                  }
+                                }
+                              });
+                            },
                     ),
                   ] else ...<Widget>[
                     Text(
@@ -316,6 +369,7 @@ class _SecuritySessionsPrivacyPageState
               ),
             ),
           ),
+          ],
         ],
       ),
     );

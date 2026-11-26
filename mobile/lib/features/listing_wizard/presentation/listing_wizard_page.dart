@@ -49,6 +49,10 @@ class ListingWizardPage extends StatefulWidget {
     required this.onContinueInBackground,
     required this.onRetryUpload,
     required this.onSaveOfflineDraft,
+    this.pendingResumeDraft,
+    this.onAcceptResumeDraft,
+    this.onDismissResumeDraft,
+    this.onSaveDraftOnExit,
   });
 
   final int step;
@@ -62,6 +66,10 @@ class ListingWizardPage extends StatefulWidget {
   final bool isOfflineOrTimeoutFallback;
   final String? fallbackBannerMessage;
   final bool isRunningInBackground;
+  final ListingWizardDraft? pendingResumeDraft;
+  final VoidCallback? onAcceptResumeDraft;
+  final VoidCallback? onDismissResumeDraft;
+  final VoidCallback? onSaveDraftOnExit;
 
   final VoidCallback onClose;
   final VoidCallback onBackToStep1;
@@ -221,9 +229,24 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
     }
 
     final isStep2 = widget.step == 2;
-    return Stack(
-      children: <Widget>[
-        UniBookScaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (widget.isUploading && !widget.isRunningInBackground) {
+          widget.onCancelUpload();
+          return;
+        }
+        if (isStep2) {
+          widget.onBackToStep1();
+          return;
+        }
+        widget.onSaveDraftOnExit?.call();
+        widget.onClose();
+      },
+      child: Stack(
+        children: <Widget>[
+          UniBookScaffold(
           ambientGlow: true,
           topBar: UniBookTopBar.subpage(
             title: isStep2 ? 'Chi tiết tình trạng' : 'Đăng sách mới',
@@ -266,6 +289,7 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
             onContinueInBackground: widget.onContinueInBackground,
           ),
       ],
+    ),
     );
   }
 
@@ -349,6 +373,22 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (widget.pendingResumeDraft != null) ...<Widget>[
+            UniBookAlertBanner.infoRetention(
+              key: const ValueKey<String>('wizard_resume_draft_banner'),
+              title:
+                  'Khôi phục bản nháp ${widget.pendingResumeDraft!.courseCode}?',
+              message: widget.pendingResumeDraft!.updatedAt != null
+                  ? 'Lưu gần nhất lúc ${widget.pendingResumeDraft!.updatedAt!.hour.toString().padLeft(2, '0')}:${widget.pendingResumeDraft!.updatedAt!.minute.toString().padLeft(2, '0')}.'
+                  : 'Bạn có một bản nháp tin đăng chưa hoàn tất trên máy.',
+              action: UniBookBannerAction(
+                label: 'Tiếp tục bản nháp',
+                onPressed: widget.onAcceptResumeDraft ?? () {},
+              ),
+              onDismiss: widget.onDismissResumeDraft,
+            ),
+            const SizedBox(height: 12),
+          ],
           if (widget.isRunningInBackground && widget.isUploading) ...<Widget>[
             UniBookAlertBanner.infoRetention(
               key: const ValueKey<String>('wizard_background_upload_banner'),
@@ -396,9 +436,12 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
                             style: text.cardTitle,
                           ),
                         ),
-                        UniBookBadge.verifiedStudent(
-                          'Tối ưu WebP',
-                          showIcon: false,
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: UniBookBadge.verifiedStudent(
+                            'Tối ưu WebP',
+                            showIcon: false,
+                          ),
                         ),
                       ],
                     ),
@@ -437,23 +480,26 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
                     ),
                     if (photoError != null) ...<Widget>[
                       const SizedBox(height: 8),
-                      Row(
-                        children: <Widget>[
-                          UniBookIcon(
-                            'error_outline',
-                            size: 14,
-                            color: tokens.alert.text,
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              photoError,
-                              style: text.badgeMetadata.copyWith(
-                                color: tokens.alert.text,
+                      Semantics(
+                        liveRegion: true,
+                        child: Row(
+                          children: <Widget>[
+                            UniBookIcon(
+                              'error_outline',
+                              size: 14,
+                              color: tokens.alert.text,
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                photoError,
+                                style: text.badgeMetadata.copyWith(
+                                  color: tokens.alert.text,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ],
@@ -515,16 +561,19 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
           // Title input (`05-04` shake target).
           KeyedSubtree(
             key: _titleFieldKey,
-            child: UniBookErrorShake(
-              triggerCount: titleError != null ? widget.errorShakeEpoch : 0,
-              child: UniBookTextField(
-                key: const ValueKey<String>('wizard_title_input'),
-                label: 'Tên giáo trình',
-                isRequired: true,
-                controller: _titleController,
-                hintText: 'VD: Giáo trình Giải tích 2 — NXB ĐHQG',
-                errorText: titleError,
-                onChanged: widget.onTitleChanged,
+            child: Semantics(
+              liveRegion: titleError != null,
+              child: UniBookErrorShake(
+                triggerCount: titleError != null ? widget.errorShakeEpoch : 0,
+                child: UniBookTextField(
+                  key: const ValueKey<String>('wizard_title_input'),
+                  label: 'Tên giáo trình',
+                  isRequired: true,
+                  controller: _titleController,
+                  hintText: 'VD: Giáo trình Giải tích 2 — NXB ĐHQG',
+                  errorText: titleError,
+                  onChanged: widget.onTitleChanged,
+                ),
               ),
             ),
           ),
@@ -567,24 +616,38 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    UniBookSpringPressable(
-                      key: const ValueKey<String>('wizard_apply_price_guide'),
-                      onTap: widget.onApplySuggestedPrice,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: UniBookRadius.pillBorderRadius,
-                          border: Border.all(color: tokens.brandPrimary),
-                        ),
-                        child: Text(
-                          'Dùng ${_formatVnd(widget.priceGuide!.suggestedVnd)}',
-                          style: text.captionTimestamp.tabularNums.copyWith(
-                            color: tokens.brandPrimary,
-                            fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: UniBookSpringPressable(
+                        key: const ValueKey<String>('wizard_apply_price_guide'),
+                        onTap: widget.onApplySuggestedPrice,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: UniBookSpacing.minTouchTarget,
+                            minHeight: UniBookSpacing.minTouchTarget,
+                          ),
+                          child: Center(
+                            widthFactor: 1,
+                            heightFactor: 1,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).colorScheme.surface,
+                                borderRadius: UniBookRadius.pillBorderRadius,
+                                border: Border.all(color: tokens.brandPrimary),
+                              ),
+                              child: Text(
+                                'Dùng ${_formatVnd(widget.priceGuide!.suggestedVnd)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.captionTimestamp.tabularNums.copyWith(
+                                  color: tokens.brandPrimary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -594,27 +657,30 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
               ),
             KeyedSubtree(
               key: _priceFieldKey,
-              child: UniBookErrorShake(
-                triggerCount: priceError != null ? widget.errorShakeEpoch : 0,
-                child: UniBookTextField(
-                  key: const ValueKey<String>('wizard_price_input'),
-                  label: 'Giá bán mong muốn',
-                  isRequired: true,
-                  controller: _priceController,
-                  keyboardType: TextInputType.number,
-                  tabularNums: true,
-                  hintText: '45000',
-                  suffix: Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: Text(
-                      'VNĐ',
-                      style: text.badgeMetadata.copyWith(
-                        color: tokens.textSecondary,
+              child: Semantics(
+                liveRegion: priceError != null,
+                child: UniBookErrorShake(
+                  triggerCount: priceError != null ? widget.errorShakeEpoch : 0,
+                  child: UniBookTextField(
+                    key: const ValueKey<String>('wizard_price_input'),
+                    label: 'Giá bán mong muốn',
+                    isRequired: true,
+                    controller: _priceController,
+                    keyboardType: TextInputType.number,
+                    tabularNums: true,
+                    hintText: '45000',
+                    suffix: Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: Text(
+                        'VNĐ',
+                        style: text.badgeMetadata.copyWith(
+                          color: tokens.textSecondary,
+                        ),
                       ),
                     ),
+                    errorText: priceError,
+                    onChanged: widget.onPriceChanged,
                   ),
-                  errorText: priceError,
-                  onChanged: widget.onPriceChanged,
                 ),
               ),
             ),
@@ -700,7 +766,7 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Không cần nhập giá bán. Bài đăng sẽ ưu tiên hiện huy hiệu Tặng 0đ để sinh viên cùng trường nhận trực tiếp.',
+                          'Không cần nhập giá bán. Tin đăng giáo trình sẽ ưu tiên hiện huy hiệu Tặng 0đ để sinh viên cùng trường nhận trực tiếp.',
                           style: text.badgeMetadata.copyWith(
                             color: tokens.mint.text,
                             fontWeight: FontWeight.w400,
@@ -797,6 +863,7 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
                 ),
                 const SizedBox(height: 10),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
                     Expanded(
                       child: UniBookTextField(
@@ -807,23 +874,20 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 22),
-                      child: UniBookButton(
-                        key: const ValueKey<String>(
-                          'wizard_add_highlight_button',
-                        ),
-                        label: 'Thêm',
-                        expanded: false,
-                        variant: UniBookButtonVariant.secondary,
-                        onPressed: () {
-                          final v = _highlightInputController.text;
-                          if (v.trim().isNotEmpty) {
-                            widget.onAddHighlightTag(v);
-                            _highlightInputController.clear();
-                          }
-                        },
+                    UniBookButton(
+                      key: const ValueKey<String>(
+                        'wizard_add_highlight_button',
                       ),
+                      label: 'Thêm',
+                      expanded: false,
+                      variant: UniBookButtonVariant.secondary,
+                      onPressed: () {
+                        final v = _highlightInputController.text;
+                        if (v.trim().isNotEmpty) {
+                          widget.onAddHighlightTag(v);
+                          _highlightInputController.clear();
+                        }
+                      },
                     ),
                   ],
                 ),
@@ -902,8 +966,11 @@ class _PickedPhotoTile extends StatelessWidget {
     return Stack(
       children: <Widget>[
         Container(
-          width: 88,
-          height: 104,
+          constraints: const BoxConstraints(
+            minWidth: 88,
+            maxWidth: 120,
+            minHeight: 104,
+          ),
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: photo.isCover ? tokens.brandPrimarySoft : tokens.sand.bg,
@@ -931,7 +998,7 @@ class _PickedPhotoTile extends StatelessWidget {
               Text(
                 '${photo.sizeKb} KB',
                 style: text.captionTimestamp.tabularNums.copyWith(
-                  fontSize: 10,
+                  fontSize: 11,
                   color: tokens.textSecondary,
                 ),
               ),
@@ -944,24 +1011,32 @@ class _PickedPhotoTile extends StatelessWidget {
           child: Semantics(
             button: true,
             label: 'Xóa ${photo.label}',
-            child: InkWell(
-              onTap: onRemove,
-              child: SizedBox(
-                width: 32,
-                height: 32,
-                child: Center(
-                  child: Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: tokens.textPrimary.withValues(alpha: 0.85),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: UniBookIcon(
-                      'close',
-                      size: 13,
-                      color: Theme.of(context).colorScheme.surface,
+            child: Tooltip(
+              message: 'Xóa ảnh ${photo.label}',
+              child: InkWell(
+                onTap: onRemove,
+                borderRadius: UniBookRadius.pillBorderRadius,
+                child: SizedBox(
+                  width: UniBookSpacing.minTouchTarget,
+                  height: UniBookSpacing.minTouchTarget,
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: tokens.textPrimary.withValues(alpha: 0.85),
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: UniBookIcon(
+                          'close',
+                          size: 13,
+                          color: Theme.of(context).colorScheme.surface,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -1082,12 +1157,15 @@ class _UploadProgressOverlay extends StatelessWidget {
                   style: text.sectionHeader,
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  progress?.statusLabel ??
-                      'Đang tối ưu & tải ảnh trang đánh dấu • $pct%',
-                  textAlign: TextAlign.center,
-                  style: text.badgeMetadata.tabularNums.copyWith(
-                    color: tokens.brandPrimary,
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    progress?.statusLabel ??
+                        'Đang tối ưu & tải ảnh trang đánh dấu • $pct%',
+                    textAlign: TextAlign.center,
+                    style: text.badgeMetadata.tabularNums.copyWith(
+                      color: tokens.brandPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),

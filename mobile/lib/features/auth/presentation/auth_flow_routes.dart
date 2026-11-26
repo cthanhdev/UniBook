@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
+import '../../discovery/presentation/discovery_providers.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import '../../splash/presentation/splash_providers.dart';
 import '../domain/auth_repository.dart';
@@ -57,10 +58,9 @@ class _AuthEmailMssvHostState extends ConsumerState<AuthEmailMssvHost> {
       onSwitchToIdCard: () => context.push(AppRoutes.authIdCard),
       onContactSupport: () {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã ghi nhận yêu cầu hỗ trợ BQT (SLA 2 giờ).'),
-          ),
+        UniBookUndoSnackbar.showToast(
+          context,
+          message: 'Đã ghi nhận yêu cầu hỗ trợ BQT (SLA 2 giờ).',
         );
       },
       onSubmitReauth: (otp) => ref
@@ -155,10 +155,9 @@ class _OtpVerificationHostState extends ConsumerState<OtpVerificationHost> {
       onSwitchToIdCard: () => context.push(AppRoutes.authIdCard),
       onContactSupport: () {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã gửi yêu cầu mở khóa tới BQT (SLA 2 giờ).'),
-          ),
+        UniBookUndoSnackbar.showToast(
+          context,
+          message: 'Đã gửi yêu cầu mở khóa tới BQT (SLA 2 giờ).',
         );
       },
       onSubmitReauth: (otp) => ref
@@ -246,6 +245,11 @@ class VerifiedSelectCoursesHost extends ConsumerWidget {
     Future<void> completeAndGoHome() async {
       final saved = await controller.saveSelectedCourses();
       if (!context.mounted || !saved) return;
+      final selectedCourses =
+          ref.read(authFlowControllerProvider).selectedCourseCodes;
+      ref
+          .read(discoveryControllerProvider.notifier)
+          .syncCoursesFromAuth(selectedCourses);
       ref.read(sessionBootstrapControllerProvider.notifier).markStudentVerified(
             campusName: student.universityName,
           );
@@ -253,6 +257,13 @@ class VerifiedSelectCoursesHost extends ConsumerWidget {
     }
 
     void deferAndGoHome() {
+      final selectedCourses =
+          ref.read(authFlowControllerProvider).selectedCourseCodes;
+      if (selectedCourses.isNotEmpty) {
+        ref
+            .read(discoveryControllerProvider.notifier)
+            .syncCoursesFromAuth(selectedCourses);
+      }
       ref.read(sessionBootstrapControllerProvider.notifier).markStudentVerified(
             campusName: student.universityName,
           );
@@ -298,10 +309,9 @@ class _IdCardUploadHostState extends ConsumerState<IdCardUploadHost> {
       onSwitchToIdCard: () {},
       onContactSupport: () {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã ghi nhận yêu cầu hỗ trợ BQT (SLA 2 giờ).'),
-          ),
+        UniBookUndoSnackbar.showToast(
+          context,
+          message: 'Đã ghi nhận yêu cầu hỗ trợ BQT (SLA 2 giờ).',
         );
       },
       onSubmitReauth: (otp) => ref
@@ -396,7 +406,7 @@ class IdCardPendingHost extends ConsumerWidget {
           submittedAt: DateTime.now(),
           expectedReviewBy: DateTime.now().add(const Duration(hours: 24)),
           estimatedRemainingText: '~04:15',
-          maskedPreviewLabel: 'Đã che vùng số CMND/CCCD & ngày sinh (SEC-01)',
+          maskedPreviewLabel: 'Đã che vùng số CMND/CCCD & ngày sinh',
         );
 
     Future<void> enterReadOnly() async {
@@ -480,7 +490,7 @@ class IdCardRejectedHost extends ConsumerWidget {
           submittedAt: DateTime.now(),
           expectedReviewBy: DateTime.now().add(const Duration(hours: 24)),
           estimatedRemainingText: 'Cần chụp lại',
-          maskedPreviewLabel: 'Đã che vùng số CMND/CCCD & ngày sinh (SEC-01)',
+          maskedPreviewLabel: 'Đã che vùng số CMND/CCCD & ngày sinh',
           rejectionReason:
               'Ảnh thẻ bị lóa sáng che mất dãy số MSSV $mssvValue',
           rejectionTips: <String>[
@@ -502,10 +512,9 @@ class IdCardRejectedHost extends ConsumerWidget {
       },
       onSwitchToEduEmail: () => context.go(AppRoutes.authVerify),
       onContactSupport: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã gửi yêu cầu hỗ trợ duyệt Thẻ SV tới BQT (SLA 2 giờ).'),
-          ),
+        UniBookUndoSnackbar.showToast(
+          context,
+          message: 'Đã gửi yêu cầu hỗ trợ duyệt Thẻ SV tới BQT (SLA 2 giờ).',
         );
       },
     );

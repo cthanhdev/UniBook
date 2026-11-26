@@ -110,7 +110,7 @@ class _VerifiedSelectCoursesPageState extends State<VerifiedSelectCoursesPage>
                 onTap: widget.onDefer,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    minHeight: UniBookSpacing.minVisualTarget,
+                    minHeight: UniBookSpacing.minTouchTarget,
                   ),
                   child: Center(
                     widthFactor: 1,
@@ -149,7 +149,7 @@ class _VerifiedSelectCoursesPageState extends State<VerifiedSelectCoursesPage>
               child: AnimatedBuilder(
                 animation: _badgeController,
                 builder: (context, child) {
-                  final scale = _badgeController.value.clamp(0.7, 1.08);
+                  final scale = _badgeController.value.clamp(0.92, 1.08);
                   return Transform.scale(
                     scale: scale,
                     child: child,

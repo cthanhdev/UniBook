@@ -138,6 +138,24 @@ class _HomeExplorePageState extends State<HomeExplorePage> {
   }
 
   @override
+  void didUpdateWidget(covariant HomeExplorePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldF = oldWidget.filter;
+    final newF = widget.filter;
+    final filterChanged = oldF.query != newF.query ||
+        oldF.mode != newF.mode ||
+        oldF.minCondition85 != newF.minCondition85 ||
+        oldF.hasFreebie != newF.hasFreebie ||
+        oldF.lowHighlight != newF.lowHighlight ||
+        oldF.campusId != newF.campusId ||
+        oldF.courseCodeFilter != newF.courseCodeFilter;
+    if (filterChanged && _scrollController.hasClients) {
+      _scrollController.jumpTo(0.0);
+      widget.onScrollOffsetChanged(0.0);
+    }
+  }
+
+  @override
   void dispose() {
     _scrollController
       ..removeListener(_handleScroll)
@@ -357,16 +375,26 @@ class _HomeExplorePageState extends State<HomeExplorePage> {
                             'explore_clear_filters_inline',
                           ),
                           onTap: widget.onClearAllFilters,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 4,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: UniBookSpacing.minTouchTarget,
+                              minHeight: UniBookSpacing.minTouchTarget,
                             ),
-                            child: Text(
-                              'Xóa bộ lọc',
-                              style: text.captionTimestamp.copyWith(
-                                color: tokens.brandPrimary,
-                                fontWeight: FontWeight.w700,
+                            child: Center(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 6,
+                                ),
+                                child: Text(
+                                  'Xóa bộ lọc',
+                                  style: text.captionTimestamp.copyWith(
+                                    color: tokens.brandPrimary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -520,20 +548,30 @@ class _AccountStatusStrip extends StatelessWidget {
             UniBookSpringPressable(
               key: const ValueKey<String>('home_test_gate_403_button'),
               onTap: onGate403Tap,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 5,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: UniBookSpacing.minTouchTarget,
+                  minHeight: UniBookSpacing.minTouchTarget,
                 ),
-                decoration: BoxDecoration(
-                  color: tokens.brandPrimarySoft,
-                  borderRadius: UniBookRadius.pillBorderRadius,
-                ),
-                child: Text(
-                  'Xác minh',
-                  style: text.captionTimestamp.copyWith(
-                    color: tokens.brandPrimary,
-                    fontWeight: FontWeight.w700,
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tokens.brandPrimarySoft,
+                      borderRadius: UniBookRadius.pillBorderRadius,
+                    ),
+                    child: Text(
+                      'Xác minh',
+                      style: text.captionTimestamp.copyWith(
+                        color: tokens.brandPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
               ),

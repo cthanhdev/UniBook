@@ -98,6 +98,7 @@ enum SwapProposalStatus {
   pending,
   accepted,
   counterOffered,
+  rejected,
   withdrawn,
   expired24h,
   conflictUnavailable,
@@ -278,6 +279,7 @@ abstract class SafeChatRepository {
     required String clientMessageId,
     required String text,
     bool enableAutoReply = true,
+    String? idempotencyKey,
   });
 
   Future<ChatMessageItem> retryQueuedMessage(ChatMessageItem message);
@@ -294,6 +296,7 @@ abstract class SafeChatRepository {
     required int deltaVnd,
     String? note,
     bool simulateConflict409 = false,
+    String? idempotencyKey,
   });
 
   Future<SwapProposalCardData> respondSwapProposal({
@@ -302,5 +305,6 @@ abstract class SafeChatRepository {
     required SwapProposalStatus nextStatus,
     int? counterDeltaVnd,
     bool simulateConflict409 = false,
+    String? idempotencyKey,
   });
 }

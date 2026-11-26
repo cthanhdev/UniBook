@@ -244,7 +244,7 @@ void main() {
         // Switch to 08-06 Activity Log
         await tester.tap(find.byKey(const ValueKey<String>('notif_tab_activity_log')));
         await tester.pumpAndSettle();
-        expect(find.textContaining('Audit Trail • RB-10'), findsOneWidget);
+        expect(find.textContaining('Nhật ký thao tác gần đây'), findsOneWidget);
 
         // Enable simulateNotificationsEmpty & switch back to Notifications tab
         container

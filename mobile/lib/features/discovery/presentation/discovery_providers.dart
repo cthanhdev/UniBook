@@ -538,6 +538,19 @@ class DiscoveryController extends Notifier<DiscoveryState> {
     }
   }
 
+  /// Syncs next-semester course selections made in `02-04` after verification (`A-HIGH-02`).
+  void syncCoursesFromAuth(List<String> courseCodes) {
+    final normalized = List<String>.unmodifiable(
+      courseCodes.map((c) => c.trim().toUpperCase()).where((c) => c.isNotEmpty),
+    );
+    state = state.copyWith(
+      settings: state.settings.copyWith(courseCodes: normalized),
+    );
+    if (ref.mounted) {
+      Future<void>.microtask(loadRecommendations);
+    }
+  }
+
   /// Adds a course code to next-semester list (`07-07`).
   void addCourseCodeLocal(String rawCode) {
     final code = rawCode.trim().toUpperCase();

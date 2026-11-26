@@ -163,7 +163,7 @@ class InboxController extends Notifier<InboxState> {
         threads: res.threads,
         errorMessage: null,
       );
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, errorMessage: e.message);
     }
@@ -277,6 +277,12 @@ class ChatThreadController extends Notifier<ChatThreadState> {
         isOffline: true,
         errorMessage: e.message,
       );
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: e.message,
+      );
     }
   }
 
@@ -306,16 +312,19 @@ class ChatThreadController extends Notifier<ChatThreadState> {
       );
     } on OfflineException {
       if (!ref.mounted || state.detail == null) return;
+      final now = DateTime.now();
+      final hhMm =
+          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
       final queued = ChatMessageItem(
         messageId: 'q-$clientId',
         clientMessageId: clientId,
         threadId: threadId,
         senderIsMe: true,
         text: text,
-        timestampLabel: '14:02',
+        timestampLabel: hhMm,
         deliveryStatus: ChatMessageDeliveryStatus.queuedOffline,
         offlineQueuedReason:
-            'Mất kết nối mạng lúc 14:02. Tin nhắn đã được lưu vào bộ đệm.',
+            'Mất kết nối mạng lúc $hhMm. Tin nhắn đã được lưu vào bộ đệm.',
       );
       state = state.copyWith(
         isOffline: true,
@@ -350,6 +359,9 @@ class ChatThreadController extends Notifier<ChatThreadState> {
     } on OfflineException catch (e) {
       if (!ref.mounted) return;
       state = state.copyWith(isOffline: true, lastActionFeedback: e.message);
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(lastActionFeedback: e.message);
     }
   }
 
