@@ -151,8 +151,9 @@ class MyStorefrontPage extends StatelessWidget {
     BuildContext context,
     StorefrontListingItem item,
   ) {
-    showDialog<void>(
+    UniBookBottomSheet.show<void>(
       context: context,
+      title: 'Xóa vĩnh viễn tin ${item.courseCode}?',
       builder: (_) => _Tier3PermanentDeleteDialog(
         item: item,
         onConfirm: (code) => onPermanentDelete(
@@ -197,29 +198,39 @@ class MyStorefrontPage extends StatelessWidget {
         trailing: UniBookSpringPressable(
           key: const ValueKey<String>('storefront_create_new_pill'),
           onTap: onCreateNew,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: tokens.brandPrimary,
-              borderRadius: UniBookRadius.pillBorderRadius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: UniBookSpacing.minTouchTarget,
+              minHeight: UniBookSpacing.minTouchTarget,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                const UniBookIcon(
-                  'add',
-                  size: 15,
-                  color: UniBookColors.surfaceCard,
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: tokens.brandCta,
+                  borderRadius: UniBookRadius.pillBorderRadius,
                 ),
-                const SizedBox(width: 4),
-                Text(
-                  'Đăng mới',
-                  style: text.captionTimestamp.copyWith(
-                    color: UniBookColors.surfaceCard,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    const UniBookIcon(
+                      'add',
+                      size: 15,
+                      color: UniBookColors.surfaceCard,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Đăng mới',
+                      style: text.captionTimestamp.copyWith(
+                        color: UniBookColors.surfaceCard,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -449,7 +460,7 @@ class MyStorefrontPage extends StatelessWidget {
                     ? 'sync_alt'
                     : 'check_circle',
                 variant: UniBookButtonVariant.secondary,
-                height: UniBookSpacing.minVisualTarget,
+                height: UniBookSpacing.minTouchTarget,
                 onPressed: () {
                   _performMarkSold(context, item);
                 },
@@ -462,7 +473,7 @@ class MyStorefrontPage extends StatelessWidget {
                 label: 'Chỉnh sửa',
                 leadingIcon: 'edit',
                 variant: UniBookButtonVariant.outline,
-                height: UniBookSpacing.minVisualTarget,
+                height: UniBookSpacing.minTouchTarget,
                 onPressed: () {
                   _openEditSheet(context, item);
                 },
@@ -477,7 +488,7 @@ class MyStorefrontPage extends StatelessWidget {
               child: UniBookButton(
                 key: ValueKey<String>('resume_draft_button_${item.id}'),
                 label: 'Tiếp tục đăng',
-                height: UniBookSpacing.minVisualTarget,
+                height: UniBookSpacing.minTouchTarget,
                 onPressed: item.draftPayload == null
                     ? null
                     : () => onResumeDraft(item.draftPayload!),
@@ -495,8 +506,8 @@ class MyStorefrontPage extends StatelessWidget {
                 );
               },
               child: Container(
-                width: UniBookSpacing.minVisualTarget,
-                height: UniBookSpacing.minVisualTarget,
+                width: UniBookSpacing.minTouchTarget,
+                height: UniBookSpacing.minTouchTarget,
                 decoration: BoxDecoration(
                   color: tokens.alert.bg,
                   borderRadius: UniBookRadius.inputBorderRadius,
@@ -539,7 +550,7 @@ class MyStorefrontPage extends StatelessWidget {
               },
               child: Container(
                 constraints: const BoxConstraints(
-                  minHeight: UniBookSpacing.minVisualTarget,
+                  minHeight: UniBookSpacing.minTouchTarget,
                 ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -580,7 +591,7 @@ class MyStorefrontPage extends StatelessWidget {
                 label: 'Khôi phục tin',
                 leadingIcon: 'restore_from_trash',
                 variant: UniBookButtonVariant.secondary,
-                height: UniBookSpacing.minVisualTarget,
+                height: UniBookSpacing.minTouchTarget,
                 onPressed: () async {
                   final ok = await onRestoreFromTrash(item.id);
                   if (!ok || !context.mounted) return;
@@ -599,7 +610,7 @@ class MyStorefrontPage extends StatelessWidget {
                 label: 'Xóa vĩnh viễn',
                 leadingIcon: 'delete_forever',
                 variant: UniBookButtonVariant.destructive,
-                height: UniBookSpacing.minVisualTarget,
+                height: UniBookSpacing.minTouchTarget,
                 onPressed: () {
                   _openPermanentDeleteDialog(context, item);
                 },
@@ -661,12 +672,14 @@ class _Tier3PermanentDeleteDialogState
     final tokens = context.uniTokens;
     final text = context.uniText;
 
-    return AlertDialog(
-      title: Text(
-        'Xóa vĩnh viễn tin ${widget.item.courseCode}?',
-        style: text.sectionHeader.copyWith(color: tokens.alert.text),
-      ),
-      content: SingleChildScrollView(
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          UniBookSpacing.gutter,
+          4,
+          UniBookSpacing.gutter,
+          16,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -687,23 +700,35 @@ class _Tier3PermanentDeleteDialogState
                 errorText: _errorText,
               ),
             ),
+            const SizedBox(height: 16),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: UniBookButton(
+                    key: const ValueKey<String>(
+                      'permanent_delete_cancel_button',
+                    ),
+                    label: 'Hủy',
+                    variant: UniBookButtonVariant.outline,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: UniBookButton(
+                    key: const ValueKey<String>(
+                      'permanent_delete_confirm_button',
+                    ),
+                    label: 'Xóa vĩnh viễn',
+                    variant: UniBookButtonVariant.destructive,
+                    onPressed: _submitting ? null : _handleConfirm,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
-      actions: <Widget>[
-        TextButton(
-          key: const ValueKey<String>('permanent_delete_cancel_button'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Hủy'),
-        ),
-        UniBookButton(
-          key: const ValueKey<String>('permanent_delete_confirm_button'),
-          label: 'Xóa vĩnh viễn',
-          variant: UniBookButtonVariant.destructive,
-          expanded: false,
-          onPressed: _submitting ? null : _handleConfirm,
-        ),
-      ],
     );
   }
 }

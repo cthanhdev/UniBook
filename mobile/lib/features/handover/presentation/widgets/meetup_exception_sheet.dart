@@ -113,7 +113,7 @@ class MeetupExceptionSheet extends StatelessWidget {
                   children: <Widget>[
                     CircleAvatar(
                       radius: 16,
-                      backgroundColor: tokens.brandPrimary,
+                      backgroundColor: tokens.brandCta,
                       child: const UniBookIcon(
                         'schedule',
                         size: 16,
@@ -266,7 +266,7 @@ class MeetupExceptionSheet extends StatelessWidget {
                     children: <Widget>[
                       CircleAvatar(
                         radius: 16,
-                        backgroundColor: tokens.alert.accent,
+                        backgroundColor: Theme.of(context).colorScheme.error,
                         child: const UniBookIcon(
                           'person_off',
                           size: 16,

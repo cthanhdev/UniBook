@@ -610,21 +610,31 @@ class _ListingWizardPageState extends State<ListingWizardPage> {
                     UniBookSpringPressable(
                       key: const ValueKey<String>('wizard_apply_price_guide'),
                       onTap: widget.onApplySuggestedPrice,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: UniBookSpacing.minTouchTarget,
+                          minHeight: UniBookSpacing.minTouchTarget,
                         ),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: UniBookRadius.pillBorderRadius,
-                          border: Border.all(color: tokens.brandPrimary),
-                        ),
-                        child: Text(
-                          'Dùng ${_formatVnd(widget.priceGuide!.suggestedVnd)}',
-                          style: text.captionTimestamp.tabularNums.copyWith(
-                            color: tokens.brandPrimary,
-                            fontWeight: FontWeight.w700,
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.surface,
+                              borderRadius: UniBookRadius.pillBorderRadius,
+                              border: Border.all(color: tokens.brandPrimary),
+                            ),
+                            child: Text(
+                              'Dùng ${_formatVnd(widget.priceGuide!.suggestedVnd)}',
+                              style: text.captionTimestamp.tabularNums.copyWith(
+                                color: tokens.brandPrimary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -971,7 +981,7 @@ class _PickedPhotoTile extends StatelessWidget {
               Text(
                 '${photo.sizeKb} KB',
                 style: text.captionTimestamp.tabularNums.copyWith(
-                  fontSize: 10,
+                  fontSize: 11,
                   color: tokens.textSecondary,
                 ),
               ),
@@ -984,24 +994,32 @@ class _PickedPhotoTile extends StatelessWidget {
           child: Semantics(
             button: true,
             label: 'Xóa ${photo.label}',
-            child: InkWell(
-              onTap: onRemove,
-              child: SizedBox(
-                width: 32,
-                height: 32,
-                child: Center(
-                  child: Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: tokens.textPrimary.withValues(alpha: 0.85),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: UniBookIcon(
-                      'close',
-                      size: 13,
-                      color: Theme.of(context).colorScheme.surface,
+            child: Tooltip(
+              message: 'Xóa ảnh ${photo.label}',
+              child: InkWell(
+                onTap: onRemove,
+                borderRadius: UniBookRadius.pillBorderRadius,
+                child: SizedBox(
+                  width: UniBookSpacing.minTouchTarget,
+                  height: UniBookSpacing.minTouchTarget,
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: tokens.textPrimary.withValues(alpha: 0.85),
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: UniBookIcon(
+                          'close',
+                          size: 13,
+                          color: Theme.of(context).colorScheme.surface,
+                        ),
+                      ),
                     ),
                   ),
                 ),

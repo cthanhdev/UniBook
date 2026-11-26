@@ -60,24 +60,38 @@ class _SecuritySessionsPrivacyPageState
   }
 
   Future<void> _confirmRevokeAll() async {
-    final ok = await showDialog<bool>(
+    final ok = await UniBookBottomSheet.show<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Đăng xuất khỏi mọi thiết bị khác?'),
-        content: const Text(
+      title: 'Đăng xuất khỏi mọi thiết bị khác?',
+      subtitle:
           'Phiên đăng nhập trên máy tính và các thiết bị khác sẽ bị thu hồi ngay lập tức.',
+      builder: (sheetCtx) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          UniBookSpacing.gutter,
+          8,
+          UniBookSpacing.gutter,
+          16,
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Hủy'),
-          ),
-          TextButton(
-            key: const ValueKey<String>('confirm_revoke_all_dialog_button'),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Đăng xuất tất cả'),
-          ),
-        ],
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: UniBookButton(
+                label: 'Hủy',
+                variant: UniBookButtonVariant.outline,
+                onPressed: () => Navigator.of(sheetCtx).pop(false),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: UniBookButton(
+                key: const ValueKey<String>('confirm_revoke_all_dialog_button'),
+                label: 'Đăng xuất tất cả',
+                variant: UniBookButtonVariant.destructive,
+                onPressed: () => Navigator.of(sheetCtx).pop(true),
+              ),
+            ),
+          ],
+        ),
       ),
     );
     if (ok == true) {
@@ -177,7 +191,7 @@ class _SecuritySessionsPrivacyPageState
                             ),
                             label: 'Đăng xuất',
                             variant: UniBookButtonVariant.outline,
-                            height: 36,
+                            height: UniBookSpacing.minTouchTarget,
                             onPressed: () => widget.onRevokeSession(s.sessionId),
                           ),
                         ),

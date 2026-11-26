@@ -313,7 +313,7 @@ class OtpVerificationPage extends StatelessWidget {
                               onTap: canResend ? onResendOtp : null,
                               child: ConstrainedBox(
                                 constraints: const BoxConstraints(
-                                  minHeight: UniBookSpacing.minVisualTarget,
+                                  minHeight: UniBookSpacing.minTouchTarget,
                                 ),
                                 child: Center(
                                   widthFactor: 1,

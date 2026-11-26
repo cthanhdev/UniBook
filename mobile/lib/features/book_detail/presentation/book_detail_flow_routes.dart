@@ -60,10 +60,9 @@ Future<bool> _ensureVerifiedOrShowGate403({
       );
     case UnverifiedGateAction.saveDraftFirst:
       ref.read(authFlowControllerProvider.notifier).saveDraftBeforeGate403();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Đã lưu quan tâm vào bản nháp (Draft Mode).'),
-        ),
+      UniBookUndoSnackbar.showToast(
+        context,
+        message: 'Đã lưu quan tâm vào bản nháp.',
       );
     case UnverifiedGateAction.dismissed:
       break;
@@ -94,9 +93,7 @@ class BookDetailHost extends ConsumerWidget {
 
     void showMessage(String message) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      UniBookUndoSnackbar.showToast(context, message: message);
     }
 
     if (state.lastActionFeedback != null) {

@@ -180,9 +180,7 @@ class HomeExploreHost extends ConsumerWidget {
       if (!ok && context.mounted) {
         final msg = ref.read(discoveryControllerProvider).lastActionError;
         if (msg != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(msg)),
-          );
+          UniBookUndoSnackbar.showToast(context, message: msg);
           controller.clearLastActionError();
         }
       }
@@ -195,10 +193,9 @@ class HomeExploreHost extends ConsumerWidget {
       final ok = await controller.subscribeCourseAlert(term);
       if (!context.mounted) return;
       if (!ok) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Không thể bật thông báo khi đang ngoại tuyến.'),
-          ),
+        UniBookUndoSnackbar.showToast(
+          context,
+          message: 'Không thể bật thông báo khi đang ngoại tuyến.',
         );
         return;
       }
@@ -266,10 +263,9 @@ class HomeExploreHost extends ConsumerWidget {
       onSelectSuggestedCourse: controller.searchByCourseCode,
       onPostFirstBook: () => onOpenProtectedAction('Đăng cuốn sách đầu tiên'),
       onInviteClassmates: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã sao chép liên kết mời bạn cùng trường UniBook.'),
-          ),
+        UniBookUndoSnackbar.showToast(
+          context,
+          message: 'Đã sao chép liên kết mời bạn cùng trường UniBook.',
         );
       },
       onVerifyStudentTap: () => context.push(
@@ -336,12 +332,10 @@ class NextSemesterCoursesSettingsHost extends ConsumerWidget {
       final saved = await controller.saveNextSemesterSettings();
       if (!context.mounted) return;
       if (!saved) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
+        UniBookUndoSnackbar.showToast(
+          context,
+          message:
               'Chưa thể đồng bộ máy chủ khi ngoại tuyến. Danh sách tạm vẫn được giữ lại.',
-            ),
-          ),
         );
         return;
       }

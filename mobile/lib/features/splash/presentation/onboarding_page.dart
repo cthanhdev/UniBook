@@ -526,7 +526,7 @@ class _Step2NextSemSafety extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: text.captionTimestamp
                                       .copyWith(
-                                        fontSize: 9,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                         color: tokens.brandPrimary,
                                       )
@@ -816,7 +816,7 @@ class _DeferStepButton extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minWidth: double.infinity,
-            minHeight: UniBookSpacing.minVisualTarget,
+            minHeight: UniBookSpacing.minTouchTarget,
           ),
           child: Center(
             heightFactor: 1,

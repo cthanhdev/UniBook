@@ -129,9 +129,9 @@ class _ListingSuccessPageState extends State<ListingSuccessPage>
                 builder: (context, child) {
                   final scale = reduceMotion
                       ? 1.0
-                      : (0.7 +
-                          0.3 *
-                              Curves.elasticOut
+                      : (0.85 +
+                          0.15 *
+                              Curves.easeOutBack
                                   .transform(_badgeController.value));
                   return Transform.scale(scale: scale, child: child);
                 },

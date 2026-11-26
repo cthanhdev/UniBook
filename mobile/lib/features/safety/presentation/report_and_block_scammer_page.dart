@@ -100,17 +100,7 @@ class _ReportAndBlockScammerPageState extends State<ReportAndBlockScammerPage> {
         backVariant: UniBookBackButtonVariant.close,
         onBack: widget.onBack,
       ),
-      bottomBar: Container(
-        padding: EdgeInsets.fromLTRB(
-          UniBookSpacing.gutter,
-          10,
-          UniBookSpacing.gutter,
-          MediaQuery.paddingOf(context).bottom + 12,
-        ),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border(top: BorderSide(color: tokens.borderSubtle)),
-        ),
+      bottomBar: UniBookStickyBottomBar(
         child: UniBookButton(
           key: const ValueKey<String>('report_scammer_submit_button'),
           label: _submitting
@@ -315,11 +305,16 @@ class _ReportAndBlockScammerPageState extends State<ReportAndBlockScammerPage> {
                       if (_photos.length < 3)
                         InkWell(
                           key: const ValueKey<String>('report_scam_add_photo'),
+                          borderRadius: UniBookRadius.inputBorderRadius,
                           onTap: _addPhoto,
                           child: Container(
+                            constraints: const BoxConstraints(
+                              minWidth: UniBookSpacing.minTouchTarget,
+                              minHeight: UniBookSpacing.minTouchTarget,
+                            ),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
+                              horizontal: 12,
+                              vertical: 10,
                             ),
                             decoration: BoxDecoration(
                               color: tokens.surfaceSubtle,

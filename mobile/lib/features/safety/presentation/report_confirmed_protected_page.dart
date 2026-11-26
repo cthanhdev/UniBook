@@ -31,13 +31,7 @@ class ReportConfirmedProtectedPage extends StatelessWidget {
         title: 'Đã bảo vệ an toàn',
         trailing: UniBookBadge.verifiedStudent('SLA $slaHours giờ'),
       ),
-      bottomBar: Container(
-        padding: EdgeInsets.fromLTRB(
-          UniBookSpacing.gutter,
-          10,
-          UniBookSpacing.gutter,
-          MediaQuery.paddingOf(context).bottom + 12,
-        ),
+      bottomBar: UniBookStickyBottomBar(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[

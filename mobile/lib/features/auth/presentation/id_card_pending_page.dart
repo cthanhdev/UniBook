@@ -377,7 +377,7 @@ class _IdCardPendingPageState extends State<IdCardPendingPage>
                             label: 'Mô phỏng: BQT Duyệt',
                             variant: UniBookButtonVariant.secondary,
                             expanded: false,
-                            height: UniBookSpacing.minVisualTarget,
+                            height: UniBookSpacing.minTouchTarget,
                             onPressed: widget.onMockApprove,
                           ),
                         if (widget.onMockRejectGlare != null)
@@ -388,7 +388,7 @@ class _IdCardPendingPageState extends State<IdCardPendingPage>
                             label: 'Mô phỏng: Ảnh lóa (02-11)',
                             variant: UniBookButtonVariant.destructive,
                             expanded: false,
-                            height: UniBookSpacing.minVisualTarget,
+                            height: UniBookSpacing.minTouchTarget,
                             onPressed: widget.onMockRejectGlare,
                           ),
                       ],

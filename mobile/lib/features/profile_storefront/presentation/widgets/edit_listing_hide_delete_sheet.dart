@@ -105,17 +105,16 @@ class _EditListingHideDeleteSheetState
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final text = context.uniText;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Material(
       type: MaterialType.transparency,
       child: SingleChildScrollView(
         key: const ValueKey<String>('edit_listing_sheet_scroll'),
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           UniBookSpacing.gutter,
           4,
           UniBookSpacing.gutter,
-          bottomInset + 16,
+          16,
         ),
         child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -218,27 +217,41 @@ class _EditListingHideDeleteSheetState
                         ),
                       ),
                       const SizedBox(width: 4),
-                      InkWell(
-                        key: ValueKey<String>('edit_remove_photo_${p.id}'),
-                        onTap: () {
-                          if (_photos.length > 1) {
-                            setState(() {
-                              _photos = _photos
-                                  .where((item) => item.id != p.id)
-                                  .toList(growable: false);
-                              _photoError = null;
-                            });
-                          } else {
-                            setState(() {
-                              _photoError =
-                                  'Tin đăng cần giữ tối thiểu 1 ảnh bìa hoặc ảnh highlight.';
-                            });
-                          }
-                        },
-                        child: UniBookIcon(
-                          'close',
-                          size: 14,
-                          color: tokens.brandPrimary,
+                      Semantics(
+                        button: true,
+                        label: 'Xóa ${p.label}',
+                        child: Tooltip(
+                          message: 'Xóa ảnh ${p.label}',
+                          child: InkWell(
+                            key: ValueKey<String>('edit_remove_photo_${p.id}'),
+                            borderRadius: UniBookRadius.pillBorderRadius,
+                            onTap: () {
+                              if (_photos.length > 1) {
+                                setState(() {
+                                  _photos = _photos
+                                      .where((item) => item.id != p.id)
+                                      .toList(growable: false);
+                                  _photoError = null;
+                                });
+                              } else {
+                                setState(() {
+                                  _photoError =
+                                      'Tin đăng cần giữ tối thiểu 1 ảnh bìa hoặc ảnh highlight.';
+                                });
+                              }
+                            },
+                            child: SizedBox(
+                              width: UniBookSpacing.minTouchTarget,
+                              height: UniBookSpacing.minTouchTarget,
+                              child: Center(
+                                child: UniBookIcon(
+                                  'close',
+                                  size: 16,
+                                  color: tokens.brandPrimary,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -247,6 +260,7 @@ class _EditListingHideDeleteSheetState
               if (_photos.length < 4)
                 InkWell(
                   key: const ValueKey<String>('edit_add_photo_button'),
+                  borderRadius: UniBookRadius.inputBorderRadius,
                   onTap: () {
                     final idx = _photoCounter++;
                     setState(() {
@@ -263,9 +277,13 @@ class _EditListingHideDeleteSheetState
                     });
                   },
                   child: Container(
+                    constraints: const BoxConstraints(
+                      minWidth: UniBookSpacing.minTouchTarget,
+                      minHeight: UniBookSpacing.minTouchTarget,
+                    ),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
+                      horizontal: 12,
+                      vertical: 10,
                     ),
                     decoration: BoxDecoration(
                       color: tokens.surfaceSubtle,

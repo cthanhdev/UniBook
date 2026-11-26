@@ -282,8 +282,7 @@ class _BookDetailPageState extends State<BookDetailPage>
   }) {
     final tokens = context.uniTokens;
     final bottomSafe = MediaQuery.paddingOf(context).bottom;
-    final favHeartColor =
-        context.isDarkMode ? tokens.peach.text : tokens.peach.accent;
+    final favHeartColor = tokens.peach.text;
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -376,7 +375,7 @@ class _BookDetailPageState extends State<BookDetailPage>
                                     !reduceMotion
                                 ? 1.0 +
                                     0.18 *
-                                        Curves.elasticOut.transform(
+                                        Curves.easeOutBack.transform(
                                           _heartController.value,
                                         )
                                 : 1.0;
@@ -616,16 +615,26 @@ class _BookTransparentBody extends StatelessWidget {
                               ? pages.indexWhere((p) => !p.isCover)
                               : 0,
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 4,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: UniBookSpacing.minTouchTarget,
+                            minHeight: UniBookSpacing.minTouchTarget,
                           ),
-                          child: Text(
-                            'Soi trang 1.5× →',
-                            style: text.badgeMetadata.copyWith(
-                              color: tokens.brandPrimary,
-                              fontWeight: FontWeight.w700,
+                          child: Center(
+                            widthFactor: 1,
+                            heightFactor: 1,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 6,
+                              ),
+                              child: Text(
+                                'Soi trang 1.5× →',
+                                style: text.badgeMetadata.copyWith(
+                                  color: tokens.brandPrimary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -643,11 +652,19 @@ class _BookTransparentBody extends StatelessWidget {
                         key: ValueKey<String>('highlight_chip_${p.id}'),
                         borderRadius: UniBookRadius.pillBorderRadius,
                         onTap: () => onInspectPage(pageIdx),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: UniBookSpacing.minTouchTarget,
+                            minHeight: UniBookSpacing.minTouchTarget,
                           ),
+                          child: Center(
+                            widthFactor: 1,
+                            heightFactor: 1,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
                           decoration: BoxDecoration(
                             color: tokens.sand.bg,
                             borderRadius: UniBookRadius.inputBorderRadius,
@@ -675,6 +692,8 @@ class _BookTransparentBody extends StatelessWidget {
                                 ),
                               ),
                             ],
+                          ),
+                        ),
                           ),
                         ),
                       );
@@ -995,9 +1014,14 @@ class _HeroBookShowcase extends StatelessWidget {
                     borderRadius: UniBookRadius.inputBorderRadius,
                     onTap: () => onSlideChanged(idx),
                     child: Container(
+                      constraints: const BoxConstraints(
+                        minWidth: UniBookSpacing.minTouchTarget,
+                        minHeight: UniBookSpacing.minTouchTarget,
+                      ),
+                      alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
+                        horizontal: 12,
+                        vertical: 10,
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
@@ -1439,7 +1463,7 @@ class _AlternativesSection extends StatelessWidget {
                 UniBookButton(
                   label: 'Xem sách',
                   expanded: false,
-                  height: UniBookSpacing.minVisualTarget,
+                  height: UniBookSpacing.minTouchTarget,
                   trailingIcon: 'chevron_right',
                   onPressed: () => onAlternativeTap(alt),
                 ),
@@ -1554,8 +1578,8 @@ class _HeaderCircleAction extends StatelessWidget {
       child: UniBookSpringPressable(
         onTap: onPressed,
         child: Container(
-          width: UniBookSpacing.minVisualTarget,
-          height: UniBookSpacing.minVisualTarget,
+          width: UniBookSpacing.minTouchTarget,
+          height: UniBookSpacing.minTouchTarget,
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             shape: BoxShape.circle,
@@ -1600,7 +1624,7 @@ class _HeaderReportPill extends StatelessWidget {
       child: UniBookSpringPressable(
         onTap: onPressed,
         child: Container(
-          height: UniBookSpacing.minVisualTarget,
+          height: UniBookSpacing.minTouchTarget,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: tokens.alert.bg,

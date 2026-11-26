@@ -82,25 +82,35 @@ class MyDraftsAndSoldPage extends StatelessWidget {
         trailing: UniBookSpringPressable(
           key: const ValueKey<String>('my_listings_create_new_pill'),
           onTap: onCreateNew,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: tokens.brandPrimarySoft,
-              borderRadius: UniBookRadius.pillBorderRadius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: UniBookSpacing.minTouchTarget,
+              minHeight: UniBookSpacing.minTouchTarget,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                UniBookIcon('add_circle', size: 15, color: tokens.brandPrimary),
-                const SizedBox(width: 4),
-                Text(
-                  'Đăng mới',
-                  style: text.captionTimestamp.copyWith(
-                    color: tokens.brandPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: tokens.brandPrimarySoft,
+                  borderRadius: UniBookRadius.pillBorderRadius,
                 ),
-              ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    UniBookIcon('add_circle', size: 15, color: tokens.brandPrimary),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Đăng mới',
+                      style: text.captionTimestamp.copyWith(
+                        color: tokens.brandPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -207,7 +217,7 @@ class MyDraftsAndSoldPage extends StatelessWidget {
                     child: UniBookButton(
                       key: ValueKey<String>('resume_draft_button_${entry.id}'),
                       label: 'Tiếp tục đăng',
-                      height: UniBookSpacing.minVisualTarget,
+                      height: UniBookSpacing.minTouchTarget,
                       onPressed: entry.draftPayload == null
                           ? null
                           : () => onResumeDraft(entry.draftPayload!),
@@ -221,8 +231,8 @@ class MyDraftsAndSoldPage extends StatelessWidget {
                       key: ValueKey<String>('delete_draft_button_${entry.id}'),
                       onTap: () => _handleDeleteDraft(context, entry, index),
                       child: Container(
-                        width: UniBookSpacing.minVisualTarget,
-                        height: UniBookSpacing.minVisualTarget,
+                        width: UniBookSpacing.minTouchTarget,
+                        height: UniBookSpacing.minTouchTarget,
                         decoration: BoxDecoration(
                           color: tokens.alert.bg,
                           borderRadius: UniBookRadius.inputBorderRadius,
@@ -260,17 +270,15 @@ class MyDraftsAndSoldPage extends StatelessWidget {
                       onTap: () async {
                         final ok = await onReopenListing(entry);
                         if (ok && context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
+                          UniBookUndoSnackbar.showToast(
+                            context,
+                            message:
                                 'Đã mở bán lại "${entry.title}" lên Marketplace!',
-                              ),
-                            ),
                           );
                         }
                       },
                       child: Container(
-                        height: UniBookSpacing.minVisualTarget,
+                        height: UniBookSpacing.minTouchTarget,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
                           color: tokens.brandPrimarySoft,

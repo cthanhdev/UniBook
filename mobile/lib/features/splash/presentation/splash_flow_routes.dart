@@ -472,12 +472,10 @@ class _UniBookHomeShellState extends ConsumerState<UniBookHomeShell> {
               ),
             );
           }
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Đã lưu bản nháp tin đăng cục bộ (Draft Mode). Bạn có thể hoàn tất xác minh sau.',
-              ),
-            ),
+          UniBookUndoSnackbar.showToast(
+            context,
+            message:
+                'Đã lưu bản nháp tin đăng cục bộ. Bạn có thể hoàn tất xác minh sau.',
           );
         case UnverifiedGateAction.openIdCardFlow:
           if (effectiveCaps.idCardStatus == IdCardReviewStatus.pending24h) {

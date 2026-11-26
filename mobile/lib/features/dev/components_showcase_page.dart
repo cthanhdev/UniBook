@@ -1791,8 +1791,8 @@ class _ThemeToggleButton extends StatelessWidget {
             onTap: onPressed,
             customBorder: const CircleBorder(),
             child: SizedBox(
-              width: UniBookSpacing.minVisualTarget,
-              height: UniBookSpacing.minVisualTarget,
+              width: UniBookSpacing.minTouchTarget,
+              height: UniBookSpacing.minTouchTarget,
               child: Center(
                 child: UniBookIcon(
                   isDark ? 'flare' : 'lightbulb',

@@ -150,7 +150,7 @@ class CodTrackingChatCard extends StatelessWidget {
                           backgroundColor: step.isCompleted
                               ? tokens.mint.bg
                               : (step.isActive
-                                  ? tokens.brandPrimary
+                                  ? tokens.brandCta
                                   : tokens.surfaceSubtle),
                           child: UniBookIcon(
                             step.isCompleted

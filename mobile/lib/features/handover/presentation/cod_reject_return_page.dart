@@ -404,21 +404,43 @@ class _CodRejectReturnPageState extends State<CodRejectReturnPage> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: <Widget>[
-                                    Text(
-                                      _photos[i].label,
-                                      style: text.captionTimestamp.copyWith(
-                                        color: tokens.sand.text,
-                                        fontWeight: FontWeight.w700,
+                                    Flexible(
+                                      child: Text(
+                                        _photos[i].label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: text.captionTimestamp.copyWith(
+                                          color: tokens.sand.text,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    InkWell(
-                                      onTap: () =>
-                                          setState(() => _photos.removeAt(i)),
-                                      child: UniBookIcon(
-                                        'close',
-                                        size: 14,
-                                        color: tokens.alert.text,
+                                    Semantics(
+                                      button: true,
+                                      label: 'Xóa ${_photos[i].label}',
+                                      child: Tooltip(
+                                        message: 'Xóa ảnh ${_photos[i].label}',
+                                        child: InkWell(
+                                          borderRadius:
+                                              UniBookRadius.pillBorderRadius,
+                                          onTap: () => setState(
+                                            () => _photos.removeAt(i),
+                                          ),
+                                          child: SizedBox(
+                                            width:
+                                                UniBookSpacing.minTouchTarget,
+                                            height:
+                                                UniBookSpacing.minTouchTarget,
+                                            child: Center(
+                                              child: UniBookIcon(
+                                                'close',
+                                                size: 16,
+                                                color: tokens.alert.text,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -432,9 +454,13 @@ class _CodRejectReturnPageState extends State<CodRejectReturnPage> {
                                 borderRadius: UniBookRadius.inputBorderRadius,
                                 onTap: _addPhoto,
                                 child: Container(
+                                  constraints: const BoxConstraints(
+                                    minWidth: UniBookSpacing.minTouchTarget,
+                                    minHeight: UniBookSpacing.minTouchTarget,
+                                  ),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 14,
-                                    vertical: 10,
+                                    vertical: 12,
                                   ),
                                   decoration: BoxDecoration(
                                     color: tokens.surfaceSubtle,

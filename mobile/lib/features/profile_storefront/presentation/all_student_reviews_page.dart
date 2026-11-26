@@ -177,7 +177,7 @@ class AllStudentReviewsPage extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: text.badgeMetadata.tabularNums.copyWith(
-                          color: tokens.sand.accent,
+                          color: tokens.sand.text,
                         ),
                       ),
                     ),
@@ -311,7 +311,7 @@ class AllStudentReviewsPage extends StatelessWidget {
               Text(
                 '${rev.rating.toStringAsFixed(1)} ★',
                 style: text.badgeMetadata.tabularNums.copyWith(
-                  color: tokens.sand.accent,
+                  color: tokens.sand.text,
                 ),
               ),
             ],

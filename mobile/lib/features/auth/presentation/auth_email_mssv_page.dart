@@ -262,7 +262,7 @@ class _AuthEmailMssvPageState extends State<AuthEmailMssvPage> {
                   onTap: widget.onSwitchToIdCard,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
-                      minHeight: UniBookSpacing.minVisualTarget,
+                      minHeight: UniBookSpacing.minTouchTarget,
                     ),
                     child: Center(
                       widthFactor: 1,
@@ -428,8 +428,8 @@ class _AuthEmailMssvPageState extends State<AuthEmailMssvPage> {
                                   'auth_clear_email_button',
                                 ),
                                 constraints: const BoxConstraints(
-                                  minWidth: 44,
-                                  minHeight: 44,
+                                  minWidth: UniBookSpacing.minTouchTarget,
+                                  minHeight: UniBookSpacing.minTouchTarget,
                                 ),
                                 onPressed: widget.onClearEmail,
                                 icon: UniBookIcon(

@@ -252,14 +252,14 @@ class _RateTransactionPageState extends State<RateTransactionPage> {
                           key: ValueKey<String>('rate_star_$s'),
                           onTap: () => setState(() => _stars = s),
                           child: SizedBox(
-                            width: UniBookSpacing.minVisualTarget,
-                            height: UniBookSpacing.minVisualTarget,
+                            width: UniBookSpacing.minTouchTarget,
+                            height: UniBookSpacing.minTouchTarget,
                             child: Center(
                               child: UniBookIcon(
                                 'star',
                                 size: 30,
                                 color: s <= _stars
-                                    ? tokens.sand.accent
+                                    ? tokens.sand.text
                                     : tokens.borderDefault,
                               ),
                             ),

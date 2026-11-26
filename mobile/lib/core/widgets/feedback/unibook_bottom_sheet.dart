@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/theme.dart';
 import '../icons/icons.dart';
+import 'unibook_undo_snackbar.dart';
 
 /// Standard UniBook modal bottom sheet container (`DESIGN.md` Sec 5 & `UX.md` Sec 3).
 ///
@@ -92,6 +93,7 @@ class UniBookBottomSheet extends StatelessWidget {
     double maxHeightFactor = 0.9,
     RouteSettings? routeSettings,
   }) {
+    UniBookUndoSnackbar.dismissCurrent();
     final tokens = context.uniTokens;
     final reduceMotion = UniBookMotionPolicy.shouldReduceMotion(context);
     final motionPolicy = UniBookMotionPolicy.maybeOf(context);
@@ -179,73 +181,76 @@ class UniBookBottomSheet extends StatelessWidget {
           ),
         ],
       ),
-      child: SafeArea(
-        top: false,
-        bottom: viewInsetsBottom == 0,
-        child: Padding(
-          padding: padding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              if (showDragHandle)
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 10),
-                    decoration: BoxDecoration(
-                      color: tokens.borderDefault,
-                      borderRadius: UniBookRadius.pillBorderRadius,
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          top: false,
+          bottom: viewInsetsBottom == 0,
+          child: Padding(
+            padding: padding,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (showDragHandle)
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 10),
+                      decoration: BoxDecoration(
+                        color: tokens.borderDefault,
+                        borderRadius: UniBookRadius.pillBorderRadius,
+                      ),
                     ),
                   ),
-                ),
-              if (hasHeader) ...<Widget>[
-                Row(
-                  crossAxisAlignment: subtitle != null
-                      ? CrossAxisAlignment.start
-                      : CrossAxisAlignment.center,
-                  children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          if (title != null)
-                            Text(
-                              title!,
-                              style: text.sectionHeader,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          if (subtitle != null) ...<Widget>[
-                            const SizedBox(height: 2),
-                            Text(
-                              subtitle!,
-                              style: text.bodyRegular.copyWith(
-                                color: tokens.textSecondary,
-                                fontSize: 13,
+                if (hasHeader) ...<Widget>[
+                  Row(
+                    crossAxisAlignment: subtitle != null
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.center,
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            if (title != null)
+                              Text(
+                                title!,
+                                style: text.sectionHeader,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
+                            if (subtitle != null) ...<Widget>[
+                              const SizedBox(height: 2),
+                              Text(
+                                subtitle!,
+                                style: text.bodyRegular.copyWith(
+                                  color: tokens.textSecondary,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                    if (showCloseButton) ...<Widget>[
-                      const SizedBox(width: 8),
-                      _SheetCloseButton(
-                        onPressed: () => _handleClose(context),
-                      ),
+                      if (showCloseButton) ...<Widget>[
+                        const SizedBox(width: 8),
+                        _SheetCloseButton(
+                          onPressed: () => _handleClose(context),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: content,
                 ),
-                const SizedBox(height: 12),
               ],
-              Flexible(
-                fit: FlexFit.loose,
-                child: content,
-              ),
-            ],
+            ),
           ),
         ),
       ),

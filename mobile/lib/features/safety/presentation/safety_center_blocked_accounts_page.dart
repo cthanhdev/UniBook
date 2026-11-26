@@ -32,24 +32,38 @@ class SafetyCenterBlockedAccountsPage extends StatelessWidget {
     BuildContext context,
     BlockedAccountEntry entry,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await UniBookBottomSheet.show<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Bỏ chặn tài khoản?'),
-        content: Text(
+      title: 'Bỏ chặn tài khoản?',
+      subtitle:
           'Bạn có muốn bỏ chặn ${entry.displayName}? Hai bên có thể xem lại tin đăng và nhắn hỏi qua Safe Chat.',
+      builder: (sheetCtx) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          UniBookSpacing.gutter,
+          8,
+          UniBookSpacing.gutter,
+          16,
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Giữ chặn'),
-          ),
-          TextButton(
-            key: ValueKey<String>('confirm_unblock_${entry.userId}'),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Bỏ chặn'),
-          ),
-        ],
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: UniBookButton(
+                label: 'Giữ chặn',
+                variant: UniBookButtonVariant.outline,
+                onPressed: () => Navigator.of(sheetCtx).pop(false),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: UniBookButton(
+                key: ValueKey<String>('confirm_unblock_${entry.userId}'),
+                label: 'Bỏ chặn',
+                variant: UniBookButtonVariant.destructive,
+                onPressed: () => Navigator.of(sheetCtx).pop(true),
+              ),
+            ),
+          ],
+        ),
       ),
     );
     if (confirmed == true && context.mounted) {
@@ -232,7 +246,7 @@ class SafetyCenterBlockedAccountsPage extends StatelessWidget {
                               ),
                               label: 'Bỏ chặn',
                               variant: UniBookButtonVariant.outline,
-                              height: 36,
+                              height: UniBookSpacing.minTouchTarget,
                               onPressed: () {
                                 Future<void>.microtask(() {
                                   if (context.mounted) {

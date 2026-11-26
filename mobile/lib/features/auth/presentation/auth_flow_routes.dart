@@ -58,10 +58,9 @@ class _AuthEmailMssvHostState extends ConsumerState<AuthEmailMssvHost> {
       onSwitchToIdCard: () => context.push(AppRoutes.authIdCard),
       onContactSupport: () {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã ghi nhận yêu cầu hỗ trợ BQT (SLA 2 giờ).'),
-          ),
+        UniBookUndoSnackbar.showToast(
+          context,
+          message: 'Đã ghi nhận yêu cầu hỗ trợ BQT (SLA 2 giờ).',
         );
       },
       onSubmitReauth: (otp) => ref
@@ -156,10 +155,9 @@ class _OtpVerificationHostState extends ConsumerState<OtpVerificationHost> {
       onSwitchToIdCard: () => context.push(AppRoutes.authIdCard),
       onContactSupport: () {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã gửi yêu cầu mở khóa tới BQT (SLA 2 giờ).'),
-          ),
+        UniBookUndoSnackbar.showToast(
+          context,
+          message: 'Đã gửi yêu cầu mở khóa tới BQT (SLA 2 giờ).',
         );
       },
       onSubmitReauth: (otp) => ref
@@ -311,10 +309,9 @@ class _IdCardUploadHostState extends ConsumerState<IdCardUploadHost> {
       onSwitchToIdCard: () {},
       onContactSupport: () {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã ghi nhận yêu cầu hỗ trợ BQT (SLA 2 giờ).'),
-          ),
+        UniBookUndoSnackbar.showToast(
+          context,
+          message: 'Đã ghi nhận yêu cầu hỗ trợ BQT (SLA 2 giờ).',
         );
       },
       onSubmitReauth: (otp) => ref
@@ -515,10 +512,9 @@ class IdCardRejectedHost extends ConsumerWidget {
       },
       onSwitchToEduEmail: () => context.go(AppRoutes.authVerify),
       onContactSupport: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã gửi yêu cầu hỗ trợ duyệt Thẻ SV tới BQT (SLA 2 giờ).'),
-          ),
+        UniBookUndoSnackbar.showToast(
+          context,
+          message: 'Đã gửi yêu cầu hỗ trợ duyệt Thẻ SV tới BQT (SLA 2 giờ).',
         );
       },
     );

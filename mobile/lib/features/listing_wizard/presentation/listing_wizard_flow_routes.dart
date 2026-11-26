@@ -29,9 +29,7 @@ class ListingWizardHost extends ConsumerWidget {
         if (!context.mounted) return;
         final msg = ref.read(listingWizardControllerProvider).lastActionFeedback;
         if (msg != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(msg)),
-          );
+          UniBookUndoSnackbar.showToast(context, message: msg);
           controller.clearFeedback();
         }
       });

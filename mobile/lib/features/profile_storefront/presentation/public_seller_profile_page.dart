@@ -68,8 +68,8 @@ class PublicSellerProfilePage extends StatelessWidget {
                   key: const ValueKey<String>('seller_profile_report_button'),
                   onTap: onReportSeller,
                   child: Container(
-                    width: UniBookSpacing.minVisualTarget,
-                    height: UniBookSpacing.minVisualTarget,
+                    width: UniBookSpacing.minTouchTarget,
+                    height: UniBookSpacing.minTouchTarget,
                     decoration: BoxDecoration(
                       color: tokens.alert.bg,
                       shape: BoxShape.circle,
@@ -237,7 +237,7 @@ class PublicSellerProfilePage extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          UniBookIcon('star', size: 14, color: tokens.sand.accent),
+                          UniBookIcon('star', size: 14, color: tokens.sand.text),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
@@ -318,11 +318,21 @@ class PublicSellerProfilePage extends StatelessWidget {
             UniBookSpringPressable(
               key: const ValueKey<String>('seller_open_all_reviews_button'),
               onTap: onOpenAllReviews,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                child: Text(
-                  'Xem tất cả →',
-                  style: text.cardTitle.copyWith(color: tokens.brandPrimary),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: UniBookSpacing.minTouchTarget,
+                  minHeight: UniBookSpacing.minTouchTarget,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Text(
+                      'Xem tất cả →',
+                      style: text.cardTitle.copyWith(color: tokens.brandPrimary),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -489,7 +499,7 @@ class PublicSellerProfilePage extends StatelessWidget {
             label: 'Nhắn hỏi',
             leadingIcon: 'chat',
             expanded: false,
-            height: UniBookSpacing.minVisualTarget,
+            height: UniBookSpacing.minTouchTarget,
             onPressed: () => onChatListing(item.id),
           ),
         ],

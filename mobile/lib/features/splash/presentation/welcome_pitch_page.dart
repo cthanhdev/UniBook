@@ -175,7 +175,7 @@ class WelcomePitchPage extends StatelessWidget {
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(
                               minWidth: double.infinity,
-                              minHeight: UniBookSpacing.minVisualTarget,
+                              minHeight: UniBookSpacing.minTouchTarget,
                             ),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
@@ -308,7 +308,7 @@ class _WelcomeCampusSpotIllustration extends StatelessWidget {
                 mintSurface: tokens.mint.bg,
                 mintAccent: tokens.mint.accent,
                 peachSurface: tokens.peach.bg,
-                peachAccent: UniBookColors.peachLight.accent,
+                peachAccent: tokens.peach.accent,
                 peachInk: tokens.peach.text,
                 sandAccent: tokens.sand.accent,
                 hairColor: isDark ? tokens.borderSubtle : tokens.textPrimary,

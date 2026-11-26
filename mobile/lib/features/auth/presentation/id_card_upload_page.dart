@@ -237,7 +237,7 @@ class _IdCardUploadPageState extends State<IdCardUploadPage> {
                 onTap: widget.onSwitchToEduEmail,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    minHeight: UniBookSpacing.minVisualTarget,
+                    minHeight: UniBookSpacing.minTouchTarget,
                   ),
                   child: Center(
                     widthFactor: 1,
@@ -696,7 +696,7 @@ class _IdCardDropzone extends StatelessWidget {
                             variant: UniBookButtonVariant.outline,
                             leadingIcon: 'photo_camera',
                             expanded: false,
-                            height: UniBookSpacing.minVisualTarget,
+                            height: UniBookSpacing.minTouchTarget,
                             onPressed: onPickPhoto,
                           ),
                           UniBookButton(
@@ -706,7 +706,7 @@ class _IdCardDropzone extends StatelessWidget {
                             label: 'Gỡ ảnh',
                             variant: UniBookButtonVariant.secondary,
                             expanded: false,
-                            height: UniBookSpacing.minVisualTarget,
+                            height: UniBookSpacing.minTouchTarget,
                             onPressed: onClearPhoto,
                           ),
                         ],

@@ -85,17 +85,16 @@ class _CampusMeetupPickerSheetState extends State<CampusMeetupPickerSheet> {
   Widget build(BuildContext context) {
     final tokens = context.uniTokens;
     final text = context.uniText;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Material(
       type: MaterialType.transparency,
       child: SingleChildScrollView(
         key: const ValueKey<String>('meetup_picker_sheet_scroll'),
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           UniBookSpacing.gutter,
           4,
           UniBookSpacing.gutter,
-          bottomInset + 16,
+          16,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

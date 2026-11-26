@@ -211,7 +211,7 @@ class UnverifiedActionGateSheet extends StatelessWidget {
                 : 'Xác minh bằng ảnh Thẻ sinh viên (24h)',
             variant: UniBookButtonVariant.outline,
             leadingIcon: 'schedule',
-            height: UniBookSpacing.minVisualTarget,
+            height: UniBookSpacing.minTouchTarget,
             onPressed: onOpenIdCardFlow,
           ),
         ],

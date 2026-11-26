@@ -89,7 +89,6 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
     final tokens = context.uniTokens;
     final text = context.uniText;
     final thread = widget.detail?.thread;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final bottomSafe = MediaQuery.paddingOf(context).bottom;
 
     return UniBookScaffold(
@@ -109,35 +108,45 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
                 child: UniBookSpringPressable(
                   key: const ValueKey<String>('chat_report_peer_button'),
                   onTap: widget.onReportPeer,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: UniBookSpacing.minTouchTarget,
+                      minHeight: UniBookSpacing.minTouchTarget,
                     ),
-                    decoration: BoxDecoration(
-                      color: tokens.alert.bg,
-                      borderRadius: UniBookRadius.inputBorderRadius,
-                      border: Border.all(
-                        color: tokens.alert.accent.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        UniBookIcon(
-                          'flag',
-                          size: 14,
-                          color: tokens.alert.text,
+                    child: Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Báo cáo',
-                          style: text.captionTimestamp.copyWith(
-                            color: tokens.alert.text,
-                            fontWeight: FontWeight.w700,
+                        decoration: BoxDecoration(
+                          color: tokens.alert.bg,
+                          borderRadius: UniBookRadius.inputBorderRadius,
+                          border: Border.all(
+                            color: tokens.alert.accent.withValues(alpha: 0.35),
                           ),
                         ),
-                      ],
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            UniBookIcon(
+                              'flag',
+                              size: 14,
+                              color: tokens.alert.text,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Báo cáo',
+                              style: text.captionTimestamp.copyWith(
+                                color: tokens.alert.text,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -147,7 +156,6 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
         context,
         tokens,
         text,
-        bottomInset: bottomInset,
         bottomSafe: bottomSafe,
       ),
       body: widget.isLoading && widget.detail == null
@@ -295,9 +303,10 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
             onTap: widget.onOpenPinnedListing == null
                 ? null
                 : () => widget.onOpenPinnedListing!(t.listingId),
+            borderRadius: UniBookRadius.inputBorderRadius,
             child: Container(
-              width: 40,
-              height: 48,
+              width: UniBookSpacing.minTouchTarget,
+              height: UniBookSpacing.minTouchTarget,
               decoration: BoxDecoration(
                 color: tokens.brandPrimarySoft,
                 borderRadius: UniBookRadius.inputBorderRadius,
@@ -341,7 +350,7 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
               onTap: widget.onOpenMeetupPicker ?? widget.onOpenSwapSheet,
               child: Container(
                 constraints: const BoxConstraints(
-                  minHeight: UniBookSpacing.minVisualTarget,
+                  minHeight: UniBookSpacing.minTouchTarget,
                 ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -453,32 +462,42 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
                       'chat_retry_queued_${msg.clientMessageId}',
                     ),
                     onTap: () => widget.onRetryQueuedMessage(msg),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 5,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: UniBookSpacing.minTouchTarget,
+                        minHeight: UniBookSpacing.minTouchTarget,
                       ),
-                      decoration: BoxDecoration(
-                        color: tokens.alert.bg,
-                        borderRadius: UniBookRadius.pillBorderRadius,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          UniBookIcon(
-                            'refresh',
-                            size: 13,
-                            color: tokens.alert.text,
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Thử lại',
-                            style: text.captionTimestamp.copyWith(
-                              color: tokens.alert.text,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          decoration: BoxDecoration(
+                            color: tokens.alert.bg,
+                            borderRadius: UniBookRadius.pillBorderRadius,
                           ),
-                        ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              UniBookIcon(
+                                'refresh',
+                                size: 13,
+                                color: tokens.alert.text,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Thử lại',
+                                style: text.captionTimestamp.copyWith(
+                                  color: tokens.alert.text,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -495,20 +514,30 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
                         onUndo: widget.onUndoRecallQueued,
                       );
                     },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: UniBookSpacing.minTouchTarget,
+                        minHeight: UniBookSpacing.minTouchTarget,
                       ),
-                      decoration: BoxDecoration(
-                        color: tokens.surfaceSubtle,
-                        borderRadius: UniBookRadius.pillBorderRadius,
-                      ),
-                      child: Text(
-                        'Thu hồi',
-                        style: text.captionTimestamp.copyWith(
-                          color: tokens.textSecondary,
-                          fontWeight: FontWeight.w600,
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: tokens.surfaceSubtle,
+                            borderRadius: UniBookRadius.pillBorderRadius,
+                          ),
+                          child: Text(
+                            'Thu hồi',
+                            style: text.captionTimestamp.copyWith(
+                              color: tokens.textSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -524,7 +553,7 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
                   constraints: const BoxConstraints(maxWidth: 250),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: tokens.brandPrimary,
+                    color: tokens.brandCta,
                     borderRadius: UniBookRadius.cardBorderRadius,
                   ),
                   child: Column(
@@ -544,7 +573,7 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
                             msg.timestampLabel,
                             style: text.captionTimestamp.tabularNums.copyWith(
                               color: UniBookColors.surfaceCard
-                                  .withValues(alpha: 0.8),
+                                  .withValues(alpha: 0.95),
                             ),
                           ),
                           const SizedBox(width: 4),
@@ -589,7 +618,6 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
     BuildContext context,
     UniBookSemanticTokens tokens,
     UniBookTypography text, {
-    required double bottomInset,
     required double bottomSafe,
   }) {
     return Container(
@@ -597,7 +625,7 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
         12,
         6,
         12,
-        10 + (bottomInset > 0 ? bottomInset : bottomSafe),
+        10 + bottomSafe,
       ),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -680,10 +708,10 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
                   key: const ValueKey<String>('chat_send_button'),
                   onTap: _submitText,
                   child: Container(
-                    width: UniBookSpacing.minVisualTarget,
-                    height: UniBookSpacing.minVisualTarget,
+                    width: UniBookSpacing.minTouchTarget,
+                    height: UniBookSpacing.minTouchTarget,
                     decoration: BoxDecoration(
-                      color: tokens.brandPrimary,
+                      color: tokens.brandCta,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
