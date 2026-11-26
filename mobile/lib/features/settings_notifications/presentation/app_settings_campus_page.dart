@@ -292,7 +292,7 @@ class AppSettingsCampusPage extends StatelessWidget {
           const SizedBox(height: 14),
           UniBookButton(
             key: const ValueKey<String>('settings_open_security_button'),
-            label: 'Bảo mật phiên & Quyền riêng tư (08-05)',
+            label: 'Bảo mật phiên & Quyền riêng tư',
             variant: UniBookButtonVariant.outline,
             leadingIcon: 'lock',
             onPressed: onOpenSecurity,

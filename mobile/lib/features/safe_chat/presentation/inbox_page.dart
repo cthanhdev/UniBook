@@ -335,15 +335,18 @@ class _InboxPageState extends State<InboxPage> {
                     Positioned(
                       right: 0,
                       bottom: 0,
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: tokens.mint.accent,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.surface,
-                            width: 2,
+                      child: Semantics(
+                        label: 'Đang hoạt động',
+                        child: Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: tokens.mint.accent,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.surface,
+                              width: 2,
+                            ),
                           ),
                         ),
                       ),

@@ -213,22 +213,28 @@ class _CourseGroupCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               UniBookBadge.courseCode(group.courseCode, solid: true),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  group.courseName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.cardTitle.copyWith(fontSize: 13.5),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '${group.listings.length} sách khóa trên',
-                style: text.captionTimestamp.tabularNums.copyWith(
-                  color: tokens.textSecondary,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      group.courseName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.cardTitle.copyWith(fontSize: 13.5),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${group.listings.length} sách khóa trên',
+                      style: text.captionTimestamp.tabularNums.copyWith(
+                        color: tokens.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

@@ -221,14 +221,14 @@ class CodTrackingChatCard extends StatelessWidget {
             const SizedBox(height: 10),
             UniBookButton(
               key: ValueKey<String>('cod_confirm_pass_${order.orderId}'),
-              label: 'Đồng kiểm đúng → Xác nhận (06-16)',
+              label: 'Đồng kiểm đúng → Xác nhận',
               leadingIcon: 'verified_user',
               onPressed: onConfirmInspectionPass,
             ),
             const SizedBox(height: 8),
             UniBookButton(
               key: ValueKey<String>('cod_reject_return_${order.orderId}'),
-              label: 'Từ chối nhận & Hoàn trả 0đ (06-15)',
+              label: 'Từ chối nhận & Hoàn trả 0đ',
               variant: UniBookButtonVariant.destructive,
               leadingIcon: 'warning',
               onPressed: onRejectInspectionReturn0d,

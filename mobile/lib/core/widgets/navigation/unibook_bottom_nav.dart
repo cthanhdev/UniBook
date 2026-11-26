@@ -195,7 +195,7 @@ class _NavTabButton extends StatelessWidget {
           onTap();
         },
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(0, 22, 0, 6),
+          padding: const EdgeInsets.fromLTRB(0, 18, 0, 4),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
@@ -234,7 +234,7 @@ class _NavTabButton extends StatelessWidget {
                             badgeText,
                             style: text.captionTimestamp
                                 .copyWith(
-                                  fontSize: 10,
+                                  fontSize: 11,
                                   height: 1.1,
                                   fontWeight: FontWeight.w700,
                                   color: tokens.peach.text,
@@ -247,20 +247,23 @@ class _NavTabButton extends StatelessWidget {
                       Positioned(
                         top: -2,
                         right: -4,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: tokens.peach.accent,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: surfaceCard, width: 1),
+                        child: Semantics(
+                          label: 'Có cập nhật mới',
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: tokens.peach.accent,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: surfaceCard, width: 1),
+                            ),
                           ),
                         ),
                       ),
                   ],
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               Text(
                 label,
                 maxLines: 1,

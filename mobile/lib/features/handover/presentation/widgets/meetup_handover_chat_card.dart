@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/core.dart';
@@ -59,7 +60,65 @@ class MeetupHandoverChatCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
+          if (MediaQuery.textScalerOf(context).scale(1) > 1.35)
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                UniBookIcon(
+                  'event_available',
+                  size: 18,
+                  color: isCancelled || isNoShow
+                      ? tokens.textSecondary
+                      : tokens.mint.text,
+                ),
+                Text(
+                  meetup.isSellerView && meetup.status == MeetupStatus.proposed
+                      ? 'Đề xuất lịch hẹn từ ${meetup.peerBuyerName}'
+                      : 'Lịch hẹn giao sách tại trường',
+                  style: text.cardTitle.copyWith(
+                    color: isCancelled || isNoShow
+                        ? tokens.textSecondary
+                        : tokens.textPrimary,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: UniBookRadius.pillBorderRadius,
+                    border: Border.all(
+                      color: isCancelled || isNoShow
+                          ? tokens.alert.accent
+                          : tokens.mint.accent,
+                    ),
+                  ),
+                  child: Text(
+                    switch (meetup.status) {
+                      MeetupStatus.proposed => 'Chờ xác nhận',
+                      MeetupStatus.confirmed ||
+                      MeetupStatus.rescheduled =>
+                        'ĐÃ XÁC NHẬN',
+                      MeetupStatus.cancelled => 'Đã hủy lịch hẹn',
+                      MeetupStatus.noShowReported => 'No-show',
+                      MeetupStatus.completed => 'Hoàn tất',
+                    },
+                    style: text.captionTimestamp.copyWith(
+                      color: isCancelled || isNoShow
+                          ? tokens.alert.text
+                          : tokens.mint.text,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          else
+            Row(
             children: <Widget>[
               UniBookIcon(
                 'event_available',
@@ -101,7 +160,7 @@ class MeetupHandoverChatCard extends StatelessWidget {
                     MeetupStatus.confirmed ||
                     MeetupStatus.rescheduled =>
                       'ĐÃ XÁC NHẬN',
-                    MeetupStatus.cancelled => 'Đã hủy kèo',
+                    MeetupStatus.cancelled => 'Đã hủy lịch hẹn',
                     MeetupStatus.noShowReported => 'No-show',
                     MeetupStatus.completed => 'Hoàn tất',
                   },
@@ -194,7 +253,7 @@ class MeetupHandoverChatCard extends StatelessWidget {
           const SizedBox(height: 10),
           if (isCancelled || isNoShow) ...<Widget>[
             Text(
-              'Sách ${meetup.courseCode} đã tự động mở bán lại (ACTIVE - RB-05).',
+              'Sách ${meetup.courseCode} đã tự động mở bán lại.',
               style: text.captionTimestamp.copyWith(
                 color: tokens.textSecondary,
                 fontWeight: FontWeight.w600,
@@ -205,7 +264,7 @@ class MeetupHandoverChatCard extends StatelessWidget {
               key: ValueKey<String>('meetup_rate_button_${meetup.meetupId}'),
               label: meetup.isSellerView
                   ? 'Gửi đánh giá người mua (${meetup.peerBuyerName})'
-                  : 'Đánh giá giao dịch 5 ★ (07-03)',
+                  : 'Đánh giá giao dịch 5 ★',
               leadingIcon: 'star',
               onPressed: onRateCounterparty,
             ),
@@ -237,7 +296,7 @@ class MeetupHandoverChatCard extends StatelessWidget {
                     key: ValueKey<String>(
                       'meetup_seller_cancel_${meetup.meetupId}',
                     ),
-                    label: 'Hủy kèo',
+                    label: 'Hủy lịch hẹn',
                     variant: UniBookButtonVariant.destructive,
                     height: UniBookSpacing.minTouchTarget,
                     onPressed: onCancelRollbackActive,
@@ -255,13 +314,12 @@ class MeetupHandoverChatCard extends StatelessWidget {
             const SizedBox(height: 8),
             UniBookButton(
               key: ValueKey<String>('meetup_manage_exc_${meetup.meetupId}'),
-              label: 'Quản lý / Báo sự cố (06-14)',
+              label: 'Quản lý / Báo sự cố',
               variant: UniBookButtonVariant.outline,
               leadingIcon: 'calendar_clock',
               onPressed: onManageException,
             ),
           ] else ...<Widget>[
-            // Buyer waiting for seller -> quick access to Seller View QA or manage exception.
             Row(
               children: <Widget>[
                 Expanded(
@@ -269,24 +327,26 @@ class MeetupHandoverChatCard extends StatelessWidget {
                     key: ValueKey<String>(
                       'meetup_manage_exc_${meetup.meetupId}',
                     ),
-                    label: 'Đổi giờ / Hủy kèo',
+                    label: 'Đổi giờ / Hủy lịch hẹn',
                     variant: UniBookButtonVariant.outline,
                     height: UniBookSpacing.minTouchTarget,
                     onPressed: onManageException,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: UniBookButton(
-                    key: ValueKey<String>(
-                      'meetup_buyer_confirm_accept_${meetup.meetupId}',
+                if (kDebugMode) ...<Widget>[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: UniBookButton(
+                      key: ValueKey<String>(
+                        'meetup_buyer_confirm_accept_${meetup.meetupId}',
+                      ),
+                      label: 'Chấp nhận nhanh',
+                      variant: UniBookButtonVariant.secondary,
+                      height: UniBookSpacing.minTouchTarget,
+                      onPressed: onSellerAccept,
                     ),
-                    label: 'Duyệt ngay (QA)',
-                    variant: UniBookButtonVariant.secondary,
-                    height: UniBookSpacing.minTouchTarget,
-                    onPressed: onSellerAccept,
                   ),
-                ),
+                ],
               ],
             ),
           ],

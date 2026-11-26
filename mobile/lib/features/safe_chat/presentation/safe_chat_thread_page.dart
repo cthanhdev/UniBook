@@ -369,11 +369,15 @@ class _SafeChatThreadPageState extends State<SafeChatThreadPage> {
                       color: tokens.brandPrimary,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      'Chốt hẹn',
-                      style: text.captionTimestamp.copyWith(
-                        color: tokens.brandPrimary,
-                        fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Text(
+                        'Chốt hẹn',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.captionTimestamp.copyWith(
+                          color: tokens.brandPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],

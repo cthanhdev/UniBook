@@ -332,6 +332,7 @@ class _EditListingHideDeleteSheetState
           ),
           const SizedBox(height: 8),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
               Expanded(
                 child: UniBookTextField(
@@ -342,23 +343,20 @@ class _EditListingHideDeleteSheetState
                 ),
               ),
               const SizedBox(width: 8),
-              Padding(
-                padding: const EdgeInsets.only(top: 22),
-                child: UniBookButton(
-                  key: const ValueKey<String>('edit_add_highlight_button'),
-                  label: '+ Thêm',
-                  expanded: false,
-                  variant: UniBookButtonVariant.secondary,
-                  onPressed: () {
-                    final v = _newTagController.text.trim();
-                    if (v.isNotEmpty && !_tags.contains(v)) {
-                      setState(() {
-                        _tags = <String>[..._tags, v];
-                        _newTagController.clear();
-                      });
-                    }
-                  },
-                ),
+              UniBookButton(
+                key: const ValueKey<String>('edit_add_highlight_button'),
+                label: '+ Thêm',
+                expanded: false,
+                variant: UniBookButtonVariant.secondary,
+                onPressed: () {
+                  final v = _newTagController.text.trim();
+                  if (v.isNotEmpty && !_tags.contains(v)) {
+                    setState(() {
+                      _tags = <String>[..._tags, v];
+                      _newTagController.clear();
+                    });
+                  }
+                },
               ),
             ],
           ),
@@ -494,8 +492,8 @@ class _EditListingHideDeleteSheetState
                         ),
                         Text(
                           widget.item.hasActiveDeal
-                              ? 'Hủy lịch hẹn Campus Meetup/COD trước khi xóa (RB-05)'
-                              : 'Có thể khôi phục trong 30 ngày hoặc Undo 8s (RB-03)',
+                              ? 'Hủy lịch hẹn Campus Meetup/COD trước khi xóa'
+                              : 'Có thể khôi phục trong 30 ngày hoặc hoàn tác 8s',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: text.captionTimestamp.copyWith(

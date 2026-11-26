@@ -614,7 +614,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     _saveFallbackDraftToStore(isOffline: state.isOfflineOrTimeoutFallback);
     state = state.copyWith(
       isOfflineOrTimeoutFallback: false,
-      lastActionFeedback: 'Đã lưu vào Bản nháp trên máy (05-10).',
+      lastActionFeedback: 'Đã lưu vào Bản nháp trên máy.',
     );
   }
 

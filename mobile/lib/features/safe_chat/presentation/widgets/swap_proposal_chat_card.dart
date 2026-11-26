@@ -244,7 +244,7 @@ class SwapProposalChatCard extends StatelessWidget {
               ] else if (isAccepted) ...<Widget>[
                 UniBookButton(
                   key: ValueKey<String>('swap_accepted_meetup_${card.proposalId}'),
-                  label: 'Chọn điểm hẹn Campus Meetup (06-04)',
+                  label: 'Chọn điểm hẹn Campus Meetup',
                   leadingIcon: 'calendar_month',
                   height: UniBookSpacing.minTouchTarget,
                   onPressed: onOpenMeetupPicker,
@@ -252,8 +252,8 @@ class SwapProposalChatCard extends StatelessWidget {
               ] else if (isWithdrawn || isExpired || isRejected) ...<Widget>[
                 Text(
                   isRejected
-                      ? 'Đề xuất đã bị từ chối. Cả hai cuốn sách đã tự động mở lại trạng thái Đang mở bán (RB-05).'
-                      : 'Cả hai cuốn sách đã tự động mở lại trạng thái Đang mở bán (RB-05).',
+                      ? 'Đề xuất đã bị từ chối. Cả hai cuốn sách đã tự động mở lại trạng thái Đang mở bán.'
+                      : 'Cả hai cuốn sách đã tự động mở lại trạng thái Đang mở bán.',
                   style: text.captionTimestamp.copyWith(
                     color: tokens.textSecondary,
                   ),

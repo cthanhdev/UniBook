@@ -59,7 +59,7 @@ final IdCardSubmission _samplePendingSubmission = IdCardSubmission(
   submittedAt: DateTime(2026, 11, 24, 10, 15),
   expectedReviewBy: DateTime(2026, 11, 25, 10, 15),
   estimatedRemainingText: '~04:15',
-  maskedPreviewLabel: 'Đã che vùng số CMND/CCCD & ngày sinh (SEC-01)',
+  maskedPreviewLabel: 'Đã che vùng số CMND/CCCD & ngày sinh',
 );
 
 final IdCardSubmission _sampleRejectedSubmission = IdCardSubmission(
@@ -72,7 +72,7 @@ final IdCardSubmission _sampleRejectedSubmission = IdCardSubmission(
   submittedAt: DateTime(2026, 11, 24, 10, 15),
   expectedReviewBy: DateTime(2026, 11, 25, 10, 15),
   estimatedRemainingText: 'Cần chụp lại',
-  maskedPreviewLabel: 'Đã che vùng số CMND/CCCD & ngày sinh (SEC-01)',
+  maskedPreviewLabel: 'Đã che vùng số CMND/CCCD & ngày sinh',
   rejectionReason: 'Ảnh thẻ bị lóa sáng che mất dãy số MSSV 2210482',
   rejectionTips: const <String>[
     'Tắt đèn flash và chụp dưới ánh sáng tự nhiên tránh bóng lóa.',
@@ -262,7 +262,7 @@ void main() {
           find.byKey(const ValueKey<String>('id_card_preview_card')),
           findsOneWidget,
         );
-        expect(find.textContaining('SEC-01'), findsWidgets);
+        expect(find.textContaining('CMND/CCCD'), findsWidgets);
 
         await tester.enterText(
           find.descendant(

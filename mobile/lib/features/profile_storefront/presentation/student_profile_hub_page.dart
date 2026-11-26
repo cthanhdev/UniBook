@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
@@ -226,14 +227,16 @@ class StudentProfileHubPage extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 12),
-        UniBookButton(
-          key: const ValueKey<String>('home_open_dev_components_button'),
-          label: 'Mở UI Components Showcase',
-          variant: UniBookButtonVariant.outline,
-          leadingIcon: 'explore',
-          onPressed: onOpenDevComponents,
-        ),
+        if (kDebugMode) ...<Widget>[
+          const SizedBox(height: 12),
+          UniBookButton(
+            key: const ValueKey<String>('home_open_dev_components_button'),
+            label: 'Bộ thành phần giao diện (Dev)',
+            variant: UniBookButtonVariant.outline,
+            leadingIcon: 'explore',
+            onPressed: onOpenDevComponents,
+          ),
+        ],
       ],
     );
   }

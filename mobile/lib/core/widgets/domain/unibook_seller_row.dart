@@ -157,41 +157,39 @@ class UniBookSellerRow extends StatelessWidget {
   Widget _buildCompact(BuildContext context) {
     final tokens = context.uniTokens;
     final textTheme = context.uniText;
+    final useWrap = MediaQuery.textScalerOf(context).scale(1) > 1.35;
 
-    return Row(
+    final identity = Row(
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Expanded(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              _buildAvatar(context, size: 20),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  displayName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.captionTimestamp.copyWith(
-                    fontSize: 11,
-                    color: tokens.textPrimary,
-                  ),
-                ),
-              ),
-              if (isVerified) ...<Widget>[
-                const SizedBox(width: 3),
-                UniBookIcon(
-                  'check_circle',
-                  size: 12,
-                  color: tokens.mint.text,
-                  semanticsLabel: 'Đã xác minh sinh viên',
-                ),
-              ],
-            ],
+        _buildAvatar(context, size: 20),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.captionTimestamp.copyWith(
+              fontSize: 11,
+              color: tokens.textPrimary,
+            ),
           ),
         ),
-        if (rating != null) ...<Widget>[
-          const SizedBox(width: 6),
-          Text(
+        if (isVerified) ...<Widget>[
+          const SizedBox(width: 3),
+          UniBookIcon(
+            'check_circle',
+            size: 12,
+            color: tokens.mint.text,
+            semanticsLabel: 'Đã xác minh sinh viên',
+          ),
+        ],
+      ],
+    );
+
+    final ratingWidget = rating == null
+        ? null
+        : Text(
             '${rating!.toStringAsFixed(1)} ★',
             maxLines: 1,
             style: textTheme.captionTimestamp
@@ -201,7 +199,27 @@ class UniBookSellerRow extends StatelessWidget {
                   color: tokens.brandPrimary,
                 )
                 .tabularNums,
-          ),
+          );
+
+    if (useWrap) {
+      return Wrap(
+        spacing: 6,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        alignment: WrapAlignment.spaceBetween,
+        children: <Widget>[
+          identity,
+          ?ratingWidget,
+        ],
+      );
+    }
+
+    return Row(
+      children: <Widget>[
+        Expanded(child: identity),
+        if (ratingWidget != null) ...<Widget>[
+          const SizedBox(width: 6),
+          ratingWidget,
         ],
       ],
     );
@@ -262,7 +280,13 @@ class UniBookSellerRow extends StatelessWidget {
         ),
         if (effectiveTrailing != null) ...<Widget>[
           const SizedBox(width: 8),
-          effectiveTrailing,
+          Flexible(
+            fit: FlexFit.loose,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 148),
+              child: effectiveTrailing,
+            ),
+          ),
         ],
       ],
     );

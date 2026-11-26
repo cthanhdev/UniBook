@@ -421,7 +421,7 @@ class MockProfileStorefrontRepository implements ProfileStorefrontRepository {
         final target = _items[idx];
         if (target.hasActiveDeal) {
           throw const Conflict409Exception(
-            'Tin này đang có lịch hẹn Campus Meetup hoặc COD đang xử lý. Hãy hủy lịch hẹn trước khi xóa (RB-05).',
+            'Tin này đang có lịch hẹn Campus Meetup hoặc COD đang xử lý. Hãy hủy lịch hẹn trước khi xóa.',
           );
         }
         final trashed = target.copyWith(
@@ -566,7 +566,7 @@ class MockProfileStorefrontRepository implements ProfileStorefrontRepository {
           swapCount: 5,
           items: simulatePartialError ? const <StudentReviewItem>[] : _seedReviews,
           partialErrorMessage: simulatePartialError
-              ? 'Không thể tải danh sách nhận xét chi tiết lúc này (ST-07). Điểm sao tổng hợp vẫn chính xác.'
+              ? 'Không thể tải danh sách nhận xét chi tiết lúc này. Điểm sao tổng hợp vẫn chính xác.'
               : null,
         );
       },

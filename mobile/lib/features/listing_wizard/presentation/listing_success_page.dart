@@ -98,7 +98,7 @@ class _ListingSuccessPageState extends State<ListingSuccessPage>
             children: <Widget>[
               UniBookButton(
                 key: const ValueKey<String>('listing_success_view_post_button'),
-                label: 'Xem bài đăng của tôi',
+                label: 'Xem tin đăng giáo trình của tôi',
                 leadingIcon: 'menu_book',
                 onPressed: widget.onViewListing,
               ),

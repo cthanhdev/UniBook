@@ -505,7 +505,7 @@ class MockAuthRepository implements AuthRepository {
           expectedReviewBy: now.add(const Duration(hours: 24)),
           estimatedRemainingText: '~04:15',
           maskedPreviewLabel: photo.autoMaskApplied
-              ? 'Đã che vùng số CMND/CCCD & ngày sinh (SEC-01)'
+              ? 'Đã che vùng số CMND/CCCD & ngày sinh'
               : 'Chưa bật che vùng nhạy cảm',
         );
         _idCardSubmission = submission;

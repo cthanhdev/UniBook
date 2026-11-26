@@ -235,19 +235,22 @@ class MockSafeChatRepository implements SafeChatRepository {
   }) async {
     final env = readEnv();
     if (env.simulateOffline) {
+      final now = DateTime.now();
+      final hhMm =
+          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
       final queued = ChatMessageItem(
         messageId: 'q-$clientMessageId',
         clientMessageId: clientMessageId,
         threadId: threadId,
         senderIsMe: true,
         text: text,
-        timestampLabel: '14:02',
+        timestampLabel: hhMm,
         deliveryStatus: ChatMessageDeliveryStatus.queuedOffline,
         offlineQueuedReason: 'Mất kết nối mạng. Tin nhắn đã được lưu vào bộ đệm.',
       );
       _offlineQueue.enqueue(queued);
       throw const OfflineException(
-        'Mất kết nối mạng. Tin nhắn đã được lưu vào bộ đệm (06-08).',
+        'Mất kết nối mạng. Tin nhắn đã được lưu vào bộ đệm.',
       );
     }
 
@@ -376,7 +379,7 @@ class MockSafeChatRepository implements SafeChatRepository {
       () async {
         if (simulateConflict409) {
           throw const Conflict409Exception(
-            'Cuốn sách mục tiêu vừa được sinh viên khác chốt mua trước (RB-05). Hãy chọn cuốn thay thế.',
+            'Cuốn sách mục tiêu vừa được sinh viên khác chốt mua trước. Hãy chọn cuốn thay thế.',
           );
         }
         final proposal = SwapProposalCardData(

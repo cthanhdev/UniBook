@@ -230,7 +230,7 @@ class MeetupExceptionSheet extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Sách ${meetup.courseCode} tự động khôi phục trạng thái Đang mở bán (RB-05)',
+                            'Sách ${meetup.courseCode} tự động khôi phục trạng thái Đang mở bán.',
                             style: text.captionTimestamp.copyWith(
                               color: tokens.textSecondary,
                             ),

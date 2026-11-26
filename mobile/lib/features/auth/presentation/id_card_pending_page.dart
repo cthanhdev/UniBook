@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/core.dart';
@@ -342,7 +343,8 @@ class _IdCardPendingPageState extends State<IdCardPendingPage>
                 ],
               ),
             ),
-            if (widget.showMockReviewControls &&
+            if (kDebugMode &&
+                widget.showMockReviewControls &&
                 (widget.onMockApprove != null ||
                     widget.onMockRejectGlare != null)) ...<Widget>[
               const SizedBox(height: 12),
@@ -359,7 +361,7 @@ class _IdCardPendingPageState extends State<IdCardPendingPage>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     Text(
-                      'Mock QA (M-AUTH-06): Mô phỏng kết quả duyệt BQT',
+                      'Mô phỏng kết quả duyệt BQT',
                       style: text.badgeMetadata.copyWith(
                         color: tokens.sand.text,
                       ),
@@ -385,7 +387,7 @@ class _IdCardPendingPageState extends State<IdCardPendingPage>
                             key: const ValueKey<String>(
                               'id_card_mock_reject_button',
                             ),
-                            label: 'Mô phỏng: Ảnh lóa (02-11)',
+                            label: 'Mô phỏng: Ảnh lóa',
                             variant: UniBookButtonVariant.destructive,
                             expanded: false,
                             height: UniBookSpacing.minTouchTarget,

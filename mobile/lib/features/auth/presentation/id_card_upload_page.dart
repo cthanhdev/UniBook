@@ -734,7 +734,7 @@ class _PrivacyMaskToggleRow extends StatelessWidget {
     return UniBookCheckboxTile(
       key: const ValueKey<String>('id_card_privacy_mask_checkbox'),
       value: enabled,
-      label: 'Tự động che số CMND/CCCD & ngày sinh (SEC-01)',
+      label: 'Tự động che số CMND/CCCD & ngày sinh',
       subtitle: 'Khuyến nghị bật — BQT chỉ cần thấy họ tên, trường và MSSV.',
       onChanged: (_) => onToggle(),
     );

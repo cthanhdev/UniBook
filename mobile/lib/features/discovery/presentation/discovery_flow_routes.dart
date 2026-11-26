@@ -101,7 +101,7 @@ class CampusSelectorSheet extends StatelessWidget {
                           ),
                           if (campus.isNewLaunchEmpty)
                             Text(
-                              'Mô phỏng trường vừa mở cổng (03-06)',
+                              'Chế độ trường vừa mở cổng (chưa có tin đăng)',
                               style: text.captionTimestamp.copyWith(
                                 color: tokens.peach.text,
                               ),

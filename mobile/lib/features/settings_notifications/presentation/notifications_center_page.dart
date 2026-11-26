@@ -322,12 +322,15 @@ class _NotificationsCenterPageState extends State<NotificationsCenterPage> {
                       ),
                       if (!item.isRead) ...<Widget>[
                         const SizedBox(width: 6),
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: tokens.brandPrimary,
-                            shape: BoxShape.circle,
+                        Semantics(
+                          label: 'Thông báo chưa đọc',
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: tokens.brandPrimary,
+                              shape: BoxShape.circle,
+                            ),
                           ),
                         ),
                       ],

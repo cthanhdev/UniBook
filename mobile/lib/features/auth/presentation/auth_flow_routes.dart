@@ -406,7 +406,7 @@ class IdCardPendingHost extends ConsumerWidget {
           submittedAt: DateTime.now(),
           expectedReviewBy: DateTime.now().add(const Duration(hours: 24)),
           estimatedRemainingText: '~04:15',
-          maskedPreviewLabel: 'Đã che vùng số CMND/CCCD & ngày sinh (SEC-01)',
+          maskedPreviewLabel: 'Đã che vùng số CMND/CCCD & ngày sinh',
         );
 
     Future<void> enterReadOnly() async {
@@ -490,7 +490,7 @@ class IdCardRejectedHost extends ConsumerWidget {
           submittedAt: DateTime.now(),
           expectedReviewBy: DateTime.now().add(const Duration(hours: 24)),
           estimatedRemainingText: 'Cần chụp lại',
-          maskedPreviewLabel: 'Đã che vùng số CMND/CCCD & ngày sinh (SEC-01)',
+          maskedPreviewLabel: 'Đã che vùng số CMND/CCCD & ngày sinh',
           rejectionReason:
               'Ảnh thẻ bị lóa sáng che mất dãy số MSSV $mssvValue',
           rejectionTips: <String>[

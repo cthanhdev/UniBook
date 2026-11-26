@@ -721,11 +721,15 @@ class _InlineCompactButton extends StatelessWidget {
                   ),
                   const SizedBox(width: 5),
                 ],
-                Text(
-                  label,
-                  style: text.badgeMetadata.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: foregroundColor,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.badgeMetadata.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: foregroundColor,
+                    ),
                   ),
                 ),
               ],

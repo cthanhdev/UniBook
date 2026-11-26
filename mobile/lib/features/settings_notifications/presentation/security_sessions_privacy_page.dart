@@ -181,16 +181,22 @@ class _SecuritySessionsPrivacyPageState
                       ),
                       const SizedBox(width: 8),
                       if (s.isCurrentDevice)
-                        UniBookBadge.verifiedStudent('Đang hoạt động')
+                        Flexible(
+                          child: UniBookBadge.verifiedStudent('Đang hoạt động'),
+                        )
                       else
-                        SizedBox(
-                          width: 96,
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: 96,
+                            maxWidth: 150,
+                          ),
                           child: UniBookButton(
                             key: ValueKey<String>(
                               'revoke_session_${s.sessionId}',
                             ),
                             label: 'Đăng xuất',
                             variant: UniBookButtonVariant.outline,
+                            expanded: false,
                             height: UniBookSpacing.minTouchTarget,
                             onPressed: () => widget.onRevokeSession(s.sessionId),
                           ),

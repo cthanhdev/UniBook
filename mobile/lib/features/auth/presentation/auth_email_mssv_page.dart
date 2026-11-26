@@ -337,13 +337,20 @@ class _AuthEmailMssvPageState extends State<AuthEmailMssvPage> {
                     children: <Widget>[
                       // Field 1: University selector
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
-                          Text(
-                            'Trường đại học',
-                            style: text.badgeMetadata,
+                          Expanded(
+                            child: Text(
+                              'Trường đại học',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.badgeMetadata,
+                            ),
                           ),
-                          UniBookBadge.verifiedStudent('Đã hỗ trợ'),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            fit: FlexFit.loose,
+                            child: UniBookBadge.verifiedStudent('Đã hỗ trợ'),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 6),

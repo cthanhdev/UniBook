@@ -497,21 +497,19 @@ class _BookTransparentBody extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           // Course Code + Condition + Timestamp row.
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               UniBookBadge.courseCode(detail.courseCode),
-              const SizedBox(width: 8),
               UniBookBadge.condition(detail.conditionPercent),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  detail.postedAgoLabel,
-                  textAlign: TextAlign.end,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.captionTimestamp.copyWith(
-                    color: tokens.textMuted,
-                  ),
+              Text(
+                detail.postedAgoLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.captionTimestamp.copyWith(
+                  color: tokens.textMuted,
                 ),
               ),
             ],
@@ -606,33 +604,38 @@ class _BookTransparentBody extends StatelessWidget {
                           style: text.cardTitle.copyWith(fontSize: 13),
                         ),
                       ),
-                      UniBookSpringPressable(
-                        key: const ValueKey<String>(
-                          'book_detail_inspect_pages_link',
-                        ),
-                        onTap: () => onInspectPage(
-                          pages.indexWhere((p) => !p.isCover) >= 0
-                              ? pages.indexWhere((p) => !p.isCover)
-                              : 0,
-                        ),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minWidth: UniBookSpacing.minTouchTarget,
-                            minHeight: UniBookSpacing.minTouchTarget,
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: UniBookSpringPressable(
+                          key: const ValueKey<String>(
+                            'book_detail_inspect_pages_link',
                           ),
-                          child: Center(
-                            widthFactor: 1,
-                            heightFactor: 1,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 6,
-                              ),
-                              child: Text(
-                                'Soi trang 1.5× →',
-                                style: text.badgeMetadata.copyWith(
-                                  color: tokens.brandPrimary,
-                                  fontWeight: FontWeight.w700,
+                          onTap: () => onInspectPage(
+                            pages.indexWhere((p) => !p.isCover) >= 0
+                                ? pages.indexWhere((p) => !p.isCover)
+                                : 0,
+                          ),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: UniBookSpacing.minTouchTarget,
+                              minHeight: UniBookSpacing.minTouchTarget,
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 6,
+                                ),
+                                child: Text(
+                                  'Soi trang 1.5× →',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.badgeMetadata.copyWith(
+                                    color: tokens.brandPrimary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ),
@@ -819,13 +822,17 @@ class _BookTransparentBody extends StatelessWidget {
                                     : tokens.brandPrimary,
                               ),
                               const SizedBox(width: 5),
-                              Text(
-                                spot,
-                                style: text.badgeMetadata.copyWith(
-                                  fontSize: 11.5,
-                                  color: isCod
-                                      ? tokens.textSecondary
-                                      : tokens.textPrimary,
+                              Flexible(
+                                child: Text(
+                                  spot,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.badgeMetadata.copyWith(
+                                    fontSize: 11.5,
+                                    color: isCod
+                                        ? tokens.textSecondary
+                                        : tokens.textPrimary,
+                                  ),
                                 ),
                               ),
                             ],
@@ -875,7 +882,7 @@ class _HeroBookShowcase extends StatelessWidget {
           key: const ValueKey<String>('book_detail_hero_preview'),
           onTap: onInspectTap,
           child: Container(
-            height: 204,
+            constraints: const BoxConstraints(minHeight: 204),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -936,11 +943,15 @@ class _HeroBookShowcase extends StatelessWidget {
                                   color: tokens.sand.text,
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  'Soi 1.5×',
-                                  style: text.captionTimestamp.copyWith(
-                                    color: tokens.sand.text,
-                                    fontWeight: FontWeight.w700,
+                                Flexible(
+                                  child: Text(
+                                    'Soi 1.5×',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.captionTimestamp.copyWith(
+                                      color: tokens.sand.text,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1095,10 +1106,10 @@ class _MiniHighlightedPagePreview extends StatelessWidget {
             ),
             child: Text(
               page.highlightNotePeach,
-              maxLines: 3,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: text.captionTimestamp.copyWith(
-                fontSize: 9.5,
+                fontSize: 11,
                 color: tokens.peach.text,
               ),
             ),
@@ -1108,7 +1119,7 @@ class _MiniHighlightedPagePreview extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: text.captionTimestamp.copyWith(
-              fontSize: 9.5,
+              fontSize: 11,
               color: tokens.sand.text,
               fontWeight: FontWeight.w700,
             ),

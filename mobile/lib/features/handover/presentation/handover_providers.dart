@@ -286,7 +286,7 @@ class HandoverController extends Notifier<HandoverThreadState> {
       state = state.copyWith(
         activeMeetup: updated,
         feedbackMessage:
-            'Đã ghi nhận vắng mặt (sau $waited phút) & mở bán lại sách ${meetup.courseCode} (RB-05).',
+            'Đã ghi nhận vắng mặt (sau $waited phút) & mở bán lại sách ${meetup.courseCode}.',
       );
       return true;
     } on AppApiException catch (e) {
@@ -347,7 +347,7 @@ class HandoverController extends Notifier<HandoverThreadState> {
       state = state.copyWith(
         activeCodOrder: cancelled,
         feedbackMessage:
-            'Đã hủy yêu cầu COD miễn phí 100% trước khi shipper lấy hàng (RB-08).',
+            'Đã hủy yêu cầu COD miễn phí 100% trước khi shipper lấy hàng.',
       );
     } on AppApiException catch (e) {
       if (!ref.mounted) return;

@@ -453,7 +453,9 @@ class UniBookBookCover extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.all(12),
-          child: Column(
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.35,
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
@@ -566,6 +568,7 @@ class UniBookBookCover extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           ),
         ),
         if (topTrailing != null)
