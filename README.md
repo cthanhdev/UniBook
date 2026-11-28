@@ -1,155 +1,436 @@
-# UniBook UI Design Kit — 76 Màn hình Độc lập (Light & Dark • `390 × 844 px`)
+<!-- Improved compatibility of back to top link: See: https://github.com/othneildrew/Best-README-Template/pull/73 -->
+<a id="readme-top"></a>
 
-Bộ thư viện UI tách độc lập từ Google Stitch Project [`13414493714440656526`](https://stitch.google.com/projects/13414493714440656526) (**UniBook Mobile Design System** — Hệ thống **Academic Cloud & Ink** cho Light Mode và **Midnight Academic Ink & Slate** cho Dark Mode, font **Plus Jakarta Sans**, bộ icon **Material Symbols Outlined**).
+<!-- PROJECT SHIELDS -->
+<div align="center">
 
-## Hướng dẫn sử dụng để thiết kế UI & Import Figma
-1. **Duyệt toàn bộ giao diện trực quan (Sáng / Tối / So sánh 2-up):** Mở trực tiếp file [`index.html`](./assets/index.html) bằng Chrome / Edge / Live Server để chuyển đổi chế độ **Sáng / Tối / So sánh (2-up)** trên header, xem lưới thu nhỏ toàn bộ 76 màn hình (76 Light `*.html` + 76 Dark `*-dark.html` = **152 file HTML**), lọc theo phân hệ hoặc trạng thái (`Core`, `Modal`, `Success`, `Loading`, `Skeleton`, `Empty`, `Error`, `Safety`, `Offline`), đổi tỷ lệ phóng (`55% / 70% / 100%`) và sao chép nhanh đường dẫn.
-2. **Xem riêng từng màn hình / Đưa vào Figma (`html.to.design`):** Mở bất kỳ file `.html` (Light) hoặc `*-dark.html` (Dark) nào trong `assets/screens/light/<phân hệ>/` hoặc `assets/screens/dark/<phân hệ>/`. Thêm tham số `?embed=1` vào cuối URL (ví dụ `assets/screens/light/03-discovery-recommendations/01-home-explore-feed.html?embed=1` hoặc `assets/screens/dark/03-discovery-recommendations/01-home-explore-feed-dark.html?embed=1`) để loại bỏ nền ngoài và bóng đổ khung, xuất đúng kích thước sát viền **`390 × 844 px`** giúp import thẳng vào Figma chuẩn frame iOS.
-3. **Quy chuẩn Design Tokens, SVG Icons & Poster tổng hợp:** Xem [`DESIGN-SYSTEM.md`](./assets/docs/DESIGN-SYSTEM.md), vector logo Light [`unibook-logo.svg`](./assets/brand/unibook-logo.svg), vector logo Dark [`unibook-logo-dark.svg`](./assets/brand/unibook-logo-dark.svg), bản PNG [`unibook-logo.png`](./assets/brand/unibook-logo.png), thư viện **144 SVG Icons** chuẩn Apple HIG (`138` UI + `6` Semantic) tại [`assets/icons/index.html`](./assets/icons/index.html), và ảnh tổng hợp [`unibook-ui-showcase.png`](./assets/unibook-ui-showcase.png) (`3840 × 8475 px`, `76` cặp Sáng/Tối = `152` màn hình).
+[![Contributors][contributors-shield]][contributors-url]
+[![Forks][forks-shield]][forks-url]
+[![Stargazers][stars-shield]][stars-url]
+[![Issues][issues-shield]][issues-url]
+[![MIT License][license-shield]][license-url]
 
-> **Quy ước file Dark Mode:** Mỗi file `*.html` trong danh mục 76 màn hình dưới đây đều có bản Dark Mode đối xứng nằm tại `assets/screens/dark/<cùng phân hệ>/` mang hậu tố `-dark.html` (ví dụ `01-animated-brand-splash-dark.html`).
+[![Flutter][flutter-status-shield]][Flutter-url]
+[![UI Screens][screens-shield]](assets/docs/README.md)
+[![Tests][tests-shield]](#usage)
 
-> **Ghi chú lọc trùng & mở rộng Anti-Stuck/Rollback:** Từ 18 board chuẩn nền tảng (66 màn hình ban đầu, đã loại 4 PNG asset rời và 4 board V1 trùng lặp `3dcc82a2`, `4ef73ebb`, `c290c2f1`, `b70ac24f`), bộ thư viện được bổ sung thêm **10 màn hình Anti-Stuck & Rollback** (`02-12`, `02-13`, `04-07`, `05-11`, `06-13`..`06-16`, `08-05`, `08-06`), nâng tổng số lên **76 màn hình độc lập** (76 Light + 76 Dark = **152 file HTML**).
+</div>
 
-## Cấu trúc thư mục `assets/`
+<!-- PROJECT LOGO -->
+<br />
+<div align="center">
+  <a href="https://github.com/cthanhdev/UniBook">
+    <img src="assets/brand/unibook-logo.png" alt="UniBook Logo" width="96" height="96">
+  </a>
+
+  <h3 align="center">UniBook — Campus Exchange</h3>
+
+  <p align="center">
+    A student-verified university textbook exchange platform for buying, 1–1 swapping, and gifting textbooks with full condition transparency, next-semester course matching, and real-time anti-scam protection.
+    <br />
+    <a href="assets/docs/README.md"><strong>Explore the UI Catalog &amp; Docs »</strong></a>
+    <br />
+    <br />
+    <a href="assets/index.html">View UI Gallery</a>
+    &middot;
+    <a href="assets/docs/DESIGN-SYSTEM.md">Design System v2.0</a>
+    &middot;
+    <a href="https://github.com/cthanhdev/UniBook/issues/new?labels=bug">Report Bug</a>
+    &middot;
+    <a href="https://github.com/cthanhdev/UniBook/issues/new?labels=enhancement">Request Feature</a>
+  </p>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<details>
+  <summary>Table of Contents</summary>
+  <ol>
+    <li>
+      <a href="#about-the-project">About The Project</a>
+      <ul>
+        <li><a href="#project-status">Project Status</a></li>
+        <li><a href="#core-features">Core Features</a></li>
+        <li><a href="#anti-stuck--3-tier-rollback-ux">Anti-Stuck &amp; 3-Tier Rollback UX</a></li>
+        <li><a href="#system-architecture">System Architecture</a></li>
+        <li><a href="#repository-structure">Repository Structure</a></li>
+        <li><a href="#built-with">Built With</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#getting-started">Getting Started</a>
+      <ul>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#installation">Installation</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#usage">Usage</a>
+      <ul>
+        <li><a href="#running-the-flutter-mobile-app">Running the Flutter Mobile App</a></li>
+        <li><a href="#exploring-the-76-screen-ui-design-kit">Exploring the 76-Screen UI Design Kit</a></li>
+        <li><a href="#running-static-analysis--test-suite">Running Static Analysis &amp; Test Suite</a></li>
+      </ul>
+    </li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#contributing">Contributing</a></li>
+    <li><a href="#license">License</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#acknowledgments">Acknowledgments</a></li>
+  </ol>
+</details>
+
+<!-- ABOUT THE PROJECT -->
+## About The Project
+
+[![UniBook UI Showcase — 76 Light & Dark Screen Pairs][product-screenshot]](assets/unibook-ui-showcase.png)
+
+Buying and reselling university textbooks through generic social groups often leaves students dealing with unverified accounts, vague book condition claims ("99% new" with heavily marked pages), mismatched course editions, and upfront deposit scams.
+
+**UniBook Campus Exchange** solves these problems with a campus-scoped, student-verified mobile marketplace:
+
+* **Verified Campus Trust**: Students authenticate with their university `.edu.vn` email + Student ID (MSSV) + 6-digit OTP, or via a fallback front-of-Student-ID-card upload with automated sensitive PII masking and 24-hour review.
+* **Radical Textbook Transparency**: Every **Textbook Listing** requires an official **Course Code** (e.g., `CO2003`, `MT1005`), quantitative **Condition Percentage** (`tabular-nums`), real photos, a dark anti-glare **Highlight Page Inspector** (`1.5×`–`2.5×` zoom), and clear **Bundled Freebie** badges (printed slides, exam review sheets, flashcards).
+* **Zero Cold Start**: Immediately after verification, students pick their upcoming semester's **Course Codes** to unlock **Next-Semester Auto-Match** recommendations instead of browsing a generic feed.
+* **Safe Handover & Anti-Scam Guardrail**: Built-in **Safe Chat** pins the active textbook at the top, detects bank account numbers and VietQR deposit demands in real time (Elevation Level 3 alert + instant report/block), and supports **Campus Meetup** at safe campus landmarks (`2 km` radius) or **Co-Inspection COD** (`0đ` upfront deposit, mandatory open-box inspection before payment).
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+### Project Status
+
+| Workstream | Status | Details |
+| :--- | :---: | :--- |
+| **UI Design Kit & Design System v2.0** | `Completed` | **76 independent screens** (`76` Light + `76` Dark = **152 HTML files**, `390 × 844 px`), **144 Apple-HIG SVG icons** (`138` UI + `6` Semantic), interactive Light/Dark/2-up gallery (`assets/index.html`), and full poster showcase. |
+| **Flutter Mobile App (`mobile/`)** | `Completed (Mock-Ready)` | **76/76 screens** implemented across 10 production feature modules + `47/47` Mock API contracts (`M-APP-01`..`M-SETT-05`) behind clean Riverpod repository interfaces, Apple-Spring motion system, 5-Wave UX/A11y audit remediation, **`0` analyzer issues**, and **`180/180` tests passing**. |
+| **Production Backend (`backend/`)** | `Planned (Spec Ready)` | Architecture finalized (**4-Block Docker Stack**: Cloudflare Pingora + Spring Boot Modular Monolith `x2+` replicas + PostgreSQL 16+ + internal Python OpenCV/EasyOCR) with an 8-phase implementation roadmap ready to start at Phase 0. |
+
+### Core Features
+
+1. **Identity Verification & Access Control (`01`–`02`)**: `.edu.vn` + MSSV OTP verification (`5m` TTL, `15:00` lockout after 5 failed attempts), fallback Student ID card upload with PII redaction, read-only preview mode with draft-preserving `403` action gates, and in-place `401` re-authentication.
+2. **Campus Discovery & Next-Semester Auto-Match (`03`)**: Campus-scoped home feed (`CS1`/`CS2`), advanced filter bottom sheet with live confirm-by-preview counts, **Next-Semester Auto-Match** grouped by **Course Code**, offline cache differentiation, and one-tap restock alerts.
+3. **Transparent Textbook Detail & Highlight Page Inspector (`04`)**: Quantitative **Condition Percentage**, interactive dark-canvas **Highlight Page Inspector** (`1.0×` / `1.5×` / `2.5×` zoom with `Hero` transition), **Bundled Freebie** details, saved favorites with two-way optimistic sync, and sold/`404` same-course alternatives.
+4. **2-Step Listing Wizard, 1–1 Textbook Swap & Storefront (`05`, `07`)**: Guided 2-step posting for **Sell**, **1–1 Textbook Swap** (with dynamic `±` price delta), or **Freebie (`0đ`)**, course price guides, `15s` upload timeout offline draft recovery, 4-tab storefront (**Active / Drafts / Sold & Swapped / 30-Day Trash**), and seller reputation profiles (`4.9★`).
+5. **Safe Chat, Anti-Scam Guardrail & Handover (`06`)**: Book-pinned Safe Chat with offline retry queue, real-time **Anti-Scam Guardrail** blocking bank account/QR deposit requests, two-way **1–1 Textbook Swap** cards (`24h` auto-expire), **Campus Meetup** scheduling (reschedule, cancel, delay ping, `20m`-gated No-show), and **Co-Inspection COD** (`0đ` deposit, `0đ` reject-return with photo evidence) + two-way transaction ratings.
+6. **Safety Center, Notifications & Privacy (`08`)**: Unread-filtered Notification Center, immutable Activity Log (Audit Trail), `2h` SLA violation reporting & two-way account blocking, remote device session revocation, personal data export, and 14-day grace-period account deletion.
+
+### Anti-Stuck & 3-Tier Rollback UX
+
+Every flow in UniBook follows a **Zero Dead-End** and **3-Tier Risk & Rollback** discipline:
+
+| Risk Tier | Safeguard Mechanism | Examples in UniBook |
+| :---: | :--- | :--- |
+| **Tier 1 (Low Risk)** | **Optimistic UI (`< 100ms`) + `8s` Undo Snackbar** (auto-rollback on API error) | Toggling favorites, temporarily hiding a listing, adding/removing next-semester courses, switching campus (`CS1`/`CS2`), clearing filters, marking all notifications read. |
+| **Tier 2 (Medium Risk)** | **30-Day Soft-Delete Trash & Automatic State Rollback** | Deleting a listing moves it to 30-day Trash (blocked with `409` if an active handover exists); cancelling a Swap, Campus Meetup, or pre-pickup COD automatically restores listing status to `ACTIVE`; 1-tap reopen from Sold. |
+| **Tier 3 (High / Irreversible)** | **Friction Confirmation Modal (no playful bounce, explicit checklist/typed input)** | Confirming final book handover/payment (3-item checklist), rejecting Co-Inspection COD with evidence photos, permanently deleting a trashed listing (type **Course Code**), requesting account deletion (type MSSV + `14`-day grace window). |
+
+### System Architecture
+
+UniBook uses an **Android-First, Portable Flutter client** (zero Android hardcoding — dynamic `SafeArea`/`MediaQuery`, `48 × 48 dp` touch targets, `PopScope` predictive back, OS adapters isolated in the data layer) paired with a planned **4-Block Docker Backend** designed for multi-replica scale without Redis or MinIO:
+
+```mermaid
+flowchart TD
+    Mobile["Flutter Mobile Client (Implemented — mobile/)\nAndroid-First Portable • Light & Dark Design System v2.0\nRiverpod • go_router • flutter_svg • Apple-Spring Motion\n47/47 Mock Contracts (Switchable via useMockApi = false)"]
+    AdminWeb["Lightweight Web Admin UI (Planned)\nBQT Moderation Console (/admin/**)"]
+
+    subgraph Docker["Target Production Backend — 4 Core Docker Blocks (Planned)"]
+        Pingora["1. Cloudflare Pingora (Rust Edge Gateway)\nReverse Proxy • Round-Robin/P2C Load Balancer + Health Check\n/ws Upgrade • pingora-limits Rate Limit • 15s Timeout • TLS"]
+
+        subgraph SpringPool["2. Spring Boot 3.4+ Modular Monolith (Java 21 LTS, Gradle, Flyway)"]
+            S1["spring-api-1\n8 Domain Modules • STOMP • Signed Media • Admin UI"]
+            S2["spring-api-2\n8 Domain Modules • STOMP • Signed Media • Admin UI"]
+        end
+
+        PG[("3. PostgreSQL 16+\nACID Primary DB • pg_trgm/unaccent\nOTP/Lockout • Device Sessions • Idempotency\nLISTEN/NOTIFY Relay • ocr_jobs (SKIP LOCKED)")]
+
+        OCR["4. Python CV/OCR (Internal-Only)\nFastAPI + Worker • OpenCV (Blur/Glare/PII Mask/VietQR)\n+ EasyOCR (vi + en) • CPU Default / Optional CUDA"]
+
+        Vol[("Shared Docker Volume (unibook_media)\npublic/listings • private/id-cards, safety & chat")]
+    end
+
+    Mobile <-->|"HTTPS REST + STOMP /ws + Signed PUT"| Pingora
+    AdminWeb <--> Pingora
+    Pingora <--> S1
+    Pingora <--> S2
+    S1 <--> PG
+    S2 <--> PG
+    S1 <--> Vol
+    S2 <--> Vol
+    S1 -->|"Sync HTTP (ID Precheck & Chat Anti-Scam Gate)"| OCR
+    S2 -->|"Sync HTTP (ID Precheck & Chat Anti-Scam Gate)"| OCR
+    OCR <-->|"Async Queue (SKIP LOCKED + LISTEN/NOTIFY)"| PG
+    OCR <--> Vol
+```
+
+### Repository Structure
 
 ```text
-assets/
-├── index.html                 # Gallery Sáng / Tối / So sánh (2-up) — 76 màn hình
-├── unibook-ui-showcase.png    # Poster tổng hợp 76 cặp Light/Dark = 152 màn hình (3840 × 8475 px)
-├── brand/                     # unibook-logo.svg, unibook-logo-dark.svg, unibook-logo.png
-├── docs/                      # DESIGN-SYSTEM.md, README.md
-├── icons/                     # 138 UI icons (svg/) + 6 semantic icons (semantic/), manifest.json, index.html
-└── screens/
-    ├── light/                 # 76 màn hình Light (*.html)
-    │   ├── 01-splash-onboarding/ … 08-notifications-settings-reviews/
-    └── dark/                  # 76 màn hình Dark (*-dark.html), cùng 8 phân hệ
-        ├── 01-splash-onboarding/ … 08-notifications-settings-reviews/
+UniBook/
+├── assets/                          # UI Design Kit v2.0 (100% Offline-Ready)
+│   ├── index.html                   # Interactive gallery (Light / Dark / 2-up comparison)
+│   ├── unibook-ui-showcase.png      # Full poster of 76 Light/Dark pairs (3840 × 8475 px)
+│   ├── brand/                       # Master vector logos (Light & Dark SVG + PNG)
+│   ├── docs/                        # Public DESIGN-SYSTEM.md & 76-screen README.md catalog
+│   ├── icons/                       # 138 UI SVG icons + 6 Semantic SVG icons + gallery & manifest
+│   └── screens/
+│       ├── light/                   # 76 Light Mode screens across 8 modules (01-* .. 08-*)
+│       └── dark/                    # 76 Dark Mode screens (100% DOM & content parity)
+├── mobile/                          # Flutter Mobile Application (Implemented — 76/76 screens)
+│   ├── assets/                      # Self-contained SVG brand/icons + offline Plus Jakarta Sans TTF
+│   ├── lib/
+│   │   ├── app.dart                 # GoRouter & global theme/motion/blur Riverpod providers
+│   │   ├── core/                    # Design tokens, Apple-Spring motion, shared widgets, Mock Harness
+│   │   └── features/                # 10 production modules (splash, auth, discovery, book_detail,
+│   │                                # listing_wizard, profile_storefront, safe_chat, handover,
+│   │                                # safety, settings_notifications) + debug-only dev/
+│   └── test/                        # 15 test suites (180 passing unit, widget, flow & a11y tests)
+└── backend/                         # (Planned — Phase 0..7) 4-Block Docker Backend Monorepo
+                                     # gateway-pingora/ • api-spring/ • ocr-python/ • docker-compose.yml
 ```
----
 
-## Danh mục 76 màn hình theo 8 phân hệ
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-### 01. Brand Splash & Onboarding (`01-splash-onboarding/` — 5 màn hình)
-Màn hình khởi chạy thương hiệu có hiệu ứng (Animated Splash) và chuỗi giới thiệu 3 bước (Onboarding Carousel).
+### Built With
 
-| STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | [`01-animated-brand-splash.html`](./assets/screens/light/01-splash-onboarding/01-animated-brand-splash.html) | Màn hình Khởi động Thương hiệu (Animated Splash) | `Core` | Khởi chạy app -> Wordmark trượt lên + Logo rơi nảy đàn hồi (hỗ trợ phát lại) |
-| 2 | [`02-brand-splash-launch.html`](./assets/screens/light/01-splash-onboarding/02-brand-splash-launch.html) | Splash Khởi chạy & Khẩu hiệu Campus | `Core` | Màn hình chờ nhận diện thương hiệu UniBook • Campus Exchange |
-| 3 | [`03-onboarding-1-transparency.html`](./assets/screens/light/01-splash-onboarding/03-onboarding-1-transparency.html) | Onboarding 1/3: Xem rõ trang đánh dấu & đồ tặng kèm | `Core` | Giới thiệu tính năng minh bạch độ mới, trang highlight và quà tặng kèm |
-| 4 | [`04-onboarding-2-next-sem-safety.html`](./assets/screens/light/01-splash-onboarding/04-onboarding-2-next-sem-safety.html) | Onboarding 2/3: Gợi ý sách kỳ tới & Giao dịch an toàn | `Core` | Giới thiệu gợi ý sách theo môn học kỳ sau & cơ chế hẹn gặp / COD không cọc |
-| 5 | [`05-onboarding-3-campus-verify.html`](./assets/screens/light/01-splash-onboarding/05-onboarding-3-campus-verify.html) | Onboarding 3/3: Sẵn sàng kết nối & Cấp quyền | `Core` | Xin quyền thông báo gợi ý sách kỳ mới & điều hướng sang Xác minh sinh viên |
+**Implemented (Mobile Client & UI Design Kit)**
 
-### 02. Onboarding & Xác minh Sinh viên (`02-auth-student-verification/` — 13 màn hình)
-Chào mừng, đăng ký email .edu.vn / MSSV, OTP, dự phòng chụp Thẻ SV, đăng nhập lại, ngoại tuyến, khôi phục phiên/khóa OTP & cổng quyền `403`.
+* [![Flutter][Flutter-badge]][Flutter-url]
+* [![Dart][Dart-badge]][Dart-url]
+* [![Riverpod][Riverpod-badge]][Riverpod-url]
+* [![GoRouter][GoRouter-badge]][GoRouter-url]
+* [![HTML5][HTML5-badge]][HTML5-url]
+* [![TailwindCSS][Tailwind-badge]][Tailwind-url]
 
-| STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | [`01-welcome-campus-pitch.html`](./assets/screens/light/02-auth-student-verification/01-welcome-campus-pitch.html) | Chào mừng & Giới thiệu Campus | `Core` | Bấm "Xác minh sinh viên ngay" hoặc "Đã có tài khoản? Đăng nhập" |
-| 2 | [`02-email-mssv-input.html`](./assets/screens/light/02-auth-student-verification/02-email-mssv-input.html) | Nhập Email Trường (.edu.vn) & MSSV | `Core` | Chọn trường, nhập email .edu.vn + MSSV -> Gửi OTP hoặc chụp Thẻ SV |
-| 3 | [`03-otp-verification.html`](./assets/screens/light/02-auth-student-verification/03-otp-verification.html) | Nhập mã xác minh OTP 6 chữ số | `Core` | Nhập 6 chữ số OTP kèm đếm ngược -> Hoàn tất xác minh sinh viên |
-| 4 | [`04-verified-select-courses.html`](./assets/screens/light/02-auth-student-verification/04-verified-select-courses.html) | Xác minh thành công & Chọn môn Kỳ 2 | `Success` | Chọn các môn học Kỳ 2 (2026–2027) để kích hoạt Auto-Match giáo trình |
-| 5 | [`05-email-validation-error.html`](./assets/screens/light/02-auth-student-verification/05-email-validation-error.html) | Lỗi định dạng Email không phải .edu.vn | `Error` | Nhập email ngoài trường -> Báo lỗi nhẹ & gợi ý chuyển sang chụp Thẻ SV |
-| 6 | [`06-student-id-card-upload.html`](./assets/screens/light/02-auth-student-verification/06-student-id-card-upload.html) | Tải ảnh mặt trước Thẻ sinh viên (Dự phòng) | `Modal` | Chụp mặt trước thẻ sinh viên, tự động che thông tin nhạy cảm -> Duyệt 24h |
-| 7 | [`07-auth-offline-draft.html`](./assets/screens/light/02-auth-student-verification/07-auth-offline-draft.html) | Xác minh khi Ngoại tuyến (Lưu tạm an toàn) | `Offline` | Mất mạng khi nhập email/MSSV -> Lưu bản nháp trên máy & nút Thử lại |
-| 8 | [`08-returning-student-signin.html`](./assets/screens/light/02-auth-student-verification/08-returning-student-signin.html) | Đăng nhập tài khoản sinh viên cũ | `Core` | Chọn trường, nhập email .edu.vn & MSSV để nhận OTP đăng nhập lại |
-| 9 | [`09-otp-error-expired.html`](./assets/screens/light/02-auth-student-verification/09-otp-error-expired.html) | Lỗi mã OTP không đúng / hết hạn | `Error` | OTP sai hoặc quá hạn 5 phút -> Hướng dẫn kiểm tra thư rác & gửi lại mã |
-| 10 | [`10-id-card-pending-24h.html`](./assets/screens/light/02-auth-student-verification/10-id-card-pending-24h.html) | Đang xét duyệt Thẻ sinh viên (24h — chỉ đọc) | `Loading` | Timeline xét duyệt 24h & chế độ xem trước giáo trình (chỉ đọc) |
-| 11 | [`11-id-card-rejected-retry.html`](./assets/screens/light/02-auth-student-verification/11-id-card-rejected-retry.html) | Ảnh Thẻ sinh viên bị từ chối (Chụp lại) | `Error` | Ảnh lóa sáng mất MSSV -> 3 mẹo chụp rõ hoặc chuyển sang email .edu.vn |
-| 12 | [`12-session-expired-reauth-lockout.html`](./assets/screens/light/02-auth-student-verification/12-session-expired-reauth-lockout.html) | Hết hạn Phiên & Khóa tạm OTP (Bảo toàn bản nháp) | `Error` | Phiên hết hạn (401) / sai OTP quá ngưỡng -> Đếm ngược khóa tạm `tabular-nums`, giữ ngữ cảnh & lối thoát tái xác thực / chụp Thẻ SV |
-| 13 | [`13-unverified-action-gate-403-sheet.html`](./assets/screens/light/02-auth-student-verification/13-unverified-action-gate-403-sheet.html) | Cổng Kiểm soát Quyền Sinh viên chưa Xác minh (403) | `Modal` | Chạm hành động cần Verified Student khi đang chỉ đọc -> Bottom Sheet 403 giải thích điều kiện, bảo toàn thao tác & dẫn tới xác minh |
+**Target Production Backend (Planned Architecture)**
 
-### 03. Khám phá & Gợi ý Kỳ tới (`03-discovery-recommendations/` — 8 màn hình)
-Trang chủ Marketplace, tìm kiếm & bộ lọc nâng cao, gợi ý tự động theo môn học, skeleton, rỗng & ngoại tuyến.
+* [![Rust][Rust-badge]][Rust-url]
+* [![Spring Boot][SpringBoot-badge]][SpringBoot-url]
+* [![Java 21][Java-badge]][Java-url]
+* [![PostgreSQL][Postgres-badge]][Postgres-url]
+* [![FastAPI][FastAPI-badge]][FastAPI-url]
+* [![OpenCV][OpenCV-badge]][OpenCV-url]
+* [![Docker][Docker-badge]][Docker-url]
 
-| STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | [`01-home-explore-feed.html`](./assets/screens/light/03-discovery-recommendations/01-home-explore-feed.html) | Trang chủ Khám phá giáo trình (Home Feed) | `Core` | Tab Khám phá -> Banner gợi ý kỳ tới, chip lọc nhanh & lưới 2 cột giáo trình |
-| 2 | [`02-search-and-filter-sheet.html`](./assets/screens/light/03-discovery-recommendations/02-search-and-filter-sheet.html) | Tìm kiếm & Bottom Sheet Bộ lọc nâng cao | `Modal` | Lọc hình thức bán/đổi/tặng, độ mới >85%, có quà kèm, cơ sở 1/2 |
-| 3 | [`03-next-semester-recommendations.html`](./assets/screens/light/03-discovery-recommendations/03-next-semester-recommendations.html) | Tab Gợi ý tự động cho Kỳ 2 (2026–2027) | `Core` | Gom sách tự động theo các mã môn đã đăng ký & nhắn hỏi 1 chạm |
-| 4 | [`04-search-empty-notify.html`](./assets/screens/light/03-discovery-recommendations/04-search-empty-notify.html) | Không tìm thấy giáo trình & Bật thông báo | `Empty` | Chưa có sách khớp mã môn -> Nút nhận thông báo khi có sách & môn gợi ý |
-| 5 | [`05-home-loading-skeleton.html`](./assets/screens/light/03-discovery-recommendations/05-home-loading-skeleton.html) | Khung xương tải dữ liệu Khám phá (CLS=0) | `Skeleton` | Shimmer giữ nguyên kích thước thẻ lưới & bottom navigation thực |
-| 6 | [`06-new-campus-empty-launch.html`](./assets/screens/light/03-discovery-recommendations/06-new-campus-empty-launch.html) | Cổng trường mới mở (0 sách đăng) | `Empty` | Trường mới mở cổng -> Kêu gọi đăng cuốn giáo trình đầu tiên & mời bạn bè |
-| 7 | [`07-no-next-semester-courses-empty.html`](./assets/screens/light/03-discovery-recommendations/07-no-next-semester-courses-empty.html) | Chưa chọn môn học kỳ tới (Empty State) | `Empty` | Tab Gợi ý kỳ tới khi chưa thiết lập môn -> CTA chọn môn học kỳ sau |
-| 8 | [`08-discovery-offline-cache.html`](./assets/screens/light/03-discovery-recommendations/08-discovery-offline-cache.html) | Khám phá ngoại tuyến (Cache / Cần mạng) | `Offline` | Phân tách sách đã lưu offline (100%) & sách cần mạng (làm mờ 50%) |
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-### 04. Chi tiết Sách & Minh bạch (`04-book-detail-transparency/` — 7 màn hình)
-Chi tiết độ mới/trang highlight/quà kèm, trình soi trang đánh dấu, sách đã thả tim, đã bán, gỡ `404`/lỗi từng phần & chế độ đọc offline.
+<!-- GETTING STARTED -->
+## Getting Started
 
-| STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | [`01-book-detail-transparent.html`](./assets/screens/light/04-book-detail-transparency/01-book-detail-transparent.html) | Chi tiết giáo trình minh bạch (Độ mới, Highlight, Quà) | `Core` | Xem % độ mới, danh sách trang đánh dấu, đồ tặng kèm & uy tín người bán |
-| 2 | [`02-highlight-page-inspector.html`](./assets/screens/light/04-book-detail-transparency/02-highlight-page-inspector.html) | Trình soi nét trang Highlight (Zoom 1.5×) | `Modal` | Soi nét bút đánh dấu trên nền tối chống chói & báo sai lệch thông tin |
-| 3 | [`03-saved-favorites-list.html`](./assets/screens/light/04-book-detail-transparency/03-saved-favorites-list.html) | Danh sách Sách đã thả tim (3) | `Core` | Quản lý sách yêu thích, trạng thái còn hàng & nút nhắn tin ngay |
-| 4 | [`04-book-detail-loading-skeleton.html`](./assets/screens/light/04-book-detail-transparency/04-book-detail-loading-skeleton.html) | Khung xương tải Chi tiết sách (CLS=0) | `Skeleton` | Skeleton khớp chính xác ảnh bìa & khối thông tin minh bạch |
-| 5 | [`05-book-sold-alternative-match.html`](./assets/screens/light/04-book-detail-transparency/05-book-sold-alternative-match.html) | Sách đã bán & Gợi ý thay thế cùng mã môn CO2003 | `Error` | Sách đã hết -> Làm mờ thông tin cũ & gợi ý các cuốn CO2003 đang mở bán |
-| 6 | [`06-book-detail-offline-readonly.html`](./assets/screens/light/04-book-detail-transparency/06-book-detail-offline-readonly.html) | Xem Chi tiết sách Ngoại tuyến (Read-only) | `Offline` | Xem offline dữ liệu đã lưu (highlight, quà kèm), khóa nút gửi chat |
-| 7 | [`07-book-removed-404-and-partial-error.html`](./assets/screens/light/04-book-detail-transparency/07-book-removed-404-and-partial-error.html) | Giáo trình đã gỡ (404) & Lỗi tải từng phần | `Error` | Tin đã xóa (404) -> Gợi ý sách thay thế cùng Course Code; lỗi từng khối (ảnh/đánh giá) -> Giữ dữ liệu hợp lệ & nút Thử tải lại mục lỗi |
+Follow these steps to run the **UniBook Flutter mobile application** or preview the **76-screen UI Design Kit** locally.
 
-### 05. Đăng sách, Đổi 1–1 & Gian hàng (`05-book-listing-swap/` — 11 màn hình)
-Luồng đăng sách 2 bước, chế độ trao đổi 1–1 & tặng 0đ, sửa/ẩn/xóa tin, thùng rác 30 ngày & hoàn tác 8s, bản nháp ngoại tuyến & đã bán.
+### Prerequisites
 
-| STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | [`01-listing-step1-basic-info.html`](./assets/screens/light/05-book-listing-swap/01-listing-step1-basic-info.html) | Đăng sách Bước 1/2: Ảnh, Mã môn & Khung giá gợi ý | `Core` | Tải ảnh thật bìa/trang highlight, chọn mã môn & xem khung giá gợi ý |
-| 2 | [`02-listing-step2-condition-gifts.html`](./assets/screens/light/05-book-listing-swap/02-listing-step2-condition-gifts.html) | Đăng sách Bước 2/2: Độ mới, Highlight & Quà kèm | `Core` | Chọn % độ mới, gắn tag chương/trang highlight, quà kèm & điểm giao nhận |
-| 3 | [`03-listing-success-auto-match.html`](./assets/screens/light/05-book-listing-swap/03-listing-success-auto-match.html) | Đăng sách thành công & Tự động khớp SV kỳ tới | `Success` | Xác nhận tin đã lên kệ & tự động gợi ý tới sinh viên học môn MT1005 |
-| 4 | [`04-listing-step1-validation-error.html`](./assets/screens/light/05-book-listing-swap/04-listing-step1-validation-error.html) | Đăng sách Bước 1: Lỗi thiếu ảnh thật & mã môn | `Error` | Thiếu ảnh bìa hoặc mã môn -> Cảnh báo inline đỏ dịu & khóa nút tiếp tục |
-| 5 | [`05-listing-step2-upload-progress.html`](./assets/screens/light/05-book-listing-swap/05-listing-step2-upload-progress.html) | Đăng sách Bước 2: Modal tiến trình nén & tải ảnh | `Loading` | Modal hiển thị % nén WebP & trạng thái khớp môn học tự động |
-| 6 | [`06-listing-step2-offline-draft.html`](./assets/screens/light/05-book-listing-swap/06-listing-step2-offline-draft.html) | Đăng sách Bước 2: Bảo toàn Bản nháp Ngoại tuyến | `Offline` | Đứt mạng khi đăng -> Lưu toàn bộ ảnh & tag vào Local Draft, nút thử lại |
-| 7 | [`07-listing-step1-swap-freebie-mode.html`](./assets/screens/light/05-book-listing-swap/07-listing-step1-swap-freebie-mode.html) | Đăng sách Bước 1: Chế độ Trao đổi sách & Tặng 0đ | `Core` | Chọn tab Trao đổi / Tặng 0đ, môn muốn đổi lấy & thiết lập bù trừ ±15k |
-| 8 | [`08-propose-book-swap-sheet.html`](./assets/screens/light/05-book-listing-swap/08-propose-book-swap-sheet.html) | Bottom Sheet Đề xuất đổi giáo trình 1–1 | `Modal` | Chọn 1 cuốn trong gian hàng để so sánh & gửi thẻ đề xuất đổi vào Chat |
-| 9 | [`09-edit-listing-hide-delete-modal.html`](./assets/screens/light/05-book-listing-swap/09-edit-listing-hide-delete-modal.html) | Chỉnh sửa tin đăng & Sheet Tạm ẩn / Xóa tin | `Modal` | Chỉnh ảnh, tag highlight, giá bán & bottom sheet Tạm ẩn / Xóa tin đăng |
-| 10 | [`10-my-listings-drafts-and-sold.html`](./assets/screens/light/05-book-listing-swap/10-my-listings-drafts-and-sold.html) | Gian hàng của tôi: Tab Bản nháp & Đã bán/Đổi | `Core` | Mở lại bản nháp offline để đăng tiếp hoặc xem lịch sử đã bán/đổi |
-| 11 | [`11-my-listings-trash-undo-restore.html`](./assets/screens/light/05-book-listing-swap/11-my-listings-trash-undo-restore.html) | Thùng rác Tin đăng (30 ngày) & Hoàn tác 8s | `Core` | Snackbar Hoàn tác 8s (Tier 1), danh sách tin xóa mềm còn hạn 30 ngày (`tabular-nums`), khôi phục (Tier 2) hoặc xóa vĩnh viễn (Tier 3) |
+* **Flutter SDK** `3.50+` (Dart SDK `^3.14.0`) — [Install Flutter](https://docs.flutter.dev/get-started/install)
+  ```sh
+  flutter --version
+  flutter doctor
+  ```
+* **Target Device / Emulator**: Android Emulator or physical Android device (recommended — Android-first), or Chrome/Desktop for quick portable preview.
+* **Git** and any modern browser (Chrome, Edge, Firefox) for browsing the offline HTML UI Design Kit.
+* *(Upcoming — Backend Phase 0+)* **Docker & Docker Compose** for booting the 4-block backend stack (`gateway-pingora`, `spring-api`, `postgres`, `ocr-python`).
 
-### 06. Chat An toàn, Anti-Scam & COD (`06-safe-chat-cod-handover/` — 16 màn hình)
-Hộp thư, chat ghim sách, lá chắn chặn STK/QR, thẻ đổi 1–1 hai chiều, hẹn điểm tại trường & xử lý đổi/hủy/vắng mặt, COD đồng kiểm & hoàn trả `0đ`, xác nhận ma sát nhẹ & báo cáo sai lệch.
+### Installation
 
-| STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | [`01-inbox-and-course-assistant.html`](./assets/screens/light/06-safe-chat-cod-handover/01-inbox-and-course-assistant.html) | Hộp thư Tin nhắn & Trợ lý Gợi ý học phần | `Core` | Thẻ trợ lý gợi ý sách kỳ tới & danh sách hội thoại gắn mã môn học |
-| 2 | [`02-safe-chat-pinned-book.html`](./assets/screens/light/06-safe-chat-cod-handover/02-safe-chat-pinned-book.html) | Khung Chat An toàn có Ghim giáo trình CO2003 | `Core` | Thanh ghim thông tin sách cố định trên đầu & nút chốt hẹn trường / COD |
-| 3 | [`03-anti-scam-guardrail-alert.html`](./assets/screens/light/06-safe-chat-cod-handover/03-anti-scam-guardrail-alert.html) | Lá chắn Anti-Scam thời gian thực (Chặn STK/QR) | `Safety` | Phát hiện STK/QR đòi cọc -> Gắn cờ tin nhắn, bật cảnh báo Level 3 |
-| 4 | [`04-campus-meetup-picker-sheet.html`](./assets/screens/light/06-safe-chat-cod-handover/04-campus-meetup-picker-sheet.html) | Bottom Sheet Chọn điểm hẹn an toàn tại Campus | `Modal` | Chọn Thư viện CS1 / Sảnh A1 / Căng-tin KTX & khung giờ gửi thẻ hẹn |
-| 5 | [`05-campus-meetup-confirmed-handover.html`](./assets/screens/light/06-safe-chat-cod-handover/05-campus-meetup-confirmed-handover.html) | Lịch hẹn đã xác nhận & Xác nhận nhận sách | `Core` | Thẻ lịch hẹn đã xác nhận & CTA mở đánh giá sau khi kiểm tra sách |
-| 6 | [`06-inbox-loading-skeleton.html`](./assets/screens/light/06-safe-chat-cod-handover/06-inbox-loading-skeleton.html) | Khung xương tải Hộp thư Tin nhắn (CLS=0) | `Skeleton` | Shimmer 1:1 cho thẻ trợ lý học phần và các dòng hội thoại |
-| 7 | [`07-inbox-empty-state.html`](./assets/screens/light/06-safe-chat-cod-handover/07-inbox-empty-state.html) | Hộp thư trống (Chưa có cuộc trò chuyện) | `Empty` | Hướng dẫn người dùng mới khám phá sách hoặc xem gợi ý kỳ tới |
-| 8 | [`08-chat-offline-retry-queue.html`](./assets/screens/light/06-safe-chat-cod-handover/08-chat-offline-retry-queue.html) | Chat Ngoại tuyến: Hàng đợi gửi tin & Thử lại 1 chạm | `Offline` | Mất sóng khi hẹn -> Lưu tin vào hàng đợi nội bộ & nút Thử gửi lại |
-| 9 | [`09-cod-shipping-setup-sheet.html`](./assets/screens/light/06-safe-chat-cod-handover/09-cod-shipping-setup-sheet.html) | Bottom Sheet Thiết lập giao nhận COD đồng kiểm | `Modal` | Nhập địa chỉ KTX, chọn đơn vị vận chuyển & bật bắt buộc đồng kiểm mở hộp |
-| 10 | [`10-cod-tracking-inspection-chat.html`](./assets/screens/light/06-safe-chat-cod-handover/10-cod-tracking-inspection-chat.html) | Chat: Thẻ vận đơn COD & Xác nhận đồng kiểm mở hộp | `Core` | Theo dõi vận đơn COD, nhắc cấm chuyển cọc trước & xác nhận đồng kiểm |
-| 11 | [`11-seller-meetup-approval-buyer-rating.html`](./assets/screens/light/06-safe-chat-cod-handover/11-seller-meetup-approval-buyer-rating.html) | Góc nhìn Người bán: Duyệt lịch hẹn & Đánh giá người mua | `Core` | Người bán chấp nhận / đổi giờ / hủy lịch hẹn & đánh giá 2 chiều |
-| 12 | [`12-report-inaccurate-listing.html`](./assets/screens/light/06-safe-chat-cod-handover/12-report-inaccurate-listing.html) | Phản ánh sai lệch thông tin giáo trình (Kiểm duyệt 2h) | `Safety` | Chọn lý do sai % độ mới / sách photo lậu & gửi ảnh đối chiếu BQT |
-| 13 | [`13-swap-proposal-chat-card-states.html`](./assets/screens/light/06-safe-chat-cod-handover/13-swap-proposal-chat-card-states.html) | Chat: Thẻ Đề xuất Đổi 1–1 Hai chiều & Đa trạng thái | `Core` | Hiển thị thẻ đổi 1–1 hai chiều (Chờ / Chấp nhận / Counter-offer / Thu hồi / Hết hàng) với nút đổi cuốn khác chống kẹt |
-| 14 | [`14-campus-meetup-reschedule-cancel-noshow.html`](./assets/screens/light/06-safe-chat-cod-handover/14-campus-meetup-reschedule-cancel-noshow.html) | Ngoại lệ Lịch hẹn Campus: Đổi giờ, Hủy & Báo vắng mặt | `Core` | Đổi giờ/điểm hẹn an toàn, hủy lịch hẹn mở lại tin, hoặc báo No-show quá giờ (`tabular-nums`) |
-| 15 | [`15-cod-co-inspection-reject-return.html`](./assets/screens/light/06-safe-chat-cod-handover/15-cod-co-inspection-reject-return.html) | COD Đồng kiểm: Từ chối nhận & Hoàn trả hàng 0đ | `Safety` | Chọn lý do sai độ mới/thiếu quà/photo lậu, đính kèm tối đa 3 ảnh đối chiếu & hoàn trả 0đ (không mất cọc) |
-| 16 | [`16-handover-friction-confirm-modal.html`](./assets/screens/light/06-safe-chat-cod-handover/16-handover-friction-confirm-modal.html) | Modal Xác nhận Ma sát nhẹ Giao nhận | `Modal` | Tóm tắt hậu quả giao dịch, checklist kiểm tra đồng kiểm/bàn giao trước khi mở khóa CTA xác nhận cuối (Tier 3) |
+1. Clone the repository:
+   ```sh
+   git clone https://github.com/cthanhdev/UniBook.git
+   cd UniBook
+   ```
+2. Install Flutter dependencies inside `mobile/`:
+   ```sh
+   cd mobile
+   flutter pub get
+   ```
+3. Verify the installation with static analysis and tests:
+   ```sh
+   flutter analyze
+   flutter test
+   ```
+4. Launch the mobile app:
+   ```sh
+   flutter run
+   ```
 
-### 07. Hồ sơ, Uy tín & Báo cáo (`07-profile-reputation-safety/` — 10 màn hình)
-Hồ sơ cá nhân, gian hàng đang mở, đánh giá 5 sao, báo cáo & chặn lừa đảo, hồ sơ công khai & cài đặt môn kỳ tới.
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-| STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | [`01-student-profile-hub.html`](./assets/screens/light/07-profile-reputation-safety/01-student-profile-hub.html) | Hồ sơ Sinh viên & Menu trung tâm Cá nhân | `Core` | Tab Cá nhân -> Xem uy tín 4.9★, thống kê Đang đăng/Đã bán/Thả tim |
-| 2 | [`02-my-listings-active.html`](./assets/screens/light/07-profile-reputation-safety/02-my-listings-active.html) | Gian hàng của tôi: Tab Đang mở bán | `Core` | Quản lý tin đang mở bán với nút Đánh dấu đã bán/đổi & Chỉnh sửa |
-| 3 | [`03-rate-seller-5-stars.html`](./assets/screens/light/07-profile-reputation-safety/03-rate-seller-5-stars.html) | Đánh giá giao dịch 5 sao sau khi nhận sách | `Core` | Chấm sao, chọn thẻ tag nhanh (Đúng giờ, Sách đúng mô tả) & bình luận |
-| 4 | [`04-report-and-block-scammer.html`](./assets/screens/light/07-profile-reputation-safety/04-report-and-block-scammer.html) | Báo cáo & Chặn tài khoản đòi chuyển khoản cọc | `Safety` | Tự động đính kèm bằng chứng đoạn chat chứa STK/QR & chặn tức thì |
-| 5 | [`05-report-confirmed-protected.html`](./assets/screens/light/07-profile-reputation-safety/05-report-confirmed-protected.html) | Xác nhận Đã gửi báo cáo & Bảo vệ an toàn (2h) | `Success` | Xác nhận đã chặn người vi phạm & BQT xử lý trong vòng 2 giờ |
-| 6 | [`06-public-seller-profile.html`](./assets/screens/light/07-profile-reputation-safety/06-public-seller-profile.html) | Hồ sơ Công khai của Người bán (4.9★) | `Core` | Xem uy tín xác minh SV, tỉ lệ phản hồi & các sách người bán đang đăng |
-| 7 | [`07-next-semester-courses-settings.html`](./assets/screens/light/07-profile-reputation-safety/07-next-semester-courses-settings.html) | Cài đặt Môn học Kỳ 2 (Zero Cold Start) | `Core` | Thêm/xóa mã môn học kỳ tới để cập nhật gợi ý giáo trình tự động |
-| 8 | [`08-profile-loading-skeleton.html`](./assets/screens/light/07-profile-reputation-safety/08-profile-loading-skeleton.html) | Khung xương tải Hồ sơ cá nhân (CLS=0) | `Skeleton` | Skeleton giữ đúng bố cục thẻ sinh viên, thống kê và danh sách menu |
-| 9 | [`09-new-member-profile-empty.html`](./assets/screens/light/07-profile-reputation-safety/09-new-member-profile-empty.html) | Hồ sơ Thành viên mới (Gian hàng trống) | `Empty` | Sinh viên mới xác minh chưa có sách đăng -> CTA Đăng sách ngay |
-| 10 | [`10-profile-offline-cache.html`](./assets/screens/light/07-profile-reputation-safety/10-profile-offline-cache.html) | Hồ sơ Ngoại tuyến (Bộ nhớ cục bộ Cache) | `Offline` | Xem hồ sơ và danh sách đã lưu ngoại tuyến khi mất kết nối |
+<!-- USAGE EXAMPLES -->
+## Usage
 
-### 08. Thông báo, Cài đặt & Đánh giá (`08-notifications-settings-reviews/` — 6 màn hình)
-Trung tâm thông báo có lọc chưa đọc & trạng thái rỗng/nhật ký hoạt động, cài đặt hệ thống & chuyển cơ sở (bán kính 2km), bảo mật phiên & quyền riêng tư dữ liệu, trung tâm an toàn & tất cả đánh giá.
+### Running the Flutter Mobile App
 
-| STT | File giao diện | Tên màn hình | Trạng thái | Luồng tương tác |
-| :---: | :--- | :--- | :---: | :--- |
-| 1 | [`01-notifications-center.html`](./assets/screens/light/08-notifications-settings-reviews/01-notifications-center.html) | Trung tâm Thông báo (Lọc Chưa đọc) | `Core` | Thông báo khớp sách kỳ tới, lịch hẹn campus, nhắc đồng kiểm & lọc chưa đọc |
-| 2 | [`02-app-settings-campus-switcher.html`](./assets/screens/light/08-notifications-settings-reviews/02-app-settings-campus-switcher.html) | Cài đặt Hệ thống & Chuyển cơ sở trường (2km) | `Core` | Chuyển cơ sở ưu tiên (CS1 / CS2 bán kính 2km), thông báo & đăng xuất |
-| 3 | [`03-safety-center-blocked-accounts.html`](./assets/screens/light/08-notifications-settings-reviews/03-safety-center-blocked-accounts.html) | Trung tâm An toàn & Tài khoản đã chặn | `Safety` | Quản lý tài khoản đã chặn (2) & 3 nguyên tắc vàng giao dịch tại campus |
-| 4 | [`04-all-student-reviews.html`](./assets/screens/light/08-notifications-settings-reviews/04-all-student-reviews.html) | Tất cả Đánh giá từ Sinh viên (18 đánh giá • 4.9★) | `Core` | Phân bố sao đánh giá 4.9★ & bình luận chi tiết từ sinh viên đã mua/đổi |
-| 5 | [`05-security-sessions-privacy-data.html`](./assets/screens/light/08-notifications-settings-reviews/05-security-sessions-privacy-data.html) | Bảo mật Phiên đăng nhập & Quyền riêng tư Dữ liệu | `Core` | Quản lý thiết bị đang đăng nhập, đăng xuất từ xa (Tier 2), xuất dữ liệu & yêu cầu xóa tài khoản (Tier 3) |
-| 6 | [`06-notifications-empty-and-activity-log.html`](./assets/screens/light/08-notifications-settings-reviews/06-notifications-empty-and-activity-log.html) | Thông báo Trống & Nhật ký Hoạt động | `Empty` | Trạng thái chưa có thông báo mới kèm CTA khám phá sách kỳ tới & nhật ký lịch sử hoạt động |
+By default, the mobile app launches at `/splash` and runs against the built-in **Mock API Harness** (`mobile/lib/core/network/`), allowing every flow across all **76 screens** to be tested end-to-end without a running server:
+
+* **Launch on Android (primary target)**:
+  ```sh
+  cd mobile
+  flutter run -d android
+  ```
+* **Mock OTP Verification Test Codes** (for trying the `.edu.vn` verification flow locally):
+  * Enter any supported `.edu.vn` email and Student ID (MSSV `>= 5` chars).
+  * Use `123456` for a valid OTP, `000000` to trigger the expired OTP state, or submit invalid codes 5 times to test the `15:00` OTP lockout sheet (`02-12`).
+* **Debug-Only Component & Motion Lab (`/dev/components`)**:
+  * Available in debug builds (`kDebugMode`) to inspect shared components in Light & Dark modes, test **Apple-Spring** physics, toggle `Reduce Motion` and `Glass Blur (PERF-05)`, and inject simulated faults (`Offline`, `401 Session Expired`, `403 Unverified Gate`, `15s Upload Timeout`, `OTP Lockout`).
+* **Offline-First Design Guarantees**:
+  * All `5` weights of `Plus Jakarta Sans` (`400`–`800`), `2` vector brand logos, and `144` SVG icons are bundled locally inside `mobile/assets/` — zero external font or image network dependencies.
+
+### Exploring the 76-Screen UI Design Kit
+
+1. **Interactive Gallery (Light / Dark / 2-up Comparison)**: Open [`assets/index.html`](assets/index.html) in Chrome or Edge (or via Live Server) to filter all 76 screens by module or UI state (`Core`, `Modal`, `Success`, `Loading`, `Skeleton`, `Empty`, `Error`, `Safety`, `Offline`) and compare Light vs. Dark side-by-side.
+2. **SVG Icon Library**: Open [`assets/icons/index.html`](assets/icons/index.html) to browse and search all **144 SVG icons** (`138` UI + `6` Semantic) styled to Apple HIG (`24 × 24`, `1.75px` stroke, zero `#000000`).
+3. **Figma Import (`html.to.design`)**: Append `?embed=1` to any screen URL inside `assets/screens/light/` or `assets/screens/dark/` to render a clean, frameless `390 × 844 px` viewport.
+
+#### Module Overview (76 Screens / 152 HTML Files)
+
+| # | Module | Screens | Highlights |
+| :-: | :--- | :-: | :--- |
+| **01** | Brand Splash & Onboarding | `5` | Animated brand splash, 3-step onboarding carousel, notification permission prompt |
+| **02** | Onboarding & Student Verification | `13` | `.edu.vn` + MSSV OTP, fallback Student ID card upload (`24h`), `401` re-auth / `15:00` lockout, `403` action gate |
+| **03** | Discovery & Next-Semester Auto-Match | `8` | Campus home feed, advanced filter sheet, next-semester course grouping, CLS=0 skeleton & offline cache |
+| **04** | Book Detail & Transparency | `7` | `%` condition, dark-canvas Highlight Page Inspector (`1.5×`), favorites, sold & `404` course alternatives |
+| **05** | Book Listing, 1–1 Swap & Storefront | `11` | 2-step listing wizard (Sell/Swap/Freebie), `15s` offline draft recovery, 1–1 swap sheet, 30-day Trash & `8s` Undo |
+| **06** | Safe Chat, Anti-Scam & Handover | `16` | Book-pinned chat, offline queue, Level 3 Anti-Scam alert, Swap cards, Campus Meetup exceptions, Co-Inspection COD `0đ` |
+| **07** | Profile, Reputation & Safety | `10` | Student profile hub, active storefront, 5-star ratings, report & block scammer (`2h` SLA), public seller profile |
+| **08** | Notifications, Settings & Reviews | `6` | Notification center, Activity Log audit trail, `2 km` campus switcher, Safety Center, device sessions & 14-day deletion |
+
+_For the complete 76-screen directory with direct links to every screen, see [`assets/docs/README.md`](assets/docs/README.md) and [`assets/docs/DESIGN-SYSTEM.md`](assets/docs/DESIGN-SYSTEM.md)._
+
+### Running Static Analysis & Test Suite
+
+The mobile test suite covers all 11 implementation clusters plus a dedicated **UX/UI Audit Remediation Suite** (`mobile/test/core/audit_remediation_verification_test.dart`) verifying WCAG 2.2 AA Light/Dark contrast, `>= 48 × 48 dp` touch targets, `TextScaler 1.5×–2.0×` responsiveness on `360 × 780`, and critical safety regressions:
+
+```sh
+cd mobile
+flutter analyze
+flutter test
+```
+
+Expected output: `No issues found!` and `180/180` tests passing across `15` test files.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- ROADMAP -->
+## Roadmap
+
+### Completed Milestones
+
+- [x] **UniBook UI Design System v2.0** — Unified Light (*Academic Cloud & Ink*) & Dark (*Midnight Academic Ink & Slate*) tokens with zero `#000000`, `Plus Jakarta Sans` + `tabular-nums`, and **144 SVG icons**
+- [x] **76-Screen Interactive UI Kit (`152` HTML files)** — Core flows + 10 Anti-Stuck & Rollback screens with Light/Dark/2-up gallery and Figma `?embed=1` support
+- [x] **Flutter Mobile Foundation & Apple-Spring Motion** — Reusable 5-layer shared widget kit, interruptible spring physics, `Reduce Motion`, `PERF-05` blur guard, and `MockEnvironmentConfig` fault harness
+- [x] **Full Frontend Implementation (`76/76` Screens, Clusters 1–11)** — All 10 production feature modules and `47/47` Mock API contracts (`M-APP-01`..`M-SETT-05`)
+- [x] **5-Wave UX/UI & Accessibility Audit Remediation** — WCAG 2.2 AA contrast, offline `.ttf` fonts, `48 × 48 dp` touch targets, responsive `1.5×–2.0×` text scaling, and `180/180` passing tests
+- [x] **Backend Core Architecture Specification** — Finalized 4-block Docker stack (`Pingora + Spring Boot + PostgreSQL 16+ + Python OpenCV/EasyOCR`)
+
+### Planned — Backend & Production Integration
+
+- [ ] **Phase 0: Infrastructure Skeleton & 4-Block Docker Boot** — `backend/docker-compose.yml`, Cloudflare Pingora LB + active health check + `pingora-limits`, `spring-api-1`/`spring-api-2`, PostgreSQL 16+ + Flyway, and pre-baked Python EasyOCR warm-up
+- [ ] **Phase 1: Auth, `.edu.vn` OTP, Device Sessions & Signed Media** — JWT + PostgreSQL session revocation via `LISTEN/NOTIFY`, `Idempotency-Key` filter, and 2-step HMAC-signed upload on Shared Volume
+- [ ] **Phase 2: Python CV/OCR Pipeline 1 (Student ID Verification)** — Sync `< 300ms` OpenCV blur/glare check & PII masking (deleting raw images immediately) + async `SKIP LOCKED` EasyOCR (`vi`+`en`) 3-tier confidence gate
+- [ ] **Phase 3: Catalog, Discovery & Next-Semester Auto-Match** — Vietnamese accent-insensitive search (`pg_trgm` + `unaccent`), confirm-by-preview filter counts, and 30-day Trash lifecycle
+- [ ] **Phase 4: Safe Chat STOMP (`/ws`) & Anti-Scam Image Gate** — Multi-replica STOMP relay via `LISTEN/NOTIFY`, synchronous OpenCV VietQR + EasyOCR bank/deposit scanner blocking scam images before delivery, and atomic 1–1 Swap locks
+- [ ] **Phase 5: Handover (Campus Meetup & Simulated Co-Inspection COD) & Reviews** — Atomic `SELECT FOR UPDATE` anti-double-sell/swap locks, automatic rollback to `ACTIVE` on cancellation, and duplicate-safe ratings
+- [ ] **Phase 6: Safety Moderation, Audit Trail, Privacy & Web Admin UI (`/admin/**`)** — BQT moderation console for `PENDING_24H` ID cards & `SLA 2h` reports, personal data export, and 14-day account deletion
+- [ ] **Phase 7: Flutter `Remote*Repository` Wiring & Full E2E Verification** — Implement `Dio`, `StompClient`, `Drift`, and `FlutterSecureStorage` repositories, flip `useMockApi = false`, and verify all 7 Anti-Stuck/Rollback flows end-to-end
+- [ ] **Future Enhancements (Phase 2+)**
+  - [ ] Automated textbook cover OCR for Course Code & title suggestion
+  - [ ] Commercial shipping carrier integrations (GHN, GHTK, ViettelPost) behind `CarrierAdapter`
+
+See the [open issues](https://github.com/cthanhdev/UniBook/issues) for a full list of proposed features and known issues.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- CONTRIBUTING -->
+## Contributing
+
+Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+
+If you have a suggestion that would make UniBook better, please fork the repo and create a pull request, or open an issue with the `enhancement` tag.
+
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Make sure your changes uphold project guardrails:
+   * Never use pure black (`#000000`) — use the Light & Dark design tokens in `mobile/lib/core/theme/`
+   * Keep numeric prices, `%` conditions, ratings, and countdowns formatted with `tabular-nums`
+   * Maintain `>= 48 × 48 dp` interactive touch targets and portable `SafeArea`/`MediaQuery` layouts
+   * Ensure `flutter analyze` reports `0` issues and `flutter test` passes completely
+4. Commit your Changes (`git commit -m 'feat: add AmazingFeature'`)
+5. Push to the Branch (`git push origin feature/AmazingFeature`)
+6. Open a Pull Request
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+### Top contributors:
+
+<a href="https://github.com/cthanhdev/UniBook/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=cthanhdev/UniBook" alt="contrib.rocks image" />
+</a>
+
+<!-- LICENSE -->
+## License
+
+Distributed under the MIT License. See `LICENSE` for more information.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- CONTACT -->
+## Contact
+
+**Phi Cong Thanh** — [@cthanhdev](https://github.com/cthanhdev) — phicongthanh2007@gmail.com
+
+Project Link: [https://github.com/cthanhdev/UniBook](https://github.com/cthanhdev/UniBook)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- ACKNOWLEDGMENTS -->
+## Acknowledgments
+
+* [Best-README-Template](https://github.com/othneildrew/Best-README-Template) — README structure and conventions
+* [Shields.io](https://shields.io) — Repository and tech-stack badges
+* [Google Stitch](https://stitch.google.com) — Initial UI exploration foundation
+* [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) & [Material Symbols](https://fonts.google.com/icons) — Typography and icon geometry references
+* [Flutter](https://flutter.dev), [Riverpod](https://riverpod.dev), & [GoRouter](https://pub.dev/packages/go_router) — Portable mobile client foundation
+* [Cloudflare Pingora](https://github.com/cloudflare/pingora), [Spring Boot](https://spring.io/projects/spring-boot), [PostgreSQL](https://www.postgresql.org), [OpenCV](https://opencv.org), & [EasyOCR](https://github.com/JaidedAI/EasyOCR) — Target backend architecture stack
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- MARKDOWN LINKS & IMAGES -->
+<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
+[contributors-shield]: https://img.shields.io/github/contributors/cthanhdev/UniBook.svg?style=for-the-badge
+[contributors-url]: https://github.com/cthanhdev/UniBook/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/cthanhdev/UniBook.svg?style=for-the-badge
+[forks-url]: https://github.com/cthanhdev/UniBook/network/members
+[stars-shield]: https://img.shields.io/github/stars/cthanhdev/UniBook.svg?style=for-the-badge
+[stars-url]: https://github.com/cthanhdev/UniBook/stargazers
+[issues-shield]: https://img.shields.io/github/issues/cthanhdev/UniBook.svg?style=for-the-badge
+[issues-url]: https://github.com/cthanhdev/UniBook/issues
+[license-shield]: https://img.shields.io/github/license/cthanhdev/UniBook.svg?style=for-the-badge
+[license-url]: https://github.com/cthanhdev/UniBook/blob/develop/LICENSE
+[flutter-status-shield]: https://img.shields.io/badge/Flutter-3.50+-02569B?style=for-the-badge&logo=flutter&logoColor=white
+[screens-shield]: https://img.shields.io/badge/Screens-76%2F76%20Light%20%26%20Dark-596CAD?style=for-the-badge
+[tests-shield]: https://img.shields.io/badge/Tests-180%2F180%20Passing-194D33?style=for-the-badge
+[product-screenshot]: assets/unibook-ui-showcase.png
+
+<!-- Built With Badges -->
+[Flutter-badge]: https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white
+[Flutter-url]: https://flutter.dev/
+[Dart-badge]: https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white
+[Dart-url]: https://dart.dev/
+[Riverpod-badge]: https://img.shields.io/badge/Riverpod-2D3748?style=for-the-badge&logo=dart&logoColor=40C4FF
+[Riverpod-url]: https://riverpod.dev/
+[GoRouter-badge]: https://img.shields.io/badge/GoRouter-02569B?style=for-the-badge&logo=flutter&logoColor=white
+[GoRouter-url]: https://pub.dev/packages/go_router
+[HTML5-badge]: https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white
+[HTML5-url]: https://developer.mozilla.org/en-US/docs/Web/HTML
+[Tailwind-badge]: https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white
+[Tailwind-url]: https://tailwindcss.com/
+[Rust-badge]: https://img.shields.io/badge/Cloudflare_Pingora_%28Rust%29-CE422B?style=for-the-badge&logo=rust&logoColor=white
+[Rust-url]: https://github.com/cloudflare/pingora
+[SpringBoot-badge]: https://img.shields.io/badge/Spring_Boot_3.4+-6DB33F?style=for-the-badge&logo=springboot&logoColor=white
+[SpringBoot-url]: https://spring.io/projects/spring-boot
+[Java-badge]: https://img.shields.io/badge/Java_21_LTS-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white
+[Java-url]: https://openjdk.org/projects/jdk/21/
+[Postgres-badge]: https://img.shields.io/badge/PostgreSQL_16+-4169E1?style=for-the-badge&logo=postgresql&logoColor=white
+[Postgres-url]: https://www.postgresql.org/
+[FastAPI-badge]: https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white
+[FastAPI-url]: https://fastapi.tiangolo.com/
+[OpenCV-badge]: https://img.shields.io/badge/OpenCV_%2B_EasyOCR-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white
+[OpenCV-url]: https://opencv.org/
+[Docker-badge]: https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white
+[Docker-url]: https://www.docker.com/
