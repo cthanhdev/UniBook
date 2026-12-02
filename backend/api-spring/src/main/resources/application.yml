@@ -1,0 +1,48 @@
+server:
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+
+spring:
+  application:
+    name: unibook-api
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/unibook}
+    username: ${SPRING_DATASOURCE_USERNAME:unibook}
+    password: ${SPRING_DATASOURCE_PASSWORD:unibook_local_dev_pw}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 4
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+
+unibook:
+  instance-id: ${SPRING_INSTANCE_ID:spring-api-local}
+  media:
+    root: ${MEDIA_ROOT:/data/media}
+    hmac-secret: ${MEDIA_HMAC_SECRET:dev-only-override-in-env}
+    sign-ttl-seconds: ${MEDIA_SIGN_TTL_SECONDS:120}
+  ocr:
+    service-url: ${OCR_SERVICE_URL:http://ocr-python:8000}
+    internal-secret: ${INTERNAL_OCR_SECRET:dev-only-override-in-env}
+    sync-timeout-ms: ${OCR_SYNC_TIMEOUT_MS:8000}
