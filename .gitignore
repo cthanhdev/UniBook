@@ -53,13 +53,6 @@ coverage/
 *.ipa
 Pods/
 
-# Backend build & runtime caches (Java/Gradle, Rust/Cargo, Python)
-.gradle/
-target/
-__pycache__/
-.pytest_cache/
-*.py[cod]
-
 # Local AI agent config, project memory & docs (personal machine only — do not push)
 memory/
 docs/
