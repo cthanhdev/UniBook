@@ -3,9 +3,13 @@ package com.unibook.lab.seed;
 import com.unibook.lab.entity.Campus;
 import com.unibook.lab.entity.Course;
 import com.unibook.lab.entity.University;
+import com.unibook.lab.entity.User;
+import com.unibook.lab.entity.UserNextSemesterCourse;
 import com.unibook.lab.repository.CampusRepository;
 import com.unibook.lab.repository.CourseRepository;
 import com.unibook.lab.repository.UniversityRepository;
+import com.unibook.lab.repository.UserNextSemesterCourseRepository;
+import com.unibook.lab.repository.UserRepository;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,15 +30,21 @@ public class DataSeeder implements ApplicationRunner {
     private final UniversityRepository universityRepository;
     private final CampusRepository campusRepository;
     private final CourseRepository courseRepository;
+    private final UserRepository userRepository;
+    private final UserNextSemesterCourseRepository userNextSemesterCourseRepository;
 
     public DataSeeder(
             UniversityRepository universityRepository,
             CampusRepository campusRepository,
-            CourseRepository courseRepository
+            CourseRepository courseRepository,
+            UserRepository userRepository,
+            UserNextSemesterCourseRepository userNextSemesterCourseRepository
     ) {
         this.universityRepository = universityRepository;
         this.campusRepository = campusRepository;
         this.courseRepository = courseRepository;
+        this.userRepository = userRepository;
+        this.userNextSemesterCourseRepository = userNextSemesterCourseRepository;
     }
 
     @Override
@@ -43,6 +53,7 @@ public class DataSeeder implements ApplicationRunner {
         University hcmut = seedUniversities();
         seedCampuses(hcmut);
         seedCourses(hcmut);
+        seedUsers(hcmut);
     }
 
     private University seedUniversities() {
@@ -79,5 +90,75 @@ public class DataSeeder implements ApplicationRunner {
                     new Course("CO3005", hcmut, "Nguyên lý Ngôn ngữ Lập trình", 4, SEMESTER_2, 45000, 85000, 60000)));
             log.info("Seeded 7 courses");
         }
+    }
+
+    private void seedUsers(University hcmut) {
+        Campus cs1 = campusRepository.findById("cs1").orElseThrow();
+        Campus cs2 = campusRepository.findById("cs2").orElseThrow();
+
+        User minhAnh = seedUserIfMissing(
+                hcmut,
+                cs1,
+                "minhanh@hcmut.edu.vn",
+                "2210482",
+                "Nguyễn Minh Anh",
+                "K22",
+                true,
+                true,
+                true
+        );
+
+        seedUserIfMissing(
+                hcmut,
+                cs1,
+                "quochuy@hcmut.edu.vn",
+                "2110889",
+                "Trần Quốc Huy",
+                "K21",
+                true,
+                true,
+                true
+        );
+
+        seedUserIfMissing(
+                hcmut,
+                cs2,
+                "baongoc@hcmut.edu.vn",
+                "2310114",
+                "Lê Bảo Ngọc",
+                "K23",
+                false,
+                true,
+                false
+        );
+
+        for (String courseCode : List.of("CO2003", "MT2013", "MT1005")) {
+            if (!userNextSemesterCourseRepository.existsByUserIdAndCourseCode(minhAnh.getId(), courseCode)) {
+                Course course = courseRepository.findById(courseCode).orElseThrow();
+                userNextSemesterCourseRepository.save(new UserNextSemesterCourse(minhAnh, course));
+            }
+        }
+    }
+
+    private User seedUserIfMissing(
+            University university,
+            Campus campus,
+            String email,
+            String mssv,
+            String fullName,
+            String cohort,
+            boolean verified,
+            boolean hasCompletedOnboarding,
+            boolean notificationPermissionGranted
+    ) {
+        return userRepository.findByEmailIgnoreCase(email)
+                .orElseGet(() -> {
+                    User user = new User(university, campus, email, mssv, fullName, cohort, verified);
+                    user.setHasCompletedOnboarding(hasCompletedOnboarding);
+                    user.setNotificationPermissionGranted(notificationPermissionGranted);
+                    User saved = userRepository.save(user);
+                    log.info("Seeded sample student {}", email);
+                    return saved;
+                });
     }
 }
