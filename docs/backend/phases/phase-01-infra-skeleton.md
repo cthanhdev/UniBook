@@ -11,7 +11,7 @@
 - **Nhánh Git:** `feat/be-lab-p1-infra-skeleton` *(tạo từ `develop`: `git checkout -b feat/be-lab-p1-infra-skeleton develop`)*
 - **Mục tiêu LAB:**
   - Khởi tạo dự án **Spring Boot 3.4.3 (Java 21 LTS)** sử dụng **Maven Wrapper (`mvnw`/`mvnw.cmd`)** theo kiến trúc **Layered**.
-  - Thiết lập Docker Compose gọn nhẹ gồm đúng **2 containers** (`postgres:16-alpine` + `minio/minio`), tự động tạo 2 bucket `unibook-public` (policy public-read) và `unibook-private` khi app khởi động.
+  - Thiết lập Docker Compose gọn nhẹ gồm đúng **2 containers** (`postgres:16-alpine` + `cgr.dev/chainguard/minio:latest`), tự động tạo 2 bucket `unibook-public` (policy public-read) và `unibook-private` khi app khởi động.
   - Cấu hình `GlobalExceptionHandler` theo đúng chuẩn JSON Error Envelope của [`mock_exceptions.dart`](../../../mobile/lib/core/network/mock_exceptions.dart), bật OpenAPI / Swagger UI (`/swagger-ui.html`), cấu hình CORS, tạo `3` Entity danh mục đầu tiên và nạp dữ liệu chuẩn qua `DataSeeder`.
 
 ---
@@ -20,7 +20,7 @@
 
 | In-Scope (`Phase 1`) | Out-of-Scope (Để các Phase sau / Không làm) |
 | :--- | :--- |
-| `backend/docker-compose.yml` (`postgres:16-alpine`, `minio/minio`) & `.env.example` | Không dùng Redis, Flyway, Testcontainers, Pingora, Nginx |
+| `backend/docker-compose.yml` (`postgres:16-alpine`, `cgr.dev/chainguard/minio:latest`) & `.env.example` | Không dùng Redis, Flyway, Testcontainers, Pingora, Nginx |
 | `backend/pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties` | Chưa cài Spring Security JWT chặn route (`Phase 2`) |
 | `application.yml`, `application-lab.yml`, `application-test.yml` (H2 PostgreSQL mode) | Chưa có Entity `User`, `OtpChallenge`, `Listing` (`Phase 2+`) |
 | `MinioProperties`, `MinioConfig`, `MinioStorageService` (auto-create 2 bucket + public-read policy cho `unibook-public`) | Chưa có Presigned PUT/GET cho Thẻ SV hoặc ảnh sách (`Phase 3`, `6`) |

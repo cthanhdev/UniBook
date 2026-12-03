@@ -19,7 +19,7 @@ Following the clean reset on `2026-12-02` (removing the over-scoped Pingora/Pyth
 
 ## Decision
 
-We adopt a **Spring Boot 3.4.3 Layered Monolith** paired with **2 Docker Compose containers (`postgres:16-alpine` + `minio/minio`)** and **Flutter Hybrid Mode**:
+We adopt a **Spring Boot 3.4.3 Layered Monolith** paired with **2 Docker Compose containers (`postgres:16-alpine` + `cgr.dev/chainguard/minio:latest`)** and **Flutter Hybrid Mode**:
 
 1. **Runtime, Build & Code Structure (`backend/`):**
    - **Spring Boot `3.4.3` on Java `21 LTS`** using **Maven Wrapper (`mvnw` / `mvnw.cmd`)**.
@@ -32,7 +32,7 @@ We adopt a **Spring Boot 3.4.3 Layered Monolith** paired with **2 Docker Compose
    - **No Flyway, Redis, ShedLock, or `idempotency_keys` table** in LAB scope.
 
 3. **Object Storage (`MinIO`):**
-   - **1 container `minio/minio`** (`:9000` S3 API, `:9001` Console) with two buckets initialized at startup: `unibook-public` (public-read for listing covers/highlight photos) and `unibook-private` (private for Student ID cards).
+   - **1 container `cgr.dev/chainguard/minio:latest`** (`:9000` S3 API, `:9001` Console) with two buckets initialized at startup: `unibook-public` (public-read for listing covers/highlight photos) and `unibook-private` (private for Student ID cards).
    - **Endpoint Split in `.env`:** `MINIO_INTERNAL_ENDPOINT` (backend-to-MinIO) and `MINIO_PUBLIC_ENDPOINT` (`http://localhost:9000` for Swagger/Web or `http://10.0.2.2:9000` for Android Emulator) so SigV4 presigned PUT/GET URLs validate cleanly on direct client uploads (`15s` client upload timeout).
 
 4. **Authentication, OTP, Student ID Verification & `403` Gate:**
@@ -53,7 +53,7 @@ We adopt a **Spring Boot 3.4.3 Layered Monolith** paired with **2 Docker Compose
 
 ## Considered Options
 
-- **Option 1 (Accepted):** Spring Boot 3.4.3 (Java 21) Maven Layered + 2 Docker containers (`postgres:16-alpine`, `minio/minio`) + H2 tests + Flutter Hybrid Mode (6 BE-backed repos, 4 Mock-only repos).
+- **Option 1 (Accepted):** Spring Boot 3.4.3 (Java 21) Maven Layered + 2 Docker containers (`postgres:16-alpine`, `cgr.dev/chainguard/minio:latest`) + H2 tests + Flutter Hybrid Mode (6 BE-backed repos, 4 Mock-only repos).
 - **Option 2 (Rejected for LAB):** Full production 4-block architecture (Pingora Rust LB + multi-replica Spring + Flyway + PostgreSQL `LISTEN/NOTIFY` + Python EasyOCR + WebSocket/STOMP + Drift + Testcontainers) — too heavy for iterative single-developer LAB execution and delays E2E integration.
 
 ## Consequences
