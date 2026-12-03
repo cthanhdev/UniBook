@@ -1,0 +1,132 @@
+@baseUrl = http://localhost:8080
+
+### 1. Bootstrap Session (Unauthenticated -> FIRST_LAUNCH)
+GET {{baseUrl}}/api/v1/auth/me
+Accept: application/json
+
+### 2. Request OTP Validation Error (422 Wrong Domain & Short MSSV)
+POST {{baseUrl}}/api/v1/auth/otp/request
+Content-Type: application/json
+Accept: application/json
+
+{
+  "mode": "REGISTER",
+  "universityId": "hcmut",
+  "email": "student@gmail.com",
+  "mssv": "123"
+}
+
+### 3. Request 6-digit OTP (.edu.vn, lab profile exposes devOtpCode)
+# @name requestOtp
+POST {{baseUrl}}/api/v1/auth/otp/request
+Content-Type: application/json
+Accept: application/json
+
+{
+  "mode": "REGISTER",
+  "universityId": "hcmut",
+  "email": "2210482@hcmut.edu.vn",
+  "mssv": "2210482"
+}
+
+@otpSessionId = {{requestOtp.response.body.otpSessionId}}
+@devOtpCode = {{requestOtp.response.body.devOtpCode}}
+
+### 4. Check Lockout Status
+GET {{baseUrl}}/api/v1/auth/otp/lockout-status?email=2210482@hcmut.edu.vn
+Accept: application/json
+
+### 5. Verify OTP & Obtain Access + Refresh Tokens
+# @name verifyOtp
+POST {{baseUrl}}/api/v1/auth/otp/verify
+Content-Type: application/json
+Accept: application/json
+
+{
+  "otpSessionId": "{{otpSessionId}}",
+  "otpCode": "{{devOtpCode}}",
+  "deviceName": "Android Emulator"
+}
+
+@accessToken = {{verifyOtp.response.body.accessToken}}
+@refreshToken = {{verifyOtp.response.body.refreshToken}}
+
+### 6. Bootstrap Session (Authenticated)
+GET {{baseUrl}}/api/v1/auth/me
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### 7. Update Onboarding & Campus Preferences
+PATCH {{baseUrl}}/api/v1/students/me/preferences
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "hasCompletedOnboarding": true,
+  "notificationPermissionGranted": true,
+  "preferredCampusId": "cs1"
+}
+
+### 8. List Active Device Sessions
+GET {{baseUrl}}/api/v1/auth/sessions
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### 9. Refresh Access & Refresh Tokens
+# @name refreshSession
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+Accept: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+@newAccessToken = {{refreshSession.response.body.accessToken}}
+
+### 10. Revoke Other Device Sessions
+DELETE {{baseUrl}}/api/v1/auth/sessions/others
+Authorization: Bearer {{newAccessToken}}
+Accept: application/json
+
+### 11. Request & Invalidate OTP Challenge (RB-08)
+# @name requestOtpToInvalidate
+POST {{baseUrl}}/api/v1/auth/otp/request
+Content-Type: application/json
+Accept: application/json
+
+{
+  "mode": "REAUTH",
+  "universityId": "hcmut",
+  "email": "2110889@hcmut.edu.vn",
+  "mssv": "2110889"
+}
+
+### 12. Delete/Invalidate Active OTP Session
+DELETE {{baseUrl}}/api/v1/auth/otp/{{requestOtpToInvalidate.response.body.otpSessionId}}
+Accept: application/json
+
+### 13. Reauthenticate In-Place (401 Recovery Flow)
+# @name requestReauthOtp
+POST {{baseUrl}}/api/v1/auth/otp/request
+Content-Type: application/json
+Accept: application/json
+
+{
+  "mode": "REAUTH",
+  "universityId": "hcmut",
+  "email": "2110889@hcmut.edu.vn",
+  "mssv": "2110889"
+}
+
+### 14. Submit Reauth OTP
+POST {{baseUrl}}/api/v1/auth/reauth
+Content-Type: application/json
+Accept: application/json
+
+{
+  "otpSessionId": "{{requestReauthOtp.response.body.otpSessionId}}",
+  "otpCode": "{{requestReauthOtp.response.body.devOtpCode}}",
+  "deviceName": "Pixel 8 Pro"
+}
