@@ -1,0 +1,13 @@
+spring:
+  jpa:
+    show-sql: false
+
+unibook:
+  lab:
+    dev-endpoints-enabled: true
+    expose-dev-otp: true
+
+logging:
+  level:
+    com.unibook.lab: INFO
+    org.hibernate.SQL: WARN

@@ -1,0 +1,47 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: unibook-backend-lab
+  config:
+    import: optional:file:.env[.properties]
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:lab}
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:unibook_lab}
+    username: ${POSTGRES_USER:unibook}
+    password: ${POSTGRES_PASSWORD:unibook_lab_pass}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+
+unibook:
+  cors:
+    allowed-origins: ${UNIBOOK_CORS_ALLOWED_ORIGINS:http://localhost:8080,http://localhost:3000,http://10.0.2.2:8080}
+  minio:
+    internal-endpoint: ${MINIO_INTERNAL_ENDPOINT:http://localhost:9000}
+    public-endpoint: ${MINIO_PUBLIC_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin123}
+    bucket-public: ${MINIO_BUCKET_PUBLIC:unibook-public}
+    bucket-private: ${MINIO_BUCKET_PRIVATE:unibook-private}
+    auto-create-buckets: true
+  lab:
+    dev-endpoints-enabled: false
+    expose-dev-otp: false
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
