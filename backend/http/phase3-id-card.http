@@ -1,0 +1,53 @@
+@baseUrl = http://localhost:8080
+
+### 1. Request MinIO private presigned PUT URL (M-AUTH-06)
+POST {{baseUrl}}/api/v1/verification/id-card/presign
+Content-Type: application/json
+
+{
+  "fileName": "card_front.webp",
+  "contentType": "image/webp"
+}
+
+### 2. Submit Student ID Card (issues JWT with verified=false)
+POST {{baseUrl}}/api/v1/verification/id-card
+Content-Type: application/json
+
+{
+  "universityId": "hcmut",
+  "fullName": "Nguyễn Văn An",
+  "mssv": "2419901",
+  "maskedCardObjectKey": "id-cards/2026-12/sample.webp",
+  "autoMaskApplied": true,
+  "deviceName": "Swagger LAB"
+}
+
+### 3. Check capabilities before approval (Gate 403 -> canPostListing: false)
+GET {{baseUrl}}/api/v1/me/capabilities
+Authorization: Bearer {{accessToken}}
+
+### 4. Dev LAB: List pending ID cards with temporary MinIO previewUrl
+GET {{baseUrl}}/api/v1/dev/verification/id-card/pending
+
+### 5. Dev LAB: Approve ID card submission
+POST {{baseUrl}}/api/v1/dev/verification/id-card/{{submissionId}}/decision
+Content-Type: application/json
+
+{
+  "decision": "APPROVED"
+}
+
+### 6. Check capabilities after approval (canPostListing: true)
+GET {{baseUrl}}/api/v1/me/capabilities
+Authorization: Bearer {{accessToken}}
+
+### 7. Update next-semester course preferences (M-AUTH-08 / M-PROF-05)
+PUT {{baseUrl}}/api/v1/me/next-semester-courses
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "courseCodes": ["CO2003", "MT2013", "MT1005"],
+  "autoNotifyNewMatches": true,
+  "notifyFreebieMatches": true
+}
