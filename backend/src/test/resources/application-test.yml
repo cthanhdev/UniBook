@@ -12,6 +12,10 @@ spring:
     show-sql: false
 
 unibook:
+  jwt:
+    secret: unibook-test-jwt-secret-key-at-least-32-bytes-long
+    access-token-minutes: 30
+    refresh-token-days: 7
   minio:
     auto-create-buckets: false
   lab:

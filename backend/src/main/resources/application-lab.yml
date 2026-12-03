@@ -3,6 +3,10 @@ spring:
     show-sql: false
 
 unibook:
+  jwt:
+    secret: ${JWT_SECRET:unibook-lab-dev-jwt-secret-key-at-least-32-bytes}
+    access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:30}
+    refresh-token-days: ${JWT_REFRESH_TOKEN_DAYS:7}
   lab:
     dev-endpoints-enabled: true
     expose-dev-otp: true

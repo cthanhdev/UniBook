@@ -26,6 +26,10 @@ spring:
 unibook:
   cors:
     allowed-origins: ${UNIBOOK_CORS_ALLOWED_ORIGINS:http://localhost:8080,http://localhost:3000,http://10.0.2.2:8080}
+  jwt:
+    secret: ${JWT_SECRET:unibook-lab-dev-jwt-secret-key-at-least-32-bytes}
+    access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:30}
+    refresh-token-days: ${JWT_REFRESH_TOKEN_DAYS:7}
   minio:
     internal-endpoint: ${MINIO_INTERNAL_ENDPOINT:http://localhost:9000}
     public-endpoint: ${MINIO_PUBLIC_ENDPOINT:http://localhost:9000}
