@@ -55,7 +55,7 @@ Pods/
 
 # Local AI agent config, project memory & docs (personal machine only — do not push)
 memory/
-docs/
+docs/*
 doc/
 .agents/
 .agent/
@@ -64,9 +64,13 @@ GEMINI.md
 CLAUDE.md
 .ua/
 .understand-anything/
+graphify-out/
+refactor-tree/
 .scratch/
 GLOSSARY.md
 GLOSSARY-MAP.md
 
-# Public UI kit documentation (tracked) — exception to the local-only `docs/` rule above
+# Public UI kit & BE LAB documentation (tracked) — exceptions to the local-only `docs/*` rule above
 !assets/docs/
+!docs/backend/
+!docs/adr/
