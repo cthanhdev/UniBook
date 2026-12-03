@@ -11,12 +11,14 @@ import com.unibook.lab.dto.auth.PreferencesPatchDto;
 import com.unibook.lab.dto.auth.RefreshTokenRequestDto;
 import com.unibook.lab.dto.auth.SessionBootstrapDto;
 import com.unibook.lab.entity.Campus;
+import com.unibook.lab.entity.IdCardStatus;
 import com.unibook.lab.entity.OtpChallenge;
 import com.unibook.lab.entity.University;
 import com.unibook.lab.entity.User;
 import com.unibook.lab.entity.UserSession;
 import com.unibook.lab.exception.ApiException;
 import com.unibook.lab.repository.CampusRepository;
+import com.unibook.lab.repository.IdCardSubmissionRepository;
 import com.unibook.lab.repository.OtpChallengeRepository;
 import com.unibook.lab.repository.UniversityRepository;
 import com.unibook.lab.repository.UserRepository;
@@ -66,6 +68,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final UserSessionRepository userSessionRepository;
     private final OtpChallengeRepository otpChallengeRepository;
+    private final IdCardSubmissionRepository idCardSubmissionRepository;
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
     private final boolean exposeDevOtp;
@@ -76,6 +79,7 @@ public class AuthService {
             UserRepository userRepository,
             UserSessionRepository userSessionRepository,
             OtpChallengeRepository otpChallengeRepository,
+            IdCardSubmissionRepository idCardSubmissionRepository,
             JwtService jwtService,
             JwtProperties jwtProperties,
             @Value("${unibook.lab.expose-dev-otp:false}") boolean exposeDevOtp
@@ -85,6 +89,7 @@ public class AuthService {
         this.userRepository = userRepository;
         this.userSessionRepository = userSessionRepository;
         this.otpChallengeRepository = otpChallengeRepository;
+        this.idCardSubmissionRepository = idCardSubmissionRepository;
         this.jwtService = jwtService;
         this.jwtProperties = jwtProperties;
         this.exposeDevOtp = exposeDevOtp;
@@ -146,6 +151,41 @@ public class AuthService {
                 MAX_OTP_ATTEMPTS,
                 exposeDevOtp ? otpCode : null
         );
+    }
+
+    @Transactional(readOnly = true)
+    public User requireVerifiedUser(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> ApiException.unauthorized("Tài khoản không tồn tại hoặc phiên không hợp lệ."));
+        if (!user.isVerified()) {
+            throw ApiException.forbidden("Tài khoản sinh viên chưa xác minh danh tính.");
+        }
+        return user;
+    }
+
+    public AuthTokenResponseDto createSessionForUser(User user, String rawDeviceName) {
+        Instant now = Instant.now();
+        String rawRefreshToken = generateOpaqueRefreshToken();
+        String deviceName = (rawDeviceName == null || rawDeviceName.isBlank())
+                ? "Unknown Device"
+                : rawDeviceName.trim();
+
+        UserSession session = new UserSession(
+                user,
+                hashToken(rawRefreshToken),
+                deviceName,
+                now,
+                now.plus(jwtProperties.getRefreshTokenDays(), ChronoUnit.DAYS)
+        );
+        session = userSessionRepository.save(session);
+
+        String accessToken = jwtService.issueAccessToken(
+                user.getId(),
+                session.getId(),
+                user.getEmail(),
+                user.isVerified()
+        );
+        return new AuthTokenResponseDto(accessToken, rawRefreshToken, toAuthStudentDto(user));
     }
 
     public AuthTokenResponseDto verifyOtp(OtpVerifyRequestDto request) {
@@ -317,27 +357,7 @@ public class AuthService {
         otpChallengeRepository.save(challenge);
 
         User user = upsertVerifiedUser(challenge);
-        String rawRefreshToken = generateOpaqueRefreshToken();
-        String deviceName = (request.deviceName() == null || request.deviceName().isBlank())
-                ? "Unknown Device"
-                : request.deviceName().trim();
-
-        UserSession session = new UserSession(
-                user,
-                hashToken(rawRefreshToken),
-                deviceName,
-                now,
-                now.plus(jwtProperties.getRefreshTokenDays(), ChronoUnit.DAYS)
-        );
-        session = userSessionRepository.save(session);
-
-        String accessToken = jwtService.issueAccessToken(
-                user.getId(),
-                session.getId(),
-                user.getEmail(),
-                user.isVerified()
-        );
-        return new AuthTokenResponseDto(accessToken, rawRefreshToken, toAuthStudentDto(user));
+        return createSessionForUser(user, request.deviceName());
     }
 
     private void ensureNotLocked(String email, Instant now) {
@@ -401,7 +421,7 @@ public class AuthService {
         return "K24";
     }
 
-    private AuthStudentDto toAuthStudentDto(User user) {
+    public AuthStudentDto toAuthStudentDto(User user) {
         University university = user.getUniversity();
         return new AuthStudentDto(
                 user.getId(),
@@ -417,11 +437,15 @@ public class AuthService {
 
     private SessionBootstrapDto toSessionBootstrapDto(User user) {
         String campusName = user.getPreferredCampus() != null ? user.getPreferredCampus().getFullName() : null;
+        boolean pendingIdCard = idCardSubmissionRepository.existsByUserIdAndStatus(
+                user.getId(),
+                IdCardStatus.PENDING_24H
+        );
         return new SessionBootstrapDto(
                 "AUTHENTICATED",
                 user.isHasCompletedOnboarding(),
                 user.isVerified(),
-                false,
+                pendingIdCard,
                 user.isNotificationPermissionGranted(),
                 campusName
         );

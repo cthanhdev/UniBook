@@ -1,0 +1,117 @@
+package com.unibook.lab.controller;
+
+import com.unibook.lab.dto.verification.CancelIdCardResponseDto;
+import com.unibook.lab.dto.verification.CapabilitiesDto;
+import com.unibook.lab.dto.verification.IdCardSubmissionDto;
+import com.unibook.lab.dto.verification.IdCardSubmitRequestDto;
+import com.unibook.lab.dto.verification.IdCardSubmitResponseDto;
+import com.unibook.lab.dto.verification.NextSemesterSettingsDto;
+import com.unibook.lab.dto.verification.PresignRequestDto;
+import com.unibook.lab.dto.verification.PresignResponseDto;
+import com.unibook.lab.exception.ApiException;
+import com.unibook.lab.security.AuthenticatedUser;
+import com.unibook.lab.service.VerificationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Exposes backup Student ID Card upload/status/cancel, capability gate, and next-semester courses APIs.
+ */
+@RestController
+@RequestMapping("/api/v1")
+@Tag(name = "Verification & Capabilities", description = "Backup Student ID Card KYC, 403 Gate, and Next-Semester Courses")
+public class VerificationController {
+
+    private final VerificationService verificationService;
+
+    public VerificationController(VerificationService verificationService) {
+        this.verificationService = verificationService;
+    }
+
+    @PostMapping("/verification/id-card/presign")
+    @Operation(summary = "Create MinIO private presigned PUT URL for Student ID Card (M-AUTH-06)")
+    public PresignResponseDto presignIdCard(@Valid @RequestBody PresignRequestDto request) {
+        return verificationService.createIdCardPresign(request);
+    }
+
+    @PostMapping("/verification/id-card")
+    @Operation(summary = "Submit Student ID Card for 24h review (M-AUTH-06)")
+    public ResponseEntity<IdCardSubmitResponseDto> submitIdCard(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @Valid @RequestBody IdCardSubmitRequestDto request
+    ) {
+        IdCardSubmitResponseDto response = verificationService.submitIdCard(principal, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/verification/id-card/status")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Get latest Student ID Card verification status (M-AUTH-06)")
+    public ResponseEntity<IdCardSubmissionDto> getIdCardStatus(
+            @AuthenticationPrincipal AuthenticatedUser principal
+    ) {
+        AuthenticatedUser user = requirePrincipal(principal);
+        return verificationService.getLatestStatus(user.userId())
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    @DeleteMapping("/verification/id-card/{submissionId}")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Cancel pending Student ID Card submission and delete private image (M-AUTH-07)")
+    public CancelIdCardResponseDto cancelIdCard(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @PathVariable UUID submissionId
+    ) {
+        AuthenticatedUser user = requirePrincipal(principal);
+        return verificationService.cancelSubmission(user.userId(), submissionId);
+    }
+
+    @GetMapping("/me/capabilities")
+    @Operation(summary = "Check current student verification capabilities for 403 Gate (M-AUTH-08)")
+    public CapabilitiesDto getCapabilities(@AuthenticationPrincipal AuthenticatedUser principal) {
+        return verificationService.getMyCapabilities(principal);
+    }
+
+    @GetMapping("/me/next-semester-courses")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Read next-semester course preferences (M-PROF-05)")
+    public NextSemesterSettingsDto getNextSemesterCourses(
+            @AuthenticationPrincipal AuthenticatedUser principal
+    ) {
+        AuthenticatedUser user = requirePrincipal(principal);
+        return verificationService.getNextSemesterSettings(user.userId());
+    }
+
+    @PutMapping("/me/next-semester-courses")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Update next-semester course preferences (M-AUTH-08, M-PROF-05)")
+    public NextSemesterSettingsDto updateNextSemesterCourses(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @Valid @RequestBody NextSemesterSettingsDto request
+    ) {
+        AuthenticatedUser user = requirePrincipal(principal);
+        return verificationService.updateNextSemesterSettings(user.userId(), request);
+    }
+
+    private AuthenticatedUser requirePrincipal(AuthenticatedUser principal) {
+        if (principal == null) {
+            throw ApiException.unauthorized("Phiên đăng nhập đã hết hạn hoặc chưa xác thực.");
+        }
+        return principal;
+    }
+}

@@ -12,4 +12,6 @@ public interface UserNextSemesterCourseRepository extends JpaRepository<UserNext
     boolean existsByUserIdAndCourseCode(UUID userId, String courseCode);
 
     void deleteByUserIdAndCourseCode(UUID userId, String courseCode);
+
+    void deleteAllByUserId(UUID userId);
 }
