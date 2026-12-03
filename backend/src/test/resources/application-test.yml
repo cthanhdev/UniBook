@@ -1,0 +1,19 @@
+spring:
+  config:
+    import: ""
+  datasource:
+    url: jdbc:h2:mem:unibook_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+unibook:
+  minio:
+    auto-create-buckets: false
+  lab:
+    dev-endpoints-enabled: true
+    expose-dev-otp: true

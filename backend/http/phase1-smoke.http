@@ -1,0 +1,21 @@
+@baseUrl = http://localhost:8080
+
+### 1. Health & MinIO readiness
+GET {{baseUrl}}/api/v1/health
+Accept: application/json
+
+### 2. Supported Universities (M-AUTH-01)
+GET {{baseUrl}}/api/v1/universities
+Accept: application/json
+
+### 3. Campus Zones (M-DISC-01)
+GET {{baseUrl}}/api/v1/campuses
+Accept: application/json
+
+### 4. University Courses (M-AUTH-08)
+GET {{baseUrl}}/api/v1/universities/hcmut/courses
+Accept: application/json
+
+### 5. Standard 404 Error Envelope
+GET {{baseUrl}}/api/v1/universities/unknown-id/courses
+Accept: application/json
