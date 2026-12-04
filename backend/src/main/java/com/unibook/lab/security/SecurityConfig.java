@@ -48,7 +48,13 @@ public class SecurityConfig {
                                 "/api/v1/verification/id-card/presign",
                                 "/api/v1/verification/id-card"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/me/capabilities").permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/me/capabilities",
+                                "/api/v1/listings/feed",
+                                "/api/v1/listings/search",
+                                "/api/v1/listings/search/count",
+                                "/api/v1/recommendations/next-semester"
+                        ).permitAll()
                         .requestMatchers("/api/v1/dev/**").permitAll()
                         .requestMatchers(
                                 "/api/v1/health",
