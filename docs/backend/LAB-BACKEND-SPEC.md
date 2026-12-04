@@ -8,7 +8,7 @@
 
 ## 1. Architecture Overview
 
-UniBook Backend LAB được thiết kế theo mô hình **Modular Monolith Layered** trên **Spring Boot 3.4.3 (Java 21 LTS, Maven Wrapper)** kết hợp **2 container Docker duy nhất (`postgres:16-alpine` + `minio/minio`)** và chế độ **Flutter Hybrid Mode** ở tầng client (`mobile/`):
+UniBook Backend LAB được thiết kế theo mô hình **Modular Monolith Layered** trên **Spring Boot 3.4.3 (Java 21 LTS, Maven Wrapper)** kết hợp **2 container Docker duy nhất (`postgres:16-alpine` + `cgr.dev/chainguard/minio:latest`)** và chế độ **Flutter Hybrid Mode** ở tầng client (`mobile/`):
 
 - **6 cụm lõi nối Backend thật (`useMockApi: false`):** `splash`, `auth`, `discovery`, `book_detail`, `listing_wizard`, `profile_storefront`.
 - **4 cụm ngoài phạm vi LAB giữ nguyên Mock:** `safe_chat`, `handover`, `safety`, `settings_notifications` (không chạy WebSocket/STOMP, không sập app khi điều hướng).
@@ -78,7 +78,7 @@ backend/
 | :--- | :--- | :--- |
 | **Runtime & Build** | Spring Boot `3.4.3` (Java `21` LTS), **Maven Wrapper (`mvnw`/`mvnw.cmd`)**, kiến trúc **Layered** | Pingora Rust LB, Multi-replica, Nginx, Gradle |
 | **Database & Migration** | **1 container `postgres:16-alpine`**, JPA `ddl-auto=update`, Java `DataSeeder` idempotent | Redis, Flyway, ShedLock, bảng `idempotency_keys` |
-| **Object Storage** | **1 container `minio/minio`** (`unibook-public` public-read & `unibook-private`), tách `MINIO_INTERNAL_ENDPOINT` & `MINIO_PUBLIC_ENDPOINT` trong `.env` | MinIO Cluster, Shared Volume HMAC |
+| **Object Storage** | **1 container `cgr.dev/chainguard/minio:latest`** (`unibook-public` public-read & `unibook-private`), tách `MINIO_INTERNAL_ENDPOINT` & `MINIO_PUBLIC_ENDPOINT` trong `.env` | MinIO Cluster, Shared Volume HMAC |
 | **Auth, OTP & KYC** | JWT `Access (30m)` + `Refresh (7d)` lưu bảng `user_sessions`; OTP 6 số lưu bảng `otp_challenges`, in log + trả `devOtpCode` (profile `lab`), lockout `5` lần → `429 (15:00)`, Dev Swagger API duyệt/từ chối Thẻ SV | SMTP thật, FCM Push, Python OCR, Web Admin UI |
 | **Testing** | **Spring Boot Test + H2 in-memory** (`.\mvnw.cmd test`) + Swagger UI + `backend/http/*.http` | Testcontainers |
 | **Flutter (`mobile/`)** | **Hybrid Mode**: `Dio` + `flutter_secure_storage` nối **6 cụm lõi** (`splash`, `auth`, `discovery`, `book_detail`, `listing_wizard`, `profile_storefront`) | WebSocket/STOMP, Drift SQLite offline, nối 4 cụm ngoài LAB (`safe_chat`, `handover`, `safety`, `settings_notifications`) |

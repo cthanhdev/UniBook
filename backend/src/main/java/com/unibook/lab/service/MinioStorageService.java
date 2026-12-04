@@ -2,9 +2,13 @@ package com.unibook.lab.service;
 
 import com.unibook.lab.config.MinioProperties;
 import io.minio.BucketExistsArgs;
+import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
+import io.minio.RemoveObjectArgs;
 import io.minio.SetBucketPolicyArgs;
+import io.minio.http.Method;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -13,7 +17,8 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 /**
- * Bootstraps public and private MinIO buckets and checks storage readiness.
+ * Bootstraps public and private MinIO buckets, checks storage readiness,
+ * generates SigV4 Presigned URLs, and cleans up removed objects.
  */
 @Service
 public class MinioStorageService {
@@ -21,13 +26,16 @@ public class MinioStorageService {
     private static final Logger log = LoggerFactory.getLogger(MinioStorageService.class);
 
     private final MinioClient internalMinioClient;
+    private final MinioClient publicMinioClient;
     private final MinioProperties props;
 
     public MinioStorageService(
             @Qualifier("internalMinioClient") MinioClient internalMinioClient,
+            @Qualifier("publicMinioClient") MinioClient publicMinioClient,
             MinioProperties props
     ) {
         this.internalMinioClient = internalMinioClient;
+        this.publicMinioClient = publicMinioClient;
         this.props = props;
     }
 
@@ -61,6 +69,68 @@ public class MinioStorageService {
             return publicExists && privateExists;
         } catch (Exception ex) {
             return false;
+        }
+    }
+
+    public String getPublicBucket() {
+        return props.getBucketPublic();
+    }
+
+    public String getPrivateBucket() {
+        return props.getBucketPrivate();
+    }
+
+    public String presignPut(String bucket, String objectKey, int expirySeconds) {
+        try {
+            return publicMinioClient.getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder()
+                            .method(Method.PUT)
+                            .bucket(bucket)
+                            .object(objectKey)
+                            .expiry(expirySeconds, TimeUnit.SECONDS)
+                            .build()
+            );
+        } catch (Exception ex) {
+            throw new IllegalStateException("Cannot generate MinIO presigned PUT URL", ex);
+        }
+    }
+
+    public String presignGet(String bucket, String objectKey, int expirySeconds) {
+        try {
+            return publicMinioClient.getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder()
+                            .method(Method.GET)
+                            .bucket(bucket)
+                            .object(objectKey)
+                            .expiry(expirySeconds, TimeUnit.SECONDS)
+                            .build()
+            );
+        } catch (Exception ex) {
+            throw new IllegalStateException("Cannot generate MinIO presigned GET URL", ex);
+        }
+    }
+
+    public String publicObjectUrl(String bucket, String objectKey) {
+        String base = props.getPublicEndpoint();
+        if (base.endsWith("/")) {
+            base = base.substring(0, base.length() - 1);
+        }
+        return base + "/" + bucket + "/" + objectKey;
+    }
+
+    public void deleteObject(String bucket, String objectKey) {
+        if (objectKey == null || objectKey.isBlank()) {
+            return;
+        }
+        try {
+            internalMinioClient.removeObject(
+                    RemoveObjectArgs.builder()
+                            .bucket(bucket)
+                            .object(objectKey)
+                            .build()
+            );
+        } catch (Exception ex) {
+            log.warn("Failed to remove MinIO object {}/{}: {}", bucket, objectKey, ex.getMessage());
         }
     }
 

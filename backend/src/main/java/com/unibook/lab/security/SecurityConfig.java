@@ -44,6 +44,12 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/verification/id-card/presign",
+                                "/api/v1/verification/id-card"
+                        ).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/me/capabilities").permitAll()
+                        .requestMatchers("/api/v1/dev/**").permitAll()
                         .requestMatchers(
                                 "/api/v1/health",
                                 "/api/v1/universities/**",
