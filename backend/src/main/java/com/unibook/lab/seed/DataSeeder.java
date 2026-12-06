@@ -2,6 +2,7 @@ package com.unibook.lab.seed;
 
 import com.unibook.lab.entity.Campus;
 import com.unibook.lab.entity.Course;
+import com.unibook.lab.entity.Favorite;
 import com.unibook.lab.entity.Listing;
 import com.unibook.lab.entity.ListingImage;
 import com.unibook.lab.entity.ListingMode;
@@ -11,6 +12,7 @@ import com.unibook.lab.entity.User;
 import com.unibook.lab.entity.UserNextSemesterCourse;
 import com.unibook.lab.repository.CampusRepository;
 import com.unibook.lab.repository.CourseRepository;
+import com.unibook.lab.repository.FavoriteRepository;
 import com.unibook.lab.repository.ListingImageRepository;
 import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.UniversityRepository;
@@ -40,6 +42,7 @@ public class DataSeeder implements ApplicationRunner {
     private final UserNextSemesterCourseRepository userNextSemesterCourseRepository;
     private final ListingRepository listingRepository;
     private final ListingImageRepository listingImageRepository;
+    private final FavoriteRepository favoriteRepository;
 
     public DataSeeder(
             UniversityRepository universityRepository,
@@ -48,7 +51,8 @@ public class DataSeeder implements ApplicationRunner {
             UserRepository userRepository,
             UserNextSemesterCourseRepository userNextSemesterCourseRepository,
             ListingRepository listingRepository,
-            ListingImageRepository listingImageRepository
+            ListingImageRepository listingImageRepository,
+            FavoriteRepository favoriteRepository
     ) {
         this.universityRepository = universityRepository;
         this.campusRepository = campusRepository;
@@ -57,6 +61,7 @@ public class DataSeeder implements ApplicationRunner {
         this.userNextSemesterCourseRepository = userNextSemesterCourseRepository;
         this.listingRepository = listingRepository;
         this.listingImageRepository = listingImageRepository;
+        this.favoriteRepository = favoriteRepository;
     }
 
     @Override
@@ -127,6 +132,29 @@ public class DataSeeder implements ApplicationRunner {
 
         if (listingRepository.count() == 0) {
             seedListings(minhAnh, quocHuy, cs1, cs2);
+        }
+        if (favoriteRepository.count() == 0) {
+            seedFavorites(minhAnh);
+        }
+    }
+
+    private void seedFavorites(User minhAnh) {
+        List<Listing> allListings = listingRepository.findAll();
+        int seeded = 0;
+        for (Listing listing : allListings) {
+            boolean isCo2003Main = listing.getStatus() == ListingStatus.ACTIVE
+                    && "CO2003".equals(listing.getCourseCode())
+                    && !"minhanh@hcmut.edu.vn".equals(listing.getSeller().getEmail());
+            boolean isCo2007 = listing.getStatus() == ListingStatus.ACTIVE
+                    && "CO2007".equals(listing.getCourseCode());
+            if ((isCo2003Main || isCo2007)
+                    && !favoriteRepository.existsByUserIdAndListingId(minhAnh.getId(), listing.getId())) {
+                favoriteRepository.save(new Favorite(minhAnh, listing));
+                seeded++;
+            }
+        }
+        if (seeded > 0) {
+            log.info("Seeded {} sample favorites for {}", seeded, minhAnh.getEmail());
         }
     }
 

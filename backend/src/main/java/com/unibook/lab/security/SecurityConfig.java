@@ -53,6 +53,8 @@ public class SecurityConfig {
                                 "/api/v1/listings/feed",
                                 "/api/v1/listings/search",
                                 "/api/v1/listings/search/count",
+                                "/api/v1/listings/alternatives",
+                                "/api/v1/listings/*",
                                 "/api/v1/recommendations/next-semester"
                         ).permitAll()
                         .requestMatchers("/api/v1/dev/**").permitAll()

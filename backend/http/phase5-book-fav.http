@@ -1,0 +1,21 @@
+@baseUrl = http://localhost:8080
+@listingId = 00000000-0000-0000-0000-000000000000
+
+### 1. Book Detail & Highlight Pages (M-BOOK-01)
+GET {{baseUrl}}/api/v1/listings/{{listingId}}
+Authorization: Bearer {{accessToken}}
+
+### 2. Course Alternatives (M-BOOK-02)
+GET {{baseUrl}}/api/v1/listings/alternatives?courseCode=CO2003&excludeListingId={{listingId}}&limit=4
+
+### 3. Add Favorite (Idempotent, M-BOOK-03)
+PUT {{baseUrl}}/api/v1/favorites/{{listingId}}
+Authorization: Bearer {{accessToken}}
+
+### 4. Remove Favorite (Idempotent, M-BOOK-03)
+DELETE {{baseUrl}}/api/v1/favorites/{{listingId}}
+Authorization: Bearer {{accessToken}}
+
+### 5. My Favorites List (M-BOOK-04)
+GET {{baseUrl}}/api/v1/me/favorites
+Authorization: Bearer {{accessToken}}
