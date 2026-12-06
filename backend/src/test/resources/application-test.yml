@@ -12,6 +12,8 @@ spring:
     show-sql: false
 
 unibook:
+  auth:
+    otp-resend-cooldown-seconds: 0
   jwt:
     secret: unibook-test-jwt-secret-key-at-least-32-bytes-long
     access-token-minutes: 30

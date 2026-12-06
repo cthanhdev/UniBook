@@ -13,6 +13,7 @@ import com.unibook.lab.dto.auth.SessionBootstrapDto;
 import com.unibook.lab.entity.Campus;
 import com.unibook.lab.entity.IdCardStatus;
 import com.unibook.lab.entity.OtpChallenge;
+import com.unibook.lab.entity.OtpMode;
 import com.unibook.lab.entity.University;
 import com.unibook.lab.entity.User;
 import com.unibook.lab.entity.UserSession;
@@ -60,6 +61,7 @@ public class AuthService {
     private static final int RESEND_COOLDOWN_SECONDS = 119;
     private static final int MAX_OTP_ATTEMPTS = 5;
     private static final int LOCKOUT_SECONDS = 900;
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
     private static final Pattern MSSV_PATTERN = Pattern.compile("^[A-Za-z0-9]{5,32}$");
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
@@ -72,6 +74,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
     private final boolean exposeDevOtp;
+    private final long otpResendCooldownSeconds;
 
     public AuthService(
             UniversityRepository universityRepository,
@@ -82,7 +85,8 @@ public class AuthService {
             IdCardSubmissionRepository idCardSubmissionRepository,
             JwtService jwtService,
             JwtProperties jwtProperties,
-            @Value("${unibook.lab.expose-dev-otp:false}") boolean exposeDevOtp
+            @Value("${unibook.lab.expose-dev-otp:false}") boolean exposeDevOtp,
+            @Value("${unibook.auth.otp-resend-cooldown-seconds:119}") long otpResendCooldownSeconds
     ) {
         this.universityRepository = universityRepository;
         this.campusRepository = campusRepository;
@@ -93,6 +97,7 @@ public class AuthService {
         this.jwtService = jwtService;
         this.jwtProperties = jwtProperties;
         this.exposeDevOtp = exposeDevOtp;
+        this.otpResendCooldownSeconds = Math.max(0, otpResendCooldownSeconds);
     }
 
     public OtpChallengeResponseDto requestOtp(OtpRequestDto request) {
@@ -109,8 +114,7 @@ public class AuthService {
         }
 
         String allowedDomain = university.getAllowedEmailDomain().toLowerCase(Locale.ROOT);
-        int atIndex = email.indexOf('@');
-        if (atIndex <= 0 || !email.endsWith("@" + allowedDomain)) {
+        if (!EMAIL_PATTERN.matcher(email).matches() || !email.endsWith("@" + allowedDomain)) {
             fieldErrors.put(
                     "email",
                     "Email phải có đuôi @" + university.getAllowedEmailDomain()
@@ -126,8 +130,15 @@ public class AuthService {
             throw ApiException.validation("Thông tin xác thực chưa hợp lệ.", fieldErrors);
         }
 
+        userRepository.findByUniversityIdAndMssv(university.getId(), mssv)
+                .filter(existing -> !existing.getEmail().equalsIgnoreCase(email))
+                .ifPresent(existing -> {
+                    throw ApiException.conflict("MSSV này đã được liên kết với một email sinh viên khác.");
+                });
+
         Instant now = Instant.now();
         ensureNotLocked(email, now);
+        enforceResendCooldown(email, now);
 
         otpChallengeRepository.invalidateActiveChallengesByEmail(email);
 
@@ -143,11 +154,15 @@ public class AuthService {
         challenge = otpChallengeRepository.save(challenge);
         log.info("[LAB OTP] email={} code={}", email, otpCode);
 
+        int reportedCooldown = otpResendCooldownSeconds > 0
+                ? (int) otpResendCooldownSeconds
+                : RESEND_COOLDOWN_SECONDS;
+
         return new OtpChallengeResponseDto(
                 challenge.getId(),
                 email,
                 OTP_TTL_SECONDS,
-                RESEND_COOLDOWN_SECONDS,
+                reportedCooldown,
                 MAX_OTP_ATTEMPTS,
                 exposeDevOtp ? otpCode : null
         );
@@ -189,11 +204,11 @@ public class AuthService {
     }
 
     public AuthTokenResponseDto verifyOtp(OtpVerifyRequestDto request) {
-        return completeOtpVerification(request);
+        return completeOtpVerification(request, false);
     }
 
     public AuthTokenResponseDto reauthenticateInPlace(OtpVerifyRequestDto request) {
-        return completeOtpVerification(request);
+        return completeOtpVerification(request, true);
     }
 
     public Map<String, Boolean> invalidateOtp(UUID otpSessionId) {
@@ -214,27 +229,23 @@ public class AuthService {
         }
 
         Instant now = Instant.now();
-        return otpChallengeRepository.findFirstByEmailIgnoreCaseOrderByCreatedAtDesc(normalizedEmail)
-                .map(latest -> {
-                    Instant lockedUntil = latest.getLockedUntil();
-                    if (lockedUntil != null && lockedUntil.isAfter(now)) {
-                        long retryAfter = Math.max(1, Duration.between(now, lockedUntil).getSeconds());
-                        return new LockoutStatusDto(true, retryAfter, 0);
-                    }
-                    if (lockedUntil != null) {
-                        return new LockoutStatusDto(false, 0, MAX_OTP_ATTEMPTS);
-                    }
-                    int remaining = Math.max(0, MAX_OTP_ATTEMPTS - latest.getFailedAttempts());
-                    return new LockoutStatusDto(false, 0, remaining);
+        return otpChallengeRepository.findFirstByEmailIgnoreCaseAndLockedUntilAfterOrderByCreatedAtDesc(normalizedEmail, now)
+                .map(locked -> {
+                    long retryAfter = Math.max(1, Duration.between(now, locked.getLockedUntil()).getSeconds());
+                    return new LockoutStatusDto(true, retryAfter, 0);
                 })
-                .orElseGet(() -> new LockoutStatusDto(false, 0, MAX_OTP_ATTEMPTS));
+                .orElseGet(() -> {
+                    int recentFailures = countRecentFailedAttempts(normalizedEmail, now);
+                    int remaining = Math.max(0, MAX_OTP_ATTEMPTS - recentFailures);
+                    return new LockoutStatusDto(false, 0, remaining);
+                });
     }
 
     public AuthTokenResponseDto refresh(RefreshTokenRequestDto request) {
         String tokenHash = hashToken(request.refreshToken().trim());
         Instant now = Instant.now();
 
-        UserSession session = userSessionRepository.findByRefreshTokenHash(tokenHash)
+        UserSession session = userSessionRepository.findByRefreshTokenHashForUpdate(tokenHash)
                 .orElseThrow(() -> ApiException.unauthorized("Phiên đăng nhập không tồn tại hoặc đã hết hạn."));
 
         if (session.getRevokedAt() != null || !session.getExpiresAt().isAfter(now)) {
@@ -281,6 +292,12 @@ public class AuthService {
             String campusId = request.preferredCampusId().trim();
             Campus campus = campusRepository.findById(campusId)
                     .orElseThrow(() -> ApiException.notFound("Không tìm thấy cơ sở.", campusId));
+            if (!campus.getUniversity().getId().equals(user.getUniversity().getId())) {
+                throw ApiException.validation(
+                        "Cơ sở không thuộc trường đại học của bạn.",
+                        Map.of("preferredCampusId", "Cơ sở không thuộc trường đại học của bạn.")
+                );
+            }
             user.setPreferredCampus(campus);
         }
 
@@ -319,12 +336,25 @@ public class AuthService {
         return Map.of("revokedCount", revokedCount);
     }
 
-    private AuthTokenResponseDto completeOtpVerification(OtpVerifyRequestDto request) {
-        OtpChallenge challenge = otpChallengeRepository.findById(request.otpSessionId())
+    private AuthTokenResponseDto completeOtpVerification(OtpVerifyRequestDto request, boolean reauthOnly) {
+        OtpChallenge challenge = otpChallengeRepository.findByIdForUpdate(request.otpSessionId())
                 .orElseThrow(() -> ApiException.validation(
                         "Phiên OTP không tồn tại hoặc đã hết hạn.",
                         Map.of("otpCode", "Mã OTP không hợp lệ hoặc phiên đã hết hạn.")
                 ));
+
+        if (reauthOnly && challenge.getMode() != OtpMode.REAUTH) {
+            throw ApiException.validation(
+                    "Phiên OTP không dành cho xác thực lại.",
+                    Map.of("otpSessionId", "Phiên OTP này không thuộc luồng xác thực lại (REAUTH).")
+            );
+        }
+        if (!reauthOnly && challenge.getMode() == OtpMode.REAUTH) {
+            throw ApiException.validation(
+                    "Vui lòng hoàn tất xác thực lại qua endpoint /auth/reauth.",
+                    Map.of("otpSessionId", "Phiên OTP REAUTH chỉ dùng tại /api/v1/auth/reauth.")
+            );
+        }
 
         Instant now = Instant.now();
         ensureChallengeAndEmailNotLocked(challenge, now);
@@ -337,9 +367,9 @@ public class AuthService {
         }
 
         if (!challenge.getOtpCode().equals(request.otpCode().trim())) {
-            int nextAttempts = challenge.getFailedAttempts() + 1;
-            challenge.setFailedAttempts(nextAttempts);
-            if (nextAttempts >= MAX_OTP_ATTEMPTS) {
+            int recentFailures = countRecentFailedAttempts(challenge.getEmail(), now) + 1;
+            challenge.setFailedAttempts(challenge.getFailedAttempts() + 1);
+            if (recentFailures >= MAX_OTP_ATTEMPTS) {
                 challenge.setLockedUntil(now.plusSeconds(LOCKOUT_SECONDS));
                 otpChallengeRepository.save(challenge);
                 throw ApiException.rateLimited(
@@ -348,7 +378,7 @@ public class AuthService {
                 );
             }
             otpChallengeRepository.save(challenge);
-            int remaining = MAX_OTP_ATTEMPTS - nextAttempts;
+            int remaining = MAX_OTP_ATTEMPTS - recentFailures;
             String message = "Mã OTP chưa chính xác (còn " + remaining + " lần thử).";
             throw ApiException.validation(message, Map.of("otpCode", message));
         }
@@ -358,6 +388,44 @@ public class AuthService {
 
         User user = upsertVerifiedUser(challenge);
         return createSessionForUser(user, request.deviceName());
+    }
+
+    private void enforceResendCooldown(String email, Instant now) {
+        if (otpResendCooldownSeconds <= 0) {
+            return;
+        }
+        otpChallengeRepository.findFirstByEmailIgnoreCaseOrderByCreatedAtDesc(email)
+                .filter(latest -> latest.getUsedAt() == null && !latest.isInvalidated())
+                .ifPresent(latest -> {
+                    Instant allowedAt = latest.getCreatedAt().plusSeconds(otpResendCooldownSeconds);
+                    if (allowedAt.isAfter(now)) {
+                        int retryAfter = (int) Math.max(1, Duration.between(now, allowedAt).getSeconds());
+                        throw ApiException.rateLimited(
+                                "Vui lòng chờ " + retryAfter + " giây trước khi yêu cầu mã OTP mới.",
+                                retryAfter
+                        );
+                    }
+                });
+    }
+
+    private int countRecentFailedAttempts(String email, Instant now) {
+        Instant windowStart = now.minusSeconds(LOCKOUT_SECONDS);
+        Instant lastUsed = otpChallengeRepository
+                .findFirstByEmailIgnoreCaseAndUsedAtIsNotNullOrderByUsedAtDesc(email)
+                .map(OtpChallenge::getUsedAt)
+                .orElse(null);
+        if (lastUsed != null && lastUsed.isAfter(windowStart)) {
+            windowStart = lastUsed;
+        }
+        Instant lastExpiredLockout = otpChallengeRepository
+                .findFirstByEmailIgnoreCaseAndLockedUntilNotNullOrderByLockedUntilDesc(email)
+                .map(OtpChallenge::getLockedUntil)
+                .filter(lockedUntil -> !lockedUntil.isAfter(now))
+                .orElse(null);
+        if (lastExpiredLockout != null && lastExpiredLockout.isAfter(windowStart)) {
+            windowStart = lastExpiredLockout;
+        }
+        return otpChallengeRepository.sumUnusedFailedAttemptsSince(email, windowStart);
     }
 
     private void ensureNotLocked(String email, Instant now) {
@@ -383,9 +451,7 @@ public class AuthService {
     }
 
     private User upsertVerifiedUser(OtpChallenge challenge) {
-        User existing = userRepository.findByEmailIgnoreCase(challenge.getEmail())
-                .or(() -> userRepository.findByUniversityIdAndMssv(challenge.getUniversityId(), challenge.getMssv()))
-                .orElse(null);
+        User existing = userRepository.findByEmailIgnoreCase(challenge.getEmail()).orElse(null);
 
         if (existing != null) {
             if (!existing.isVerified()) {
@@ -394,6 +460,11 @@ public class AuthService {
             }
             return existing;
         }
+
+        userRepository.findByUniversityIdAndMssv(challenge.getUniversityId(), challenge.getMssv())
+                .ifPresent(conflict -> {
+                    throw ApiException.conflict("MSSV này đã được liên kết với một email sinh viên khác.");
+                });
 
         University university = universityRepository.findById(challenge.getUniversityId())
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy trường đại học.", challenge.getUniversityId()));
