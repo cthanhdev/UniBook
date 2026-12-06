@@ -13,8 +13,12 @@ import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.UserRepository;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Manages idempotent favorite toggles and saved textbook lists (`M-BOOK-03`, `M-BOOK-04`).
@@ -26,27 +30,38 @@ public class FavoriteService {
     private final FavoriteRepository favoriteRepository;
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
+    private final TransactionTemplate requiresNewTx;
 
     public FavoriteService(
             FavoriteRepository favoriteRepository,
             ListingRepository listingRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            PlatformTransactionManager transactionManager
     ) {
         this.favoriteRepository = favoriteRepository;
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
+        this.requiresNewTx = new TransactionTemplate(transactionManager);
+        this.requiresNewTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     public FavoriteToggleResponseDto addFavorite(UUID userId, UUID listingId) {
         Listing listing = listingRepository.findById(listingId)
-                .filter(l -> l.getStatus() != ListingStatus.TRASH)
+                .filter(l -> (l.getStatus() == ListingStatus.ACTIVE || l.getStatus() == ListingStatus.SOLD) && !l.isHidden())
                 .orElseThrow(() -> ApiException.notFound("Nội dung không còn tồn tại hoặc đã bị gỡ.", listingId.toString()));
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.unauthorized("Phiên đăng nhập không hợp lệ."));
+        if (!userRepository.existsById(userId)) {
+            throw ApiException.unauthorized("Phiên đăng nhập không hợp lệ.");
+        }
 
         if (!favoriteRepository.existsByUserIdAndListingId(userId, listingId)) {
-            favoriteRepository.save(new Favorite(user, listing));
+            try {
+                requiresNewTx.executeWithoutResult(status -> favoriteRepository.saveAndFlush(
+                        new Favorite(userRepository.getReferenceById(userId), listingRepository.getReferenceById(listing.getId()))
+                ));
+            } catch (DataIntegrityViolationException ignored) {
+                // Concurrent double-tap already persisted the unique (user_id, listing_id) favorite.
+            }
         }
 
         int count = favoriteRepository.countByListingId(listingId);
@@ -70,8 +85,8 @@ public class FavoriteService {
         Listing listing = fav.getListing();
         User seller = listing.getSeller();
         String mappedStatus = switch (listing.getStatus()) {
-            case ACTIVE -> "AVAILABLE";
-            case SOLD -> "SOLD";
+            case ACTIVE -> listing.isHidden() ? "REMOVED_404" : "AVAILABLE";
+            case SOLD -> listing.isHidden() ? "REMOVED_404" : "SOLD";
             case TRASH, DRAFT -> "REMOVED_404";
         };
         String exchangeLabel = listing.getMode() == ListingMode.SWAP ? "Nhận trao đổi" : null;

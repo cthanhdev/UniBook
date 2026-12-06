@@ -31,12 +31,16 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Handles Explore feed, Confirm-by-preview search/count, Next-Semester Auto-Match,
@@ -56,6 +60,7 @@ public class DiscoveryService {
     private final UserRepository userRepository;
     private final UserNextSemesterCourseRepository nextCourseRepository;
     private final FavoriteRepository favoriteRepository;
+    private final TransactionTemplate requiresNewTx;
 
     public DiscoveryService(
             ListingRepository listingRepository,
@@ -64,7 +69,8 @@ public class DiscoveryService {
             CourseAlertRepository courseAlertRepository,
             UserRepository userRepository,
             UserNextSemesterCourseRepository nextCourseRepository,
-            FavoriteRepository favoriteRepository
+            FavoriteRepository favoriteRepository,
+            PlatformTransactionManager transactionManager
     ) {
         this.listingRepository = listingRepository;
         this.campusRepository = campusRepository;
@@ -73,6 +79,8 @@ public class DiscoveryService {
         this.userRepository = userRepository;
         this.nextCourseRepository = nextCourseRepository;
         this.favoriteRepository = favoriteRepository;
+        this.requiresNewTx = new TransactionTemplate(transactionManager);
+        this.requiresNewTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     public DiscoveryFeedResponseDto fetchFeed(
@@ -221,10 +229,17 @@ public class DiscoveryService {
     @Transactional(noRollbackFor = ApiException.class)
     public CourseAlertDto subscribeCourseAlert(UUID userId, String rawCourseCode) {
         String code = validateCourseCode(rawCourseCode);
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.unauthorized("Phiên đăng nhập không hợp lệ."));
+        if (!userRepository.existsById(userId)) {
+            throw ApiException.unauthorized("Phiên đăng nhập không hợp lệ.");
+        }
         if (!courseAlertRepository.existsByUserIdAndCourseCode(userId, code)) {
-            courseAlertRepository.save(new CourseAlert(user, code));
+            try {
+                requiresNewTx.executeWithoutResult(status ->
+                        courseAlertRepository.saveAndFlush(new CourseAlert(userRepository.getReferenceById(userId), code))
+                );
+            } catch (DataIntegrityViolationException ignored) {
+                // Concurrent double-tap already persisted the unique (user_id, course_code) alert.
+            }
         }
         return new CourseAlertDto(code, true);
     }
@@ -294,9 +309,21 @@ public class DiscoveryService {
                 : listingRepository.countByCampusIdAndStatusAndHiddenFalse(normalizedCampus, ListingStatus.ACTIVE);
 
         List<String> matchCodes = resolveUserCourseCodes(principal);
-        int nextSemesterMatchCount = matchCodes.isEmpty()
-                ? 0
-                : listingRepository.countByCourseCodeInAndStatusAndHiddenFalse(matchCodes, ListingStatus.ACTIVE);
+        int nextSemesterMatchCount;
+        if (matchCodes.isEmpty()) {
+            nextSemesterMatchCount = 0;
+        } else if ("all".equals(normalizedCampus)) {
+            nextSemesterMatchCount = listingRepository.countByCourseCodeInAndStatusAndHiddenFalse(
+                    matchCodes,
+                    ListingStatus.ACTIVE
+            );
+        } else {
+            nextSemesterMatchCount = listingRepository.countByCampusIdAndCourseCodeInAndStatusAndHiddenFalse(
+                    normalizedCampus,
+                    matchCodes,
+                    ListingStatus.ACTIVE
+            );
+        }
 
         return new DiscoveryFeedResponseDto(items, totalCampusBooks, nextSemesterMatchCount, false, false);
     }

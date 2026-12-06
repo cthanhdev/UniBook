@@ -56,19 +56,24 @@ public class BookDetailService {
                 .orElseThrow(() -> ApiException.notFound("Nội dung không còn tồn tại hoặc đã bị gỡ.", listingId.toString()));
 
         boolean isOwner = principal != null && listing.getSeller().getId().equals(principal.userId());
-        if (listing.getStatus() == ListingStatus.TRASH || (listing.getStatus() == ListingStatus.DRAFT && !isOwner)) {
+        if (listing.getStatus() == ListingStatus.TRASH
+                || (listing.getStatus() == ListingStatus.DRAFT && !isOwner)
+                || (listing.isHidden() && !isOwner)) {
             throw ApiException.notFound("Nội dung không còn tồn tại hoặc đã bị gỡ.", listingId.toString());
         }
 
-        listing.setViewsCount(listing.getViewsCount() + 1);
-        Listing savedListing = listingRepository.save(listing);
-        String publisherTag = savedListing.getPublisherTag();
+        int updatedViewsCount = listing.getViewsCount();
+        if (listing.getStatus() == ListingStatus.ACTIVE || listing.getStatus() == ListingStatus.SOLD) {
+            listingRepository.incrementViewsCount(listingId);
+            updatedViewsCount += 1;
+        }
+        String publisherTag = listing.getPublisherTag();
 
         List<HighlightPageDto> pages = listingImageRepository.findAllByListingIdOrderBySortOrderAsc(listingId).stream()
                 .map(img -> toHighlightPageDto(img, publisherTag))
                 .toList();
 
-        User seller = savedListing.getSeller();
+        User seller = listing.getSeller();
         String cohortBadge = seller.getUniversity().getShortCode() + " " + seller.getCohort();
         BookSellerSummaryDto sellerDto = new BookSellerSummaryDto(
                 seller.getId(),
@@ -79,42 +84,46 @@ public class BookDetailService {
                 seller.getRatingAvg(),
                 seller.getReviewCount(),
                 "Phản hồi ~8 phút",
-                deserializeStrings(savedListing.getHandoffSpotsJson()),
+                deserializeStrings(listing.getHandoffSpotsJson()),
                 seller.getCohort().endsWith("1")
         );
 
-        String exchangeTargetLabel = savedListing.getMode() == ListingMode.SWAP
-                ? (savedListing.getSwapTargetCourse() != null && !savedListing.getSwapTargetCourse().isBlank()
-                        ? "Đổi lấy " + savedListing.getSwapTargetCourse()
+        String exchangeTargetLabel = listing.getMode() == ListingMode.SWAP
+                ? (listing.getSwapTargetCourse() != null && !listing.getSwapTargetCourse().isBlank()
+                        ? "Đổi lấy " + listing.getSwapTargetCourse()
                         : "Nhận trao đổi 1–1")
                 : null;
 
-        String mappedStatus = savedListing.getStatus() == ListingStatus.SOLD ? "SOLD" : "AVAILABLE";
+        String mappedStatus = switch (listing.getStatus()) {
+            case SOLD -> "SOLD";
+            case DRAFT -> "DRAFT";
+            case ACTIVE, TRASH -> "AVAILABLE";
+        };
         boolean isFavorite = principal != null && favoriteRepository.existsByUserIdAndListingId(principal.userId(), listingId);
         int favoriteCount = favoriteRepository.countByListingId(listingId);
 
         return new BookDetailDto(
-                savedListing.getId(),
-                savedListing.getCourseCode(),
-                savedListing.getTitle(),
-                savedListing.getCoverShortTitle(),
-                savedListing.getCoverSubtitle(),
-                savedListing.getPublisherTag(),
-                savedListing.getPaletteName(),
-                formatRelativeTime(savedListing.getCreatedAt(), "Đăng"),
-                savedListing.getMode(),
-                savedListing.getPriceVnd(),
-                savedListing.getOriginalPriceVnd(),
+                listing.getId(),
+                listing.getCourseCode(),
+                listing.getTitle(),
+                listing.getCoverShortTitle(),
+                listing.getCoverSubtitle(),
+                publisherTag,
+                listing.getPaletteName(),
+                formatRelativeTime(listing.getCreatedAt(), "Đăng"),
+                listing.getMode(),
+                listing.getPriceVnd(),
+                listing.getOriginalPriceVnd(),
                 exchangeTargetLabel,
-                savedListing.getConditionPercent(),
-                savedListing.getConditionDescription(),
+                listing.getConditionPercent(),
+                listing.getConditionDescription(),
                 pages,
-                savedListing.getFreebieDescription(),
+                listing.getFreebieDescription(),
                 sellerDto,
                 mappedStatus,
                 isFavorite,
                 favoriteCount,
-                savedListing.getViewsCount()
+                updatedViewsCount
         );
     }
 
@@ -168,7 +177,8 @@ public class BookDetailService {
     }
 
     private HighlightPageDto toHighlightPageDto(ListingImage img, String publisherTag) {
-        String footer = "© " + publisherTag + " • UniBook";
+        String safeTag = (publisherTag != null && !publisherTag.isBlank()) ? publisherTag : "UniBook";
+        String footer = "© " + safeTag + " • UniBook";
         return new HighlightPageDto(
                 img.getId(),
                 img.getPageNumberLabel(),
