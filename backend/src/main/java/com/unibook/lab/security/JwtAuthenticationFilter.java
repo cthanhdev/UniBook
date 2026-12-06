@@ -1,12 +1,14 @@
 package com.unibook.lab.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.unibook.lab.repository.UserSessionRepository;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -35,10 +37,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     );
 
     private final JwtService jwtService;
+    private final UserSessionRepository userSessionRepository;
     private final ObjectMapper objectMapper;
 
-    public JwtAuthenticationFilter(JwtService jwtService, ObjectMapper objectMapper) {
+    public JwtAuthenticationFilter(
+            JwtService jwtService,
+            UserSessionRepository userSessionRepository,
+            ObjectMapper objectMapper
+    ) {
         this.jwtService = jwtService;
+        this.userSessionRepository = userSessionRepository;
         this.objectMapper = objectMapper;
     }
 
@@ -49,7 +57,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
         String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {
+        if (authHeader == null || !authHeader.regionMatches(true, 0, BEARER_PREFIX, 0, BEARER_PREFIX.length())) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -73,6 +81,26 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             AuthenticatedUser principal = jwtService.parseAccessToken(token);
+            boolean activeSession = userSessionRepository.existsByIdAndUserIdAndRevokedAtIsNullAndExpiresAtAfter(
+                    principal.sessionId(),
+                    principal.userId(),
+                    Instant.now()
+            );
+            if (!activeSession) {
+                SecurityContextHolder.clearContext();
+                if (!shouldBypassInvalidToken(request)) {
+                    SecurityConfig.writeErrorResponse(
+                            response,
+                            objectMapper,
+                            HttpStatus.UNAUTHORIZED,
+                            "AUTH_401_EXPIRED",
+                            "Phiên đăng nhập đã bị thu hồi hoặc hết hạn."
+                    );
+                    return;
+                }
+                filterChain.doFilter(request, response);
+                return;
+            }
             List<SimpleGrantedAuthority> authorities = principal.verified()
                     ? List.of(new SimpleGrantedAuthority("ROLE_STUDENT"), new SimpleGrantedAuthority("ROLE_VERIFIED"))
                     : List.of(new SimpleGrantedAuthority("ROLE_STUDENT"));

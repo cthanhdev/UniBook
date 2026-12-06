@@ -14,6 +14,7 @@ public class MinioProperties {
     private String secretKey = "minioadmin123";
     private String bucketPublic = "unibook-public";
     private String bucketPrivate = "unibook-private";
+    private String region = "us-east-1";
     private boolean autoCreateBuckets = true;
 
     public String getInternalEndpoint() {
@@ -62,6 +63,14 @@ public class MinioProperties {
 
     public void setBucketPrivate(String bucketPrivate) {
         this.bucketPrivate = bucketPrivate;
+    }
+
+    public String getRegion() {
+        return region;
+    }
+
+    public void setRegion(String region) {
+        this.region = region;
     }
 
     public boolean isAutoCreateBuckets() {

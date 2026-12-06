@@ -132,9 +132,9 @@ public class DataSeeder implements ApplicationRunner {
 
         if (listingRepository.count() == 0) {
             seedListings(minhAnh, quocHuy, cs1, cs2);
-        }
-        if (favoriteRepository.count() == 0) {
-            seedFavorites(minhAnh);
+            if (favoriteRepository.count() == 0) {
+                seedFavorites(minhAnh);
+            }
         }
     }
 

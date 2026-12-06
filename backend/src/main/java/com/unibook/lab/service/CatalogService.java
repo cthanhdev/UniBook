@@ -11,7 +11,10 @@ import com.unibook.lab.repository.CourseRepository;
 import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.UniversityRepository;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,16 +76,19 @@ public class CatalogService {
         if (!universityRepository.existsById(universityId)) {
             throw ApiException.notFound("Không tìm thấy trường đại học.", universityId);
         }
+        Map<String, Integer> activeCounts = new HashMap<>();
+        for (Object[] row : listingRepository.countVisibleByCourseCode(ListingStatus.ACTIVE)) {
+            if (row[0] != null && row[1] instanceof Number count) {
+                activeCounts.put(row[0].toString().toUpperCase(Locale.ROOT), count.intValue());
+            }
+        }
         return courseRepository.findAllByUniversityIdOrderByCodeAsc(universityId).stream()
                 .map(c -> new CourseOptionDto(
                         c.getCode(),
                         c.getName(),
                         c.getCredits(),
                         c.getSemesterLabel(),
-                        listingRepository.countByCourseCodeIgnoreCaseAndStatusAndHiddenFalse(
-                                c.getCode(),
-                                ListingStatus.ACTIVE
-                        )))
+                        activeCounts.getOrDefault(c.getCode().toUpperCase(Locale.ROOT), 0)))
                 .toList();
     }
 }

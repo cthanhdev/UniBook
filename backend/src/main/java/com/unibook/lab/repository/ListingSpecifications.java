@@ -33,7 +33,7 @@ public final class ListingSpecifications {
             predicates.add(cb.isFalse(root.get("hidden")));
 
             if (campusId != null && !campusId.isBlank() && !"all".equalsIgnoreCase(campusId.trim())) {
-                predicates.add(cb.equal(root.get("campus").get("id"), campusId.trim()));
+                predicates.add(cb.equal(root.get("campus").get("id"), campusId.trim().toLowerCase(Locale.ROOT)));
             }
 
             if (mode != null && !mode.isBlank() && !"ALL".equalsIgnoreCase(mode.trim())) {
@@ -64,14 +64,21 @@ public final class ListingSpecifications {
             }
 
             if (query != null && !query.isBlank()) {
-                String pattern = "%" + query.trim().toLowerCase(Locale.ROOT) + "%";
-                Predicate byTitle = cb.like(cb.lower(root.get("title")), pattern);
-                Predicate byCode = cb.like(cb.lower(root.get("courseCode")), pattern);
-                Predicate bySubtitle = cb.like(cb.lower(root.get("coverSubtitle")), pattern);
+                String pattern = "%" + escapeLikePattern(query.trim().toLowerCase(Locale.ROOT)) + "%";
+                Predicate byTitle = cb.like(cb.lower(root.get("title")), pattern, '\\');
+                Predicate byCode = cb.like(cb.lower(root.get("courseCode")), pattern, '\\');
+                Predicate bySubtitle = cb.like(cb.lower(root.get("coverSubtitle")), pattern, '\\');
                 predicates.add(cb.or(byTitle, byCode, bySubtitle));
             }
 
             return cb.and(predicates.toArray(Predicate[]::new));
         };
+    }
+
+    private static String escapeLikePattern(String value) {
+        return value
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
     }
 }

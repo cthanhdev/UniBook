@@ -24,7 +24,7 @@ import com.unibook.lab.repository.CampusRepository;
 import com.unibook.lab.repository.FavoriteRepository;
 import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.UserRepository;
-import com.unibook.lab.security.JwtService;
+import com.unibook.lab.service.AuthService;
 import com.unibook.lab.service.FavoriteService;
 import java.util.List;
 import java.util.UUID;
@@ -64,7 +64,7 @@ class Phase5BookDetailFavoriteTest {
     private CampusRepository campusRepository;
 
     @Autowired
-    private JwtService jwtService;
+    private AuthService authService;
 
     @Test
     void bookDetailReturnsHighlightsIncrementsViewsAndHandlesSoldAndTrash() throws Exception {
@@ -142,7 +142,7 @@ class Phase5BookDetailFavoriteTest {
     @Test
     void favoriteToggleIsIdempotentEnforcesAuthAndReturns404ForMissingOrTrash() throws Exception {
         User minhAnh = userRepository.findByEmailIgnoreCase("minhanh@hcmut.edu.vn").orElseThrow();
-        String token = jwtService.issueAccessToken(minhAnh.getId(), UUID.randomUUID(), minhAnh.getEmail(), true);
+        String token = authService.createSessionForUser(minhAnh, "Phase5 Test").accessToken();
         Listing mt2013 = findActiveListing("MT2013", "Giáo trình Xác suất Thống kê (Kèm bộ đề thi)");
 
         mockMvc.perform(put("/api/v1/favorites/{listingId}", mt2013.getId()))
@@ -197,7 +197,7 @@ class Phase5BookDetailFavoriteTest {
         User minhAnh = userRepository.findByEmailIgnoreCase("minhanh@hcmut.edu.vn").orElseThrow();
         User quocHuy = userRepository.findByEmailIgnoreCase("quochuy@hcmut.edu.vn").orElseThrow();
         Campus cs1 = campusRepository.findById("cs1").orElseThrow();
-        String token = jwtService.issueAccessToken(minhAnh.getId(), UUID.randomUUID(), minhAnh.getEmail(), true);
+        String token = authService.createSessionForUser(minhAnh, "Phase5 Test").accessToken();
 
         Listing co2003Main = findActiveListing("CO2003", "Giáo trình Cấu trúc dữ liệu & Giải thuật — NXB ĐHQG");
         Listing soldListing = listingRepository.findAll().stream()

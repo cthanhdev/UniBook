@@ -1,6 +1,7 @@
 @baseUrl = http://localhost:8080
 
 ### 1. Request MinIO private presigned PUT URL (M-AUTH-06)
+# @name presignIdCard
 POST {{baseUrl}}/api/v1/verification/id-card/presign
 Content-Type: application/json
 
@@ -9,7 +10,10 @@ Content-Type: application/json
   "contentType": "image/webp"
 }
 
+@objectKey = {{presignIdCard.response.body.objectKey}}
+
 ### 2. Submit Student ID Card (issues JWT with verified=false)
+# @name submitIdCard
 POST {{baseUrl}}/api/v1/verification/id-card
 Content-Type: application/json
 
@@ -17,10 +21,13 @@ Content-Type: application/json
   "universityId": "hcmut",
   "fullName": "Nguyễn Văn An",
   "mssv": "2419901",
-  "maskedCardObjectKey": "id-cards/2026-12/sample.webp",
+  "maskedCardObjectKey": "{{objectKey}}",
   "autoMaskApplied": true,
   "deviceName": "Swagger LAB"
 }
+
+@accessToken = {{submitIdCard.response.body.accessToken}}
+@submissionId = {{submitIdCard.response.body.submission.submissionId}}
 
 ### 3. Check capabilities before approval (Gate 403 -> canPostListing: false)
 GET {{baseUrl}}/api/v1/me/capabilities

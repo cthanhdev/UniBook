@@ -25,15 +25,15 @@ Accept: application/json
 {
   "mode": "REGISTER",
   "universityId": "hcmut",
-  "email": "2210482@hcmut.edu.vn",
-  "mssv": "2210482"
+  "email": "2410099@hcmut.edu.vn",
+  "mssv": "2410099"
 }
 
 @otpSessionId = {{requestOtp.response.body.otpSessionId}}
 @devOtpCode = {{requestOtp.response.body.devOtpCode}}
 
 ### 4. Check Lockout Status
-GET {{baseUrl}}/api/v1/auth/otp/lockout-status?email=2210482@hcmut.edu.vn
+GET {{baseUrl}}/api/v1/auth/otp/lockout-status?email=2410099@hcmut.edu.vn
 Accept: application/json
 
 ### 5. Verify OTP & Obtain Access + Refresh Tokens

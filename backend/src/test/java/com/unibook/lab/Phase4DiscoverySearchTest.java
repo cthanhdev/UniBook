@@ -23,8 +23,7 @@ import com.unibook.lab.repository.CampusRepository;
 import com.unibook.lab.repository.CourseAlertRepository;
 import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.UserRepository;
-import com.unibook.lab.security.JwtService;
-import java.util.UUID;
+import com.unibook.lab.service.AuthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -58,7 +57,7 @@ class Phase4DiscoverySearchTest {
     private CourseAlertRepository courseAlertRepository;
 
     @Autowired
-    private JwtService jwtService;
+    private AuthService authService;
 
     @Test
     void feedFiltersByCampusExcludesSoldAndHiddenAndHandlesNewCampusEmpty() throws Exception {
@@ -126,7 +125,7 @@ class Phase4DiscoverySearchTest {
     @Test
     void nextSemesterAutoMatchCourseAlertsAndCatalogCountsWorkEndToEnd() throws Exception {
         User minhAnh = userRepository.findByEmailIgnoreCase("minhanh@hcmut.edu.vn").orElseThrow();
-        String jwt = jwtService.issueAccessToken(minhAnh.getId(), UUID.randomUUID(), minhAnh.getEmail(), true);
+        String jwt = authService.createSessionForUser(minhAnh, "Phase4 Test").accessToken();
 
         // Catalog count reflects 2 active CO2003 listings (excluding SOLD)
         mockMvc.perform(get("/api/v1/universities/hcmut/courses"))
