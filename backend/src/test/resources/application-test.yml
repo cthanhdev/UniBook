@@ -12,6 +12,8 @@ spring:
     show-sql: false
 
 unibook:
+  cors:
+    allowed-origins: http://localhost:*,http://127.0.0.1:*,http://10.0.2.2:*
   auth:
     otp-resend-cooldown-seconds: 0
   jwt:

@@ -179,6 +179,7 @@ public class AuthService {
     }
 
     public AuthTokenResponseDto createSessionForUser(User user, String rawDeviceName) {
+        User managedUser = userRepository.findById(user.getId()).orElse(user);
         Instant now = Instant.now();
         String rawRefreshToken = generateOpaqueRefreshToken();
         String deviceName = (rawDeviceName == null || rawDeviceName.isBlank())
@@ -186,7 +187,7 @@ public class AuthService {
                 : rawDeviceName.trim();
 
         UserSession session = new UserSession(
-                user,
+                managedUser,
                 hashToken(rawRefreshToken),
                 deviceName,
                 now,
@@ -195,12 +196,12 @@ public class AuthService {
         session = userSessionRepository.save(session);
 
         String accessToken = jwtService.issueAccessToken(
-                user.getId(),
+                managedUser.getId(),
                 session.getId(),
-                user.getEmail(),
-                user.isVerified()
+                managedUser.getEmail(),
+                managedUser.isVerified()
         );
-        return new AuthTokenResponseDto(accessToken, rawRefreshToken, toAuthStudentDto(user));
+        return new AuthTokenResponseDto(accessToken, rawRefreshToken, toAuthStudentDto(managedUser));
     }
 
     public AuthTokenResponseDto verifyOtp(OtpVerifyRequestDto request) {
