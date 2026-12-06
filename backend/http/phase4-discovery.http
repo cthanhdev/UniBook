@@ -1,0 +1,24 @@
+@baseUrl = http://localhost:8080
+
+### 1. Explore Feed (All Campuses) (M-DISC-01)
+GET {{baseUrl}}/api/v1/listings/feed?campusId=all
+
+### 2. Explore Feed — New Empty Campus (03-06)
+GET {{baseUrl}}/api/v1/listings/feed?campusId=new_campus
+
+### 3. Confirm-by-preview Search Count (M-DISC-02)
+GET {{baseUrl}}/api/v1/listings/search/count?mode=FREEBIE
+
+### 4. Search Listings (M-DISC-02)
+GET {{baseUrl}}/api/v1/listings/search?mode=SELL&minCondition85=true&campusId=cs1
+
+### 5. Next-Semester Auto-Match Recommendations (M-DISC-03)
+GET {{baseUrl}}/api/v1/recommendations/next-semester?courseCodes=CO2003,MT2013
+
+### 6. Subscribe & Unsubscribe Course Alert (M-DISC-04, requires JWT)
+POST {{baseUrl}}/api/v1/alerts/courses/MT3011
+Authorization: Bearer {{accessToken}}
+
+### 7. Unsubscribe Course Alert
+DELETE {{baseUrl}}/api/v1/alerts/courses/MT3011
+Authorization: Bearer {{accessToken}}

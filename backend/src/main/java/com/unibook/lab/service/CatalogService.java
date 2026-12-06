@@ -4,9 +4,11 @@ import com.unibook.lab.dto.catalog.CampusDto;
 import com.unibook.lab.dto.catalog.CourseOptionDto;
 import com.unibook.lab.dto.catalog.UniversityDto;
 import com.unibook.lab.entity.Campus;
+import com.unibook.lab.entity.ListingStatus;
 import com.unibook.lab.exception.ApiException;
 import com.unibook.lab.repository.CampusRepository;
 import com.unibook.lab.repository.CourseRepository;
+import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.UniversityRepository;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,15 +25,18 @@ public class CatalogService {
     private final UniversityRepository universityRepository;
     private final CampusRepository campusRepository;
     private final CourseRepository courseRepository;
+    private final ListingRepository listingRepository;
 
     public CatalogService(
             UniversityRepository universityRepository,
             CampusRepository campusRepository,
-            CourseRepository courseRepository
+            CourseRepository courseRepository,
+            ListingRepository listingRepository
     ) {
         this.universityRepository = universityRepository;
         this.campusRepository = campusRepository;
         this.courseRepository = courseRepository;
+        this.listingRepository = listingRepository;
     }
 
     public List<UniversityDto> getUniversities() {
@@ -74,7 +79,10 @@ public class CatalogService {
                         c.getName(),
                         c.getCredits(),
                         c.getSemesterLabel(),
-                        0))
+                        listingRepository.countByCourseCodeIgnoreCaseAndStatusAndHiddenFalse(
+                                c.getCode(),
+                                ListingStatus.ACTIVE
+                        )))
                 .toList();
     }
 }
