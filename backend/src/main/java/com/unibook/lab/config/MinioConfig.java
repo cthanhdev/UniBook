@@ -18,6 +18,7 @@ public class MinioConfig {
     public MinioClient internalMinioClient(MinioProperties props) {
         return MinioClient.builder()
                 .endpoint(props.getInternalEndpoint())
+                .region(props.getRegion())
                 .credentials(props.getAccessKey(), props.getSecretKey())
                 .build();
     }
@@ -27,6 +28,7 @@ public class MinioConfig {
     public MinioClient publicMinioClient(MinioProperties props) {
         return MinioClient.builder()
                 .endpoint(props.getPublicEndpoint())
+                .region(props.getRegion())
                 .credentials(props.getAccessKey(), props.getSecretKey())
                 .build();
     }

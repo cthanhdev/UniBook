@@ -54,6 +54,8 @@ public class VerificationService {
     private static final int PRESIGN_EXPIRY_SECONDS = 300;
     private static final Pattern MSSV_PATTERN = Pattern.compile("^[A-Za-z0-9]{5,32}$");
     private static final Pattern COURSE_CODE_PATTERN = Pattern.compile("^[A-Z0-9]{4,16}$");
+    private static final Pattern ID_CARD_OBJECT_KEY_PATTERN =
+            Pattern.compile("^id-cards/\\d{4}-\\d{2}/[A-Za-z0-9_-]+\\.(webp|jpg|png)$");
     private static final Map<String, String> ALLOWED_IMAGE_TYPES = Map.of(
             "image/webp", "webp",
             "image/jpeg", "jpg",
@@ -124,6 +126,8 @@ public class VerificationService {
         University university = universityRepository.findById(universityId).orElse(null);
         if (university == null) {
             fieldErrors.put("universityId", "Trường đại học không hợp lệ.");
+        } else if (!university.isSupported()) {
+            fieldErrors.put("universityId", "Trường đại học hiện chưa được hỗ trợ.");
         }
         if (fullName.length() < 2) {
             fieldErrors.put("fullName", "Vui lòng nhập đầy đủ họ và tên in trên thẻ sinh viên.");
@@ -133,9 +137,15 @@ public class VerificationService {
         }
         if (objectKey.isEmpty()) {
             fieldErrors.put("maskedCardObjectKey", "Thiếu đường dẫn ảnh thẻ đã tải lên.");
+        } else if (!ID_CARD_OBJECT_KEY_PATTERN.matcher(objectKey).matches()) {
+            fieldErrors.put("maskedCardObjectKey", "Đường dẫn ảnh thẻ không đúng định dạng quy định.");
         }
         if (!fieldErrors.isEmpty()) {
             throw ApiException.validation("Thông tin nộp thẻ sinh viên chưa hợp lệ.", fieldErrors);
+        }
+
+        if (submissionRepository.existsByObjectKey(objectKey)) {
+            throw ApiException.conflict("Đường dẫn ảnh thẻ đã được sử dụng cho hồ sơ khác.");
         }
 
         User user;
@@ -143,8 +153,11 @@ public class VerificationService {
         if (principal != null) {
             user = userRepository.findById(principal.userId())
                     .orElseThrow(() -> ApiException.unauthorized("Phiên đăng nhập không hợp lệ."));
+            if (submissionRepository.existsByUserIdAndStatus(user.getId(), IdCardStatus.PENDING_24H)) {
+                throw ApiException.conflict("Bạn đang có hồ sơ thẻ sinh viên chờ duyệt. Vui lòng hủy hồ sơ cũ trước khi gửi lại.");
+            }
         } else {
-            user = resolveOrCreateUnverifiedUser(university, mssv, fullName);
+            user = createUnverifiedUserForIdCard(university, mssv, fullName);
             issuedTokens = authService.createSessionForUser(user, request.deviceName());
         }
 
@@ -178,7 +191,7 @@ public class VerificationService {
     }
 
     public CancelIdCardResponseDto cancelSubmission(UUID userId, UUID submissionId) {
-        IdCardSubmission submission = submissionRepository.findByIdAndUserId(submissionId, userId)
+        IdCardSubmission submission = submissionRepository.findByIdAndUserIdForUpdate(submissionId, userId)
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy hồ sơ thẻ sinh viên.", submissionId.toString()));
 
         if (submission.getStatus() == IdCardStatus.APPROVED) {
@@ -192,8 +205,14 @@ public class VerificationService {
             minioStorageService.deleteObject(minioStorageService.getPrivateBucket(), submission.getObjectKey());
             submission.setStatus(IdCardStatus.CANCELLED);
             submissionRepository.save(submission);
+            return new CancelIdCardResponseDto("CANCELLED", null);
         }
-        return new CancelIdCardResponseDto("CANCELLED", null);
+
+        if (submission.getStatus() == IdCardStatus.CANCELLED) {
+            return new CancelIdCardResponseDto("CANCELLED", null);
+        }
+
+        throw ApiException.conflict("Hồ sơ đã có kết quả xử lý, không thể hủy.");
     }
 
     @Transactional(readOnly = true)
@@ -292,8 +311,12 @@ public class VerificationService {
     }
 
     public IdCardSubmissionDto applyDevDecision(UUID submissionId, DevIdCardDecisionDto request) {
-        IdCardSubmission submission = submissionRepository.findById(submissionId)
+        IdCardSubmission submission = submissionRepository.findByIdForUpdate(submissionId)
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy hồ sơ thẻ sinh viên.", submissionId.toString()));
+
+        if (submission.getStatus() == IdCardStatus.CANCELLED || submission.getStatus() == IdCardStatus.APPROVED) {
+            throw ApiException.conflict("Không thể thay đổi trạng thái hồ sơ đã hoàn tất hoặc đã hủy.");
+        }
 
         String decision = request.decision().trim().toUpperCase(Locale.ROOT);
         if (!"APPROVED".equals(decision) && !"REJECTED".equals(decision)) {
@@ -323,12 +346,12 @@ public class VerificationService {
         return toDto(submission, Instant.now());
     }
 
-    private User resolveOrCreateUnverifiedUser(University university, String mssv, String fullName) {
-        Optional<User> existing = userRepository.findByUniversityIdAndMssv(university.getId(), mssv);
-        if (existing.isPresent()) {
-            return existing.get();
-        }
+    private User createUnverifiedUserForIdCard(University university, String mssv, String fullName) {
         String syntheticEmail = mssv.toLowerCase(Locale.ROOT) + "@" + university.getAllowedEmailDomain();
+        if (userRepository.findByUniversityIdAndMssv(university.getId(), mssv).isPresent()
+                || userRepository.findByEmailIgnoreCase(syntheticEmail).isPresent()) {
+            throw ApiException.conflict("MSSV này đã có tài khoản trên hệ thống. Vui lòng đăng nhập trước khi gửi thẻ.");
+        }
         String cohort = deriveCohort(mssv);
         return userRepository.save(new User(university, null, syntheticEmail, mssv, fullName, cohort, false));
     }
