@@ -16,6 +16,7 @@ import com.unibook.lab.exception.ApiException;
 import com.unibook.lab.repository.CampusRepository;
 import com.unibook.lab.repository.CourseAlertRepository;
 import com.unibook.lab.repository.CourseRepository;
+import com.unibook.lab.repository.FavoriteRepository;
 import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.ListingSpecifications;
 import com.unibook.lab.repository.UserNextSemesterCourseRepository;
@@ -54,6 +55,7 @@ public class DiscoveryService {
     private final CourseAlertRepository courseAlertRepository;
     private final UserRepository userRepository;
     private final UserNextSemesterCourseRepository nextCourseRepository;
+    private final FavoriteRepository favoriteRepository;
 
     public DiscoveryService(
             ListingRepository listingRepository,
@@ -61,7 +63,8 @@ public class DiscoveryService {
             CourseRepository courseRepository,
             CourseAlertRepository courseAlertRepository,
             UserRepository userRepository,
-            UserNextSemesterCourseRepository nextCourseRepository
+            UserNextSemesterCourseRepository nextCourseRepository,
+            FavoriteRepository favoriteRepository
     ) {
         this.listingRepository = listingRepository;
         this.campusRepository = campusRepository;
@@ -69,6 +72,7 @@ public class DiscoveryService {
         this.courseAlertRepository = courseAlertRepository;
         this.userRepository = userRepository;
         this.nextCourseRepository = nextCourseRepository;
+        this.favoriteRepository = favoriteRepository;
     }
 
     public DiscoveryFeedResponseDto fetchFeed(
@@ -198,11 +202,12 @@ public class DiscoveryService {
             courseNames.put(c.getCode().toUpperCase(Locale.ROOT), c.getName());
         }
 
+        Set<UUID> favoriteIds = resolveFavoriteIds(principal);
         List<NextSemesterCourseGroupDto> result = new ArrayList<>();
         for (Map.Entry<String, List<Listing>> entry : grouped.entrySet()) {
             String code = entry.getKey();
             List<ListingSummaryDto> summaries = entry.getValue().stream()
-                    .map(l -> toSummaryDto(l, Set.of()))
+                    .map(l -> toSummaryDto(l, favoriteIds))
                     .toList();
             result.add(new NextSemesterCourseGroupDto(
                     code,
@@ -279,8 +284,9 @@ public class DiscoveryService {
                 PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt"))
         );
 
+        Set<UUID> favoriteIds = resolveFavoriteIds(principal);
         List<ListingSummaryDto> items = resultPage.getContent().stream()
-                .map(l -> toSummaryDto(l, Set.of()))
+                .map(l -> toSummaryDto(l, favoriteIds))
                 .toList();
 
         int totalCampusBooks = "all".equals(normalizedCampus)
@@ -293,6 +299,13 @@ public class DiscoveryService {
                 : listingRepository.countByCourseCodeInAndStatusAndHiddenFalse(matchCodes, ListingStatus.ACTIVE);
 
         return new DiscoveryFeedResponseDto(items, totalCampusBooks, nextSemesterMatchCount, false, false);
+    }
+
+    private Set<UUID> resolveFavoriteIds(AuthenticatedUser principal) {
+        if (principal == null) {
+            return Set.of();
+        }
+        return favoriteRepository.findListingIdsByUserId(principal.userId());
     }
 
     private List<String> resolveUserCourseCodes(AuthenticatedUser principal) {
