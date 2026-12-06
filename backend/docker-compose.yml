@@ -17,6 +17,8 @@ services:
       timeout: 5s
       retries: 10
 
+  # Note: cgr.dev/chainguard/minio is distroless (no shell/curl/mc binary for container healthcheck).
+  # Bucket readiness is verified by Spring Boot MinioStorageService on startup and on :9000/:9001.
   minio:
     image: cgr.dev/chainguard/minio:latest
     container_name: unibook-lab-minio
