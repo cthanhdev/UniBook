@@ -11,8 +11,9 @@
 [![MIT License][license-shield]][license-url]
 
 [![Flutter][flutter-status-shield]][Flutter-url]
+[![Spring Boot][spring-status-shield]][SpringBoot-url]
 [![UI Screens][screens-shield]](assets/docs/README.md)
-[![Tests][tests-shield]](#usage)
+[![Tests][tests-shield]](#running-static-analysis--test-suites)
 
 </div>
 
@@ -66,9 +67,10 @@
     <li>
       <a href="#usage">Usage</a>
       <ul>
-        <li><a href="#running-the-flutter-mobile-app">Running the Flutter Mobile App</a></li>
+        <li><a href="#mode-a-running-flutter-offline-mock-mode">Mode A: Running Flutter (Offline Mock Mode)</a></li>
+        <li><a href="#mode-b-running-full-hybrid-lab-docker--spring-boot--flutter">Mode B: Running Full Hybrid LAB (Docker + Spring Boot + Flutter)</a></li>
         <li><a href="#exploring-the-76-screen-ui-design-kit">Exploring the 76-Screen UI Design Kit</a></li>
-        <li><a href="#running-static-analysis--test-suite">Running Static Analysis &amp; Test Suite</a></li>
+        <li><a href="#running-static-analysis--test-suites">Running Static Analysis &amp; Test Suites</a></li>
       </ul>
     </li>
     <li><a href="#roadmap">Roadmap</a></li>
@@ -100,8 +102,8 @@ Buying and reselling university textbooks through generic social groups often le
 | Workstream | Status | Details |
 | :--- | :---: | :--- |
 | **UI Design Kit & Design System v2.0** | `Completed` | **76 independent screens** (`76` Light + `76` Dark = **152 HTML files**, `390 × 844 px`), **144 Apple-HIG SVG icons** (`138` UI + `6` Semantic), interactive Light/Dark/2-up gallery (`assets/index.html`), and full poster showcase. |
-| **Flutter Mobile App (`mobile/`)** | `Completed (Mock-Ready)` | **76/76 screens** implemented across 10 production feature modules + `47/47` Mock API contracts (`M-APP-01`..`M-SETT-05`) behind clean Riverpod repository interfaces, Apple-Spring motion system, 5-Wave UX/A11y audit remediation, **`0` analyzer issues**, and **`180/180` tests passing**. |
-| **Production Backend (`backend/`)** | `Planned (Spec Ready)` | Architecture finalized (**4-Block Docker Stack**: Cloudflare Pingora + Spring Boot Modular Monolith `x2+` replicas + PostgreSQL 16+ + internal Python OpenCV/EasyOCR) with an 8-phase implementation roadmap ready to start at Phase 0. |
+| **Flutter Mobile App (`mobile/`)** | `Completed (Mock + Hybrid)` | **76/76 screens** across 10 feature modules: **6 Hybrid `Remote*Repository` (`Dio` + `flutter_secure_storage`)** toggled via `--dart-define=USE_MOCK_API=false`, **4 Mock-only modules** (`safe_chat`, `handover`, `safety`, `settings_notifications`), Apple-Spring motion system, **`0` analyzer issues**, and **`191/191` tests passing** (`17` test files). |
+| **Spring Boot Backend LAB (`backend/`)** | `Completed (Phases 1–7)` | **Spring Boot 3.4.3** (Java `21`), 2-container Docker stack (`postgres:16-alpine` + `cgr.dev/chainguard/minio:latest`), JWT Access/Refresh + `.edu.vn` OTP + MinIO Presigned URLs (`unibook-public` / `unibook-private`), `36` REST endpoints across 9 controllers, Swagger UI, `.http` smoke scripts, and **`36/36` passing integration tests** (`9` test classes). |
 
 ### Core Features
 
@@ -124,41 +126,34 @@ Every flow in UniBook follows a **Zero Dead-End** and **3-Tier Risk & Rollback**
 
 ### System Architecture
 
-UniBook uses an **Android-First, Portable Flutter client** (zero Android hardcoding — dynamic `SafeArea`/`MediaQuery`, `48 × 48 dp` touch targets, `PopScope` predictive back, OS adapters isolated in the data layer) paired with a planned **4-Block Docker Backend** designed for multi-replica scale without Redis or MinIO:
+UniBook runs in **Hybrid LAB Mode**: an **Android-First, Portable Flutter client** (dynamic `SafeArea`/`MediaQuery`, `48 × 48 dp` touch targets, `PopScope` predictive back) connecting its **6 core data domains** (`splash`, `auth`, `discovery`, `book_detail`, `listing_wizard`, `profile_storefront`) to a **Spring Boot 3.4.3 + PostgreSQL 16 + MinIO** backend via `Dio` + `flutter_secure_storage`, while keeping `4` non-LAB domains (`safe_chat`, `handover`, `safety`, `settings_notifications`) cleanly on Mock repositories:
 
 ```mermaid
-flowchart TD
-    Mobile["Flutter Mobile Client (Implemented — mobile/)\nAndroid-First Portable • Light & Dark Design System v2.0\nRiverpod • go_router • flutter_svg • Apple-Spring Motion\n47/47 Mock Contracts (Switchable via useMockApi = false)"]
-    AdminWeb["Lightweight Web Admin UI (Planned)\nBQT Moderation Console (/admin/**)"]
-
-    subgraph Docker["Target Production Backend — 4 Core Docker Blocks (Planned)"]
-        Pingora["1. Cloudflare Pingora (Rust Edge Gateway)\nReverse Proxy • Round-Robin/P2C Load Balancer + Health Check\n/ws Upgrade • pingora-limits Rate Limit • 15s Timeout • TLS"]
-
-        subgraph SpringPool["2. Spring Boot 3.4+ Modular Monolith (Java 21 LTS, Gradle, Flyway)"]
-            S1["spring-api-1\n8 Domain Modules • STOMP • Signed Media • Admin UI"]
-            S2["spring-api-2\n8 Domain Modules • STOMP • Signed Media • Admin UI"]
-        end
-
-        PG[("3. PostgreSQL 16+\nACID Primary DB • pg_trgm/unaccent\nOTP/Lockout • Device Sessions • Idempotency\nLISTEN/NOTIFY Relay • ocr_jobs (SKIP LOCKED)")]
-
-        OCR["4. Python CV/OCR (Internal-Only)\nFastAPI + Worker • OpenCV (Blur/Glare/PII Mask/VietQR)\n+ EasyOCR (vi + en) • CPU Default / Optional CUDA"]
-
-        Vol[("Shared Docker Volume (unibook_media)\npublic/listings • private/id-cards, safety & chat")]
+flowchart LR
+    subgraph Mobile["Flutter Mobile App (mobile/)"]
+        Remote["6 Remote*Repositories (Dio + SecureStorage)\nsplash • auth • discovery • book_detail • listing_wizard • profile_storefront"]
+        Mock["4 Mock*Repositories (Offline Harness)\nsafe_chat • handover • safety • settings_notifications"]
     end
 
-    Mobile <-->|"HTTPS REST + STOMP /ws + Signed PUT"| Pingora
-    AdminWeb <--> Pingora
-    Pingora <--> S1
-    Pingora <--> S2
-    S1 <--> PG
-    S2 <--> PG
-    S1 <--> Vol
-    S2 <--> Vol
-    S1 -->|"Sync HTTP (ID Precheck & Chat Anti-Scam Gate)"| OCR
-    S2 -->|"Sync HTTP (ID Precheck & Chat Anti-Scam Gate)"| OCR
-    OCR <-->|"Async Queue (SKIP LOCKED + LISTEN/NOTIFY)"| PG
-    OCR <--> Vol
+    subgraph Backend["Spring Boot 3.4.3 Backend LAB (backend/ :8080)"]
+        Security["SecurityConfig + JwtAuthenticationFilter (Access 30m / Refresh 7d)"]
+        Api["9 REST Controllers + Swagger UI (/swagger-ui.html)\nGlobalExceptionHandler (401/403/404/409/422/429)"]
+        Services["Catalog • Auth/OTP • Verification • Discovery\nBookDetail • ListingManage • Profile • Media • DevLab"]
+        Security --> Api --> Services
+    end
+
+    subgraph Infra["Docker Compose (2 Containers)"]
+        PG[("PostgreSQL 16 (:5432)\nJPA + Idempotent DataSeeder")]
+        MinIO[("MinIO S3 (:9000 / Console :9001)\nunibook-public & unibook-private")]
+    end
+
+    Remote -- "HTTPS/HTTP REST + Bearer JWT" --> Security
+    Remote -- "Direct SigV4 Presigned PUT (15s timeout)" --> MinIO
+    Services --> PG
+    Services -- "Presign & Cleanup" --> MinIO
 ```
+
+_For the full LAB technical specification and planned multi-replica scale-out (`Pingora` + `Python OpenCV/EasyOCR`), see [`docs/backend/LAB-BACKEND-SPEC.md`](docs/backend/LAB-BACKEND-SPEC.md) and [`docs/adr/`](docs/adr/)._
 
 ### Repository Structure
 
@@ -170,43 +165,52 @@ UniBook/
 │   ├── brand/                       # Master vector logos (Light & Dark SVG + PNG)
 │   ├── docs/                        # Public DESIGN-SYSTEM.md & 76-screen README.md catalog
 │   ├── icons/                       # 138 UI SVG icons + 6 Semantic SVG icons + gallery & manifest
-│   └── screens/
-│       ├── light/                   # 76 Light Mode screens across 8 modules (01-* .. 08-*)
-│       └── dark/                    # 76 Dark Mode screens (100% DOM & content parity)
-├── mobile/                          # Flutter Mobile Application (Implemented — 76/76 screens)
+│   └── screens/                     # 76 Light + 76 Dark HTML screens across 8 modules (01-*..08-*)
+├── backend/                         # Spring Boot 3.4.3 Backend LAB (Phases 1–7 Complete)
+│   ├── docker-compose.yml           # 2-container infra: postgres:16-alpine & Chainguard MinIO
+│   ├── .env.example                 # Copy to .env before running (DB, MinIO, JWT, CORS)
+│   ├── mvnw / mvnw.cmd              # Maven Wrapper (no pre-installed Maven required)
+│   ├── http/                        # 7 smoke-test suites (phase1-smoke.http .. phase7-storefront-profile.http)
+│   ├── src/main/java/com/unibook/lab/
+│   │   ├── config/                  # CORS, MinIO client/bucket bootstrap, OpenAPI Swagger config
+│   │   ├── controller/              # 9 REST controllers (Auth, Catalog, Discovery, Listing, Media, ...)
+│   │   ├── entity/ & repository/    # 13 JPA entities & Spring Data JPA repositories
+│   │   ├── security/                # Stateless JWT filter, token service, SecurityConfig
+│   │   ├── service/ & seed/         # Business logic, MinIO presign/delete, idempotent DataSeeder
+│   │   └── exception/               # Unified ApiErrorResponse matching AppApiException
+│   └── src/test/java/com/unibook/lab/ # 9 integration test classes (36/36 tests passing on H2)
+├── mobile/                          # Flutter Mobile App (76/76 screens, Hybrid + Mock)
 │   ├── assets/                      # Self-contained SVG brand/icons + offline Plus Jakarta Sans TTF
 │   ├── lib/
 │   │   ├── app.dart                 # GoRouter & global theme/motion/blur Riverpod providers
-│   │   ├── core/                    # Design tokens, Apple-Spring motion, shared widgets, Mock Harness
-│   │   └── features/                # 10 production modules (splash, auth, discovery, book_detail,
-│   │                                # listing_wizard, profile_storefront, safe_chat, handover,
-│   │                                # safety, settings_notifications) + debug-only dev/
-│   └── test/                        # 15 test suites (180 passing unit, widget, flow & a11y tests)
-└── backend/                         # (Planned — Phase 0..7) 4-Block Docker Backend Monorepo
-                                     # gateway-pingora/ • api-spring/ • ocr-python/ • docker-compose.yml
+│   │   ├── core/network/            # ApiConfig, TokenStorage, ApiClient (Dio + 401 refresh), Mock Harness
+│   │   └── features/                # 10 production modules (6 Remote + 4 Mock) + debug-only dev/
+│   └── test/                        # 17 test suites (191 passing unit, DTO, widget, flow & a11y tests)
+└── docs/
+    ├── adr/                         # Architecture Decision Records (ADR-0001 & ADR-0002)
+    └── backend/                     # LAB-BACKEND-SPEC.md & phase-01..09 specification files
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ### Built With
 
-**Implemented (Mobile Client & UI Design Kit)**
+**Mobile & Design Kit**
 
 * [![Flutter][Flutter-badge]][Flutter-url]
 * [![Dart][Dart-badge]][Dart-url]
 * [![Riverpod][Riverpod-badge]][Riverpod-url]
 * [![GoRouter][GoRouter-badge]][GoRouter-url]
+* [![Dio][Dio-badge]][Dio-url]
 * [![HTML5][HTML5-badge]][HTML5-url]
 * [![TailwindCSS][Tailwind-badge]][Tailwind-url]
 
-**Target Production Backend (Planned Architecture)**
+**Backend LAB Stack**
 
-* [![Rust][Rust-badge]][Rust-url]
 * [![Spring Boot][SpringBoot-badge]][SpringBoot-url]
 * [![Java 21][Java-badge]][Java-url]
 * [![PostgreSQL][Postgres-badge]][Postgres-url]
-* [![FastAPI][FastAPI-badge]][FastAPI-url]
-* [![OpenCV][OpenCV-badge]][OpenCV-url]
+* [![MinIO][Minio-badge]][Minio-url]
 * [![Docker][Docker-badge]][Docker-url]
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -223,9 +227,9 @@ Follow these steps to run the **UniBook Flutter mobile application** or preview 
   flutter --version
   flutter doctor
   ```
+* **Java 21 LTS** (required for running `backend/` via Maven Wrapper; no standalone Maven install needed).
+* **Docker Desktop / Docker Engine** (required only for **Mode B** Full Hybrid LAB to run PostgreSQL 16 & MinIO).
 * **Target Device / Emulator**: Android Emulator or physical Android device (recommended — Android-first), or Chrome/Desktop for quick portable preview.
-* **Git** and any modern browser (Chrome, Edge, Firefox) for browsing the offline HTML UI Design Kit.
-* *(Upcoming — Backend Phase 0+)* **Docker & Docker Compose** for booting the 4-block backend stack (`gateway-pingora`, `spring-api`, `postgres`, `ocr-python`).
 
 ### Installation
 
@@ -239,14 +243,16 @@ Follow these steps to run the **UniBook Flutter mobile application** or preview 
    cd mobile
    flutter pub get
    ```
-3. Verify the installation with static analysis and tests:
-   ```sh
-   flutter analyze
-   flutter test
+3. *(For Full Backend + Hybrid Mode)* Prepare `backend/.env` from `backend/.env.example`:
+   ```powershell
+   # Windows PowerShell
+   cd ..\backend
+   Copy-Item .env.example .env
    ```
-4. Launch the mobile app:
    ```sh
-   flutter run
+   # macOS / Linux
+   cd ../backend
+   cp .env.example .env
    ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -254,22 +260,62 @@ Follow these steps to run the **UniBook Flutter mobile application** or preview 
 <!-- USAGE EXAMPLES -->
 ## Usage
 
-### Running the Flutter Mobile App
+### Mode A: Running Flutter (Offline Mock Mode)
 
-By default, the mobile app launches at `/splash` and runs against the built-in **Mock API Harness** (`mobile/lib/core/network/`), allowing every flow across all **76 screens** to be tested end-to-end without a running server:
+By default (`USE_MOCK_API=true`), the mobile app launches at `/splash` against the built-in **Mock API Harness** (`mobile/lib/core/network/`), allowing all **76 screens** to run end-to-end without Docker or Spring Boot:
 
 * **Launch on Android (primary target)**:
   ```sh
   cd mobile
   flutter run -d android
   ```
-* **Mock OTP Verification Test Codes** (for trying the `.edu.vn` verification flow locally):
-  * Enter any supported `.edu.vn` email and Student ID (MSSV `>= 5` chars).
+* **Mock OTP Verification Test Codes**:
+  * Enter any supported `.edu.vn` email and Student ID (`MSSV >= 5` chars).
   * Use `123456` for a valid OTP, `000000` to trigger the expired OTP state, or submit invalid codes 5 times to test the `15:00` OTP lockout sheet (`02-12`).
 * **Debug-Only Component & Motion Lab (`/dev/components`)**:
   * Available in debug builds (`kDebugMode`) to inspect shared components in Light & Dark modes, test **Apple-Spring** physics, toggle `Reduce Motion` and `Glass Blur (PERF-05)`, and inject simulated faults (`Offline`, `401 Session Expired`, `403 Unverified Gate`, `15s Upload Timeout`, `OTP Lockout`).
-* **Offline-First Design Guarantees**:
-  * All `5` weights of `Plus Jakarta Sans` (`400`–`800`), `2` vector brand logos, and `144` SVG icons are bundled locally inside `mobile/assets/` — zero external font or image network dependencies.
+* **Offline-First Assets**:
+  * All `5` weights of `Plus Jakarta Sans` (`400`–`800`), `2` vector brand logos, and `144` SVG icons are bundled locally inside `mobile/assets/`.
+
+### Mode B: Running Full Hybrid LAB (Docker + Spring Boot + Flutter)
+
+To test the **6 core repositories** (`Splash`, `Auth + MinIO ID Card`, `Discovery`, `Book Detail`, `Listing Wizard + MinIO`, `Storefront & Profile`) against live **PostgreSQL 16** + **MinIO** + **Spring Boot 3.4.3** while keeping the `4` out-of-LAB modules (`safe_chat`, `handover`, `safety`, `settings_notifications`) seamlessly on Mock:
+
+1. **Configure `backend/.env`**:
+   * If testing on an **Android Emulator**, update `MINIO_PUBLIC_ENDPOINT=http://10.0.2.2:9000` in `backend/.env` so SigV4 presigned PUT URLs match the emulator's host alias (`10.0.2.2:9000`). Keep `http://localhost:9000` for Swagger / Web / Desktop.
+   * If Windows already has a local PostgreSQL occupying port `5432`, set `POSTGRES_PORT=5433` in `backend/.env`.
+2. **Start Docker infrastructure (2 containers: PostgreSQL 16 & Chainguard MinIO)**:
+   ```sh
+   cd backend
+   docker compose up -d
+   ```
+3. **Boot Spring Boot (`lab` profile)**:
+   ```powershell
+   # Windows PowerShell
+   .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=lab"
+   ```
+   ```sh
+   # macOS / Linux
+   ./mvnw spring-boot:run -Dspring-boot.run.profiles=lab
+   ```
+   * **Swagger UI**: `http://localhost:8080/swagger-ui.html`
+   * **Health Check**: `http://localhost:8080/api/v1/health`
+   * **MinIO Console**: `http://localhost:9001` (default credentials in `backend/.env.example`)
+   * **Seeded LAB Student Accounts** (`DataSeeder`):
+     * `minhanh@hcmut.edu.vn` / MSSV `2210482` *(verified)*
+     * `quochuy@hcmut.edu.vn` / MSSV `2110889` *(verified)*
+     * `baongoc@hcmut.edu.vn` / MSSV `2310114` *(unverified — tests `403` Gate & ID Card flow)*
+   * **OTP in LAB profile**: When requesting OTP, Spring Boot logs the 6-digit code in the terminal and returns `devOtpCode` in JSON. To review pending ID Card uploads manually via API, use `GET /api/v1/dev/verification/id-card/pending` & `POST /api/v1/dev/verification/id-card/{id}/decision`.
+4. **Launch Flutter in Hybrid Mode (`USE_MOCK_API=false`)**:
+   ```sh
+   cd mobile
+   # Android Emulator
+   flutter run --dart-define=USE_MOCK_API=false --dart-define=API_BASE_URL=http://10.0.2.2:8080
+
+   # Chrome / Windows / macOS Desktop (use localhost)
+   flutter run --dart-define=USE_MOCK_API=false --dart-define=API_BASE_URL=http://localhost:8080
+   ```
+   _You can also test backend endpoints directly from your IDE using the 7 smoke files in `backend/http/` (`phase1-smoke.http` .. `phase7-storefront-profile.http`). For complete Vietnamese backend setup details, see [`backend/README.md`](backend/README.md)._
 
 ### Exploring the 76-Screen UI Design Kit
 
@@ -292,17 +338,28 @@ By default, the mobile app launches at `/splash` and runs against the built-in *
 
 _For the complete 76-screen directory with direct links to every screen, see [`assets/docs/README.md`](assets/docs/README.md) and [`assets/docs/DESIGN-SYSTEM.md`](assets/docs/DESIGN-SYSTEM.md)._
 
-### Running Static Analysis & Test Suite
+### Running Static Analysis & Test Suites
 
-The mobile test suite covers all 11 implementation clusters plus a dedicated **UX/UI Audit Remediation Suite** (`mobile/test/core/audit_remediation_verification_test.dart`) verifying WCAG 2.2 AA Light/Dark contrast, `>= 48 × 48 dp` touch targets, `TextScaler 1.5×–2.0×` responsiveness on `360 × 780`, and critical safety regressions:
+1. **Backend Integration Suite** (runs on H2 PostgreSQL compatibility mode — no Docker required):
+   ```powershell
+   # Windows PowerShell
+   cd backend
+   .\mvnw.cmd test
+   ```
+   ```sh
+   # macOS / Linux
+   cd backend
+   ./mvnw test
+   ```
+   Expected output: `Tests run: 36, Failures: 0, Errors: 0, Skipped: 0` across `9` test classes (`Phase0To5AuditRegressionTest`, `Phase1CatalogAndErrorTest`, `Phase2AuthOtpJwtTest`, `Phase2OtpCooldownRegressionTest`, `Phase3IdCardVerificationTest`, `Phase4DiscoverySearchTest`, `Phase5BookDetailFavoriteTest`, `Phase6ListingWizardMinioTest`, `Phase7StorefrontProfileTest`).
 
-```sh
-cd mobile
-flutter analyze
-flutter test
-```
-
-Expected output: `No issues found!` and `180/180` tests passing across `15` test files.
+2. **Flutter Static Analysis & Test Suite**:
+   ```sh
+   cd mobile
+   flutter analyze
+   flutter test
+   ```
+   Expected output: `No issues found!` and `191/191` tests passing across `17` test files (covering WCAG 2.2 AA Light/Dark contrast, `>= 48 × 48 dp` touch targets, `TextScaler 1.5×–2.0×`, `Dio` single-flight `401` refresh + error mapping, DTO parsing & Hybrid repository switching, and all 11 feature clusters).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -311,26 +368,25 @@ Expected output: `No issues found!` and `180/180` tests passing across `15` test
 
 ### Completed Milestones
 
-- [x] **UniBook UI Design System v2.0** — Unified Light (*Academic Cloud & Ink*) & Dark (*Midnight Academic Ink & Slate*) tokens with zero `#000000`, `Plus Jakarta Sans` + `tabular-nums`, and **144 SVG icons**
-- [x] **76-Screen Interactive UI Kit (`152` HTML files)** — Core flows + 10 Anti-Stuck & Rollback screens with Light/Dark/2-up gallery and Figma `?embed=1` support
-- [x] **Flutter Mobile Foundation & Apple-Spring Motion** — Reusable 5-layer shared widget kit, interruptible spring physics, `Reduce Motion`, `PERF-05` blur guard, and `MockEnvironmentConfig` fault harness
-- [x] **Full Frontend Implementation (`76/76` Screens, Clusters 1–11)** — All 10 production feature modules and `47/47` Mock API contracts (`M-APP-01`..`M-SETT-05`)
-- [x] **5-Wave UX/UI & Accessibility Audit Remediation** — WCAG 2.2 AA contrast, offline `.ttf` fonts, `48 × 48 dp` touch targets, responsive `1.5×–2.0×` text scaling, and `180/180` passing tests
-- [x] **Backend Core Architecture Specification** — Finalized 4-block Docker stack (`Pingora + Spring Boot + PostgreSQL 16+ + Python OpenCV/EasyOCR`)
+- [x] **UniBook UI Design System v2.0 & 76-Screen UI Kit** — Light/Dark tokens (`152` HTML files), `Plus Jakarta Sans` + `tabular-nums`, **144 SVG icons**, and interactive gallery
+- [x] **Flutter Mobile App (`76/76` Screens, Clusters 1–11)** — Reusable 5-layer widget kit, Apple-Spring physics, `10` production modules, and `MockEnvironmentConfig` fault harness
+- [x] **Backend LAB Phase 0 (`docs/backend/`)** — Technical architecture (`ADR-0002`), unified API error schema, and 9 independent phase specs
+- [x] **Backend LAB Phase 1 (`backend/`)** — 2-container Docker Compose (`postgres:16-alpine` + `cgr.dev/chainguard/minio:latest`), Spring Boot `3.4.3` skeleton, Swagger UI, MinIO bucket bootstrap, and `DataSeeder`
+- [x] **Backend LAB Phase 2** — `.edu.vn` OTP 6-digit auth, `429` (`15:00`) lockout, stateless JWT (`Access` + `Refresh`), preferences, and device session management
+- [x] **Backend LAB Phase 3** — Private MinIO Presigned PUT + fallback Student ID Card verification (`PENDING_24H`/`APPROVED`/`REJECTED`), `403` Gate, and `DevLabController`
+- [x] **Backend LAB Phase 4** — Campus Explore Feed, dynamic `JpaSpecificationExecutor` Search + Confirm-by-preview counts, Next-Semester Auto-Match & course alerts
+- [x] **Backend LAB Phase 5** — Transparent Book Detail, Highlight pages, `404`/Sold course alternatives, and race-safe two-way Favorites (`Optimistic UI`)
+- [x] **Backend LAB Phase 6** — Public MinIO Presigned PUT (`unibook-public`), course price guide, and verified 2-step listing creation/editing (`Sell`/`Swap`/`Freebie`)
+- [x] **Backend LAB Phase 7** — 4-tab Storefront (`ACTIVE`/`HIDDEN`/`SOLD`/30-day `TRASH` with `409` active-deal guard & permanent MinIO object cleanup) + Profile & Reviews
+- [x] **Flutter Hybrid Phase 8 (`Core Dio + Splash, Auth, Discovery`)** — `ApiConfig`, `TokenStorage` (`flutter_secure_storage`), `ApiClient` (single-flight `401` refresh + `4xx`/timeout error mapper), `RemoteSessionBootstrapRepository`, `RemoteAuthRepository`, `RemoteDiscoveryRepository`
+- [x] **Flutter Hybrid Phase 9 (`BookDetail, ListingWizard + MinIO, Storefront/Profile`)** — `RemoteBookDetailRepository`, `RemoteListingWizardRepository` (upload progress `%`, `CancelToken`, `15s` timeout), `RemoteProfileStorefrontRepository`, DTO parsing + Hybrid switch tests (`191/191` Flutter + `36/36` Backend)
 
-### Planned — Backend & Production Integration
+### Future Scale-Out & Production Enhancements
 
-- [ ] **Phase 0: Infrastructure Skeleton & 4-Block Docker Boot** — `backend/docker-compose.yml`, Cloudflare Pingora LB + active health check + `pingora-limits`, `spring-api-1`/`spring-api-2`, PostgreSQL 16+ + Flyway, and pre-baked Python EasyOCR warm-up
-- [ ] **Phase 1: Auth, `.edu.vn` OTP, Device Sessions & Signed Media** — JWT + PostgreSQL session revocation via `LISTEN/NOTIFY`, `Idempotency-Key` filter, and 2-step HMAC-signed upload on Shared Volume
-- [ ] **Phase 2: Python CV/OCR Pipeline 1 (Student ID Verification)** — Sync `< 300ms` OpenCV blur/glare check & PII masking (deleting raw images immediately) + async `SKIP LOCKED` EasyOCR (`vi`+`en`) 3-tier confidence gate
-- [ ] **Phase 3: Catalog, Discovery & Next-Semester Auto-Match** — Vietnamese accent-insensitive search (`pg_trgm` + `unaccent`), confirm-by-preview filter counts, and 30-day Trash lifecycle
-- [ ] **Phase 4: Safe Chat STOMP (`/ws`) & Anti-Scam Image Gate** — Multi-replica STOMP relay via `LISTEN/NOTIFY`, synchronous OpenCV VietQR + EasyOCR bank/deposit scanner blocking scam images before delivery, and atomic 1–1 Swap locks
-- [ ] **Phase 5: Handover (Campus Meetup & Simulated Co-Inspection COD) & Reviews** — Atomic `SELECT FOR UPDATE` anti-double-sell/swap locks, automatic rollback to `ACTIVE` on cancellation, and duplicate-safe ratings
-- [ ] **Phase 6: Safety Moderation, Audit Trail, Privacy & Web Admin UI (`/admin/**`)** — BQT moderation console for `PENDING_24H` ID cards & `SLA 2h` reports, personal data export, and 14-day account deletion
-- [ ] **Phase 7: Flutter `Remote*Repository` Wiring & Full E2E Verification** — Implement `Dio`, `StompClient`, `Drift`, and `FlutterSecureStorage` repositories, flip `useMockApi = false`, and verify all 7 Anti-Stuck/Rollback flows end-to-end
-- [ ] **Future Enhancements (Phase 2+)**
-  - [ ] Automated textbook cover OCR for Course Code & title suggestion
-  - [ ] Commercial shipping carrier integrations (GHN, GHTK, ViettelPost) behind `CarrierAdapter`
+- [ ] Multi-replica edge architecture with Cloudflare Pingora LB, `pg_trgm` accent-insensitive full-text search, and PostgreSQL `LISTEN/NOTIFY`
+- [ ] Real-time STOMP `/ws` Chat Server, Drift SQLite offline persistence, and Python OpenCV/EasyOCR anti-scam VietQR & Student ID card automation
+- [ ] Automated textbook cover OCR for Course Code & title suggestion
+- [ ] Commercial shipping carrier integrations (GHN, GHTK, ViettelPost) behind `CarrierAdapter`
 
 See the [open issues](https://github.com/cthanhdev/UniBook/issues) for a full list of proposed features and known issues.
 
@@ -403,8 +459,9 @@ Project Link: [https://github.com/cthanhdev/UniBook](https://github.com/cthanhde
 [license-shield]: https://img.shields.io/github/license/cthanhdev/UniBook.svg?style=for-the-badge
 [license-url]: https://github.com/cthanhdev/UniBook/blob/develop/LICENSE
 [flutter-status-shield]: https://img.shields.io/badge/Flutter-3.50+-02569B?style=for-the-badge&logo=flutter&logoColor=white
+[spring-status-shield]: https://img.shields.io/badge/Spring_Boot-3.4.3-6DB33F?style=for-the-badge&logo=springboot&logoColor=white
 [screens-shield]: https://img.shields.io/badge/Screens-76%2F76%20Light%20%26%20Dark-596CAD?style=for-the-badge
-[tests-shield]: https://img.shields.io/badge/Tests-180%2F180%20Passing-194D33?style=for-the-badge
+[tests-shield]: https://img.shields.io/badge/Tests-191_Flutter_%2B_36_Backend-194D33?style=for-the-badge
 [product-screenshot]: assets/unibook-ui-showcase.png
 
 <!-- Built With Badges -->
@@ -416,21 +473,19 @@ Project Link: [https://github.com/cthanhdev/UniBook](https://github.com/cthanhde
 [Riverpod-url]: https://riverpod.dev/
 [GoRouter-badge]: https://img.shields.io/badge/GoRouter-02569B?style=for-the-badge&logo=flutter&logoColor=white
 [GoRouter-url]: https://pub.dev/packages/go_router
+[Dio-badge]: https://img.shields.io/badge/Dio_HTTP-00599C?style=for-the-badge&logo=dart&logoColor=white
+[Dio-url]: https://pub.dev/packages/dio
 [HTML5-badge]: https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white
 [HTML5-url]: https://developer.mozilla.org/en-US/docs/Web/HTML
 [Tailwind-badge]: https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white
 [Tailwind-url]: https://tailwindcss.com/
-[Rust-badge]: https://img.shields.io/badge/Cloudflare_Pingora_%28Rust%29-CE422B?style=for-the-badge&logo=rust&logoColor=white
-[Rust-url]: https://github.com/cloudflare/pingora
-[SpringBoot-badge]: https://img.shields.io/badge/Spring_Boot_3.4+-6DB33F?style=for-the-badge&logo=springboot&logoColor=white
+[SpringBoot-badge]: https://img.shields.io/badge/Spring_Boot_3.4.3-6DB33F?style=for-the-badge&logo=springboot&logoColor=white
 [SpringBoot-url]: https://spring.io/projects/spring-boot
 [Java-badge]: https://img.shields.io/badge/Java_21_LTS-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white
 [Java-url]: https://openjdk.org/projects/jdk/21/
-[Postgres-badge]: https://img.shields.io/badge/PostgreSQL_16+-4169E1?style=for-the-badge&logo=postgresql&logoColor=white
+[Postgres-badge]: https://img.shields.io/badge/PostgreSQL_16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white
 [Postgres-url]: https://www.postgresql.org/
-[FastAPI-badge]: https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white
-[FastAPI-url]: https://fastapi.tiangolo.com/
-[OpenCV-badge]: https://img.shields.io/badge/OpenCV_%2B_EasyOCR-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white
-[OpenCV-url]: https://opencv.org/
+[Minio-badge]: https://img.shields.io/badge/MinIO_S3-C72E49?style=for-the-badge&logo=minio&logoColor=white
+[Minio-url]: https://min.io/
 [Docker-badge]: https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white
 [Docker-url]: https://www.docker.com/
