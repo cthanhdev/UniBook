@@ -12,7 +12,7 @@ public interface ListingImageRepository extends JpaRepository<ListingImage, UUID
 
     List<ListingImage> findAllByListingIdOrderBySortOrderAsc(UUID listingId);
 
-    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Modifying(flushAutomatically = true)
     @Query("delete from ListingImage i where i.listing.id = :listingId")
     void deleteAllByListingId(@Param("listingId") UUID listingId);
 }
