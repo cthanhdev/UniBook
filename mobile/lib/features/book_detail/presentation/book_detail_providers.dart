@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_client.dart';
 import '../../../core/network/mock_environment.dart';
 import '../../../core/network/mock_exceptions.dart';
 import '../../discovery/presentation/discovery_providers.dart';
 import '../data/mock_book_detail_repository.dart';
+import '../data/remote_book_detail_repository.dart';
 import '../domain/book_detail_repository.dart';
 
 /// Shared favorites store provider synchronized across Cluster 4 (`03-01`) and
@@ -82,10 +84,19 @@ final bookDetailQaFlagsProvider =
 final bookDetailRepositoryProvider = Provider<BookDetailRepository>((ref) {
   var isDisposed = false;
   ref.onDispose(() => isDisposed = true);
+  final useMockApi = ref.watch(mockEnvProvider.select((env) => env.useMockApi));
   final store = ref.watch(favoritesStoreProvider);
-  return MockBookDetailRepository(
-    readEnv: () =>
-        isDisposed ? const MockEnvironmentConfig() : ref.read(mockEnvProvider),
+  if (useMockApi) {
+    return MockBookDetailRepository(
+      readEnv: () => isDisposed
+          ? const MockEnvironmentConfig()
+          : ref.read(mockEnvProvider),
+      favoritesStore: store,
+    );
+  }
+
+  return RemoteBookDetailRepository(
+    ref.watch(apiClientProvider),
     favoritesStore: store,
   );
 });
