@@ -3,6 +3,7 @@ package com.unibook.lab.controller;
 import com.unibook.lab.dto.catalog.CampusDto;
 import com.unibook.lab.dto.catalog.CourseOptionDto;
 import com.unibook.lab.dto.catalog.UniversityDto;
+import com.unibook.lab.dto.listing.CoursePriceGuideDto;
 import com.unibook.lab.service.CatalogService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,5 +41,11 @@ public class CatalogController {
     @Operation(summary = "Get suggested courses for a university (M-AUTH-08)")
     public List<CourseOptionDto> getCourses(@PathVariable String universityId) {
         return catalogService.getCoursesByUniversity(universityId);
+    }
+
+    @GetMapping("/courses/{courseCode}/price-guide")
+    @Operation(summary = "Get suggested student price range & next-semester demand for a course (M-LIST-01)")
+    public CoursePriceGuideDto getCoursePriceGuide(@PathVariable String courseCode) {
+        return catalogService.getCoursePriceGuide(courseCode);
     }
 }
