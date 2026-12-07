@@ -555,8 +555,9 @@ public class ListingManageService {
         }
 
         favoriteRepository.deleteAllByListingId(listingId);
-        listingImageRepository.deleteAllByListingId(listingId);
-        listingRepository.deleteById(listingId);
+        listingImageRepository.deleteAll(images);
+        listingImageRepository.flush();
+        listingRepository.delete(listing);
     }
 
     @Transactional(readOnly = true)
