@@ -289,16 +289,21 @@ class ApiClient {
       );
 
   /// Uploads raw binary bytes directly to a MinIO presigned PUT URL without
-  /// attaching UniBook `Authorization` headers, enforcing the 15s timeout.
+  /// attaching UniBook `Authorization` headers, enforcing the 15s timeout and
+  /// supporting optional cancellation & byte-level send progress.
   Future<void> putToPresignedUrl({
     required String uploadUrl,
     required Uint8List bytes,
     required String contentType,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
   }) async {
     try {
       await _uploadDio.put<void>(
         uploadUrl,
         data: Stream<Uint8List>.fromIterable(<Uint8List>[bytes]),
+        cancelToken: cancelToken,
+        onSendProgress: onSendProgress,
         options: Options(
           headers: <String, Object?>{
             Headers.contentTypeHeader: contentType,
