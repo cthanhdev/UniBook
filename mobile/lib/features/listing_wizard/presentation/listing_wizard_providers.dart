@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_client.dart';
 import '../../../core/network/mock_environment.dart';
 import '../../../core/network/mock_exceptions.dart';
 import '../../discovery/domain/discovery_repository.dart';
 import '../data/mock_listing_wizard_repository.dart';
+import '../data/remote_listing_wizard_repository.dart';
 import '../domain/listing_wizard_repository.dart';
 
 /// Synchronous QA flags toggled from `/dev/components` so showcase boots
@@ -64,10 +66,19 @@ final listingWizardRepositoryProvider =
     Provider<ListingWizardRepository>((ref) {
   var isDisposed = false;
   ref.onDispose(() => isDisposed = true);
+  final useMockApi = ref.watch(mockEnvProvider.select((env) => env.useMockApi));
   final store = ref.watch(localListingDraftStoreProvider);
-  return MockListingWizardRepository(
-    readEnv: () =>
-        isDisposed ? const MockEnvironmentConfig() : ref.read(mockEnvProvider),
+  if (useMockApi) {
+    return MockListingWizardRepository(
+      readEnv: () => isDisposed
+          ? const MockEnvironmentConfig()
+          : ref.read(mockEnvProvider),
+      draftStore: store,
+    );
+  }
+
+  return RemoteListingWizardRepository(
+    ref.watch(apiClientProvider),
     draftStore: store,
   );
 });

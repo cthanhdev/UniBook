@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_client.dart';
 import '../../../core/network/mock_environment.dart';
 import '../../../core/network/mock_exceptions.dart';
 import '../../discovery/presentation/discovery_providers.dart';
 import '../../listing_wizard/domain/listing_wizard_repository.dart';
 import '../../listing_wizard/presentation/listing_wizard_providers.dart';
 import '../data/mock_profile_storefront_repository.dart';
+import '../data/remote_profile_storefront_repository.dart';
 import '../domain/profile_storefront_repository.dart';
 
 /// Synchronous QA flags toggled from `/dev/components` (`07-09`, `08-04`, `07-06`).
@@ -84,11 +86,21 @@ final profileStorefrontRepositoryProvider =
     Provider<ProfileStorefrontRepository>((ref) {
   var isDisposed = false;
   ref.onDispose(() => isDisposed = true);
+  final useMockApi = ref.watch(mockEnvProvider.select((env) => env.useMockApi));
   final draftStore = ref.watch(localListingDraftStoreProvider);
   final cache = ref.watch(localProfileCacheProvider);
-  return MockProfileStorefrontRepository(
-    readEnv: () =>
-        isDisposed ? const MockEnvironmentConfig() : ref.read(mockEnvProvider),
+  if (useMockApi) {
+    return MockProfileStorefrontRepository(
+      readEnv: () => isDisposed
+          ? const MockEnvironmentConfig()
+          : ref.read(mockEnvProvider),
+      draftStore: draftStore,
+      profileCache: cache,
+    );
+  }
+
+  return RemoteProfileStorefrontRepository(
+    ref.watch(apiClientProvider),
     draftStore: draftStore,
     profileCache: cache,
   );
