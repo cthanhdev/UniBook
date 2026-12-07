@@ -1,0 +1,435 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:unibook_mobile/core/network/network.dart';
+import 'package:unibook_mobile/features/auth/data/mock_auth_repository.dart';
+import 'package:unibook_mobile/features/auth/data/remote_auth_repository.dart';
+import 'package:unibook_mobile/features/auth/presentation/auth_providers.dart';
+import 'package:unibook_mobile/features/discovery/data/mock_discovery_repository.dart';
+import 'package:unibook_mobile/features/discovery/data/remote_discovery_repository.dart';
+import 'package:unibook_mobile/features/discovery/presentation/discovery_providers.dart';
+import 'package:unibook_mobile/features/splash/data/mock_session_bootstrap_repository.dart';
+import 'package:unibook_mobile/features/splash/data/remote_session_bootstrap_repository.dart';
+import 'package:unibook_mobile/features/splash/presentation/splash_providers.dart';
+
+typedef _AdapterHandler = Future<ResponseBody> Function(
+  RequestOptions options,
+  Stream<Uint8List>? requestStream,
+);
+
+class _FakeHttpClientAdapter implements HttpClientAdapter {
+  _FakeHttpClientAdapter(this._handler);
+
+  final _AdapterHandler _handler;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) =>
+      _handler(options, requestStream);
+
+  @override
+  void close({bool force = false}) {}
+}
+
+ResponseBody _jsonResponse(
+  Object body,
+  int statusCode, {
+  Map<String, List<String>>? headers,
+}) {
+  return ResponseBody.fromString(
+    jsonEncode(body),
+    statusCode,
+    headers: <String, List<String>>{
+      Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+      ...?headers,
+    },
+  );
+}
+
+void main() {
+  group('ApiClient single-flight 401 refresh & error mapping', () {
+    test('concurrent 401 calls share one refresh request and replay cleanly',
+        () async {
+      final storage = InMemoryTokenStorage(
+        initialAccessToken: 'access-expired',
+        initialRefreshToken: 'refresh-valid',
+      );
+
+      var refreshCount = 0;
+      final seenAuthHeaders = <String?>[];
+
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        final auth = options.headers['Authorization'] as String?;
+        seenAuthHeaders.add(auth);
+        if (auth == 'Bearer access-expired') {
+          return _jsonResponse(
+            <String, Object?>{'message': 'Token expired'},
+            401,
+          );
+        }
+        return _jsonResponse(
+          <String, Object?>{'path': options.path, 'ok': true},
+          200,
+        );
+      });
+
+      final refreshDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      refreshDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        refreshCount += 1;
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+        expect(options.path, '/api/v1/auth/refresh');
+        expect(options.data, <String, dynamic>{
+          'refreshToken': 'refresh-valid',
+        });
+        return _jsonResponse(<String, Object?>{
+          'accessToken': 'access-fresh',
+          'refreshToken': 'refresh-fresh',
+        }, 200);
+      });
+
+      final client = ApiClient(
+        tokenStorage: storage,
+        dio: mainDio,
+        refreshDio: refreshDio,
+      );
+
+      final responses = await Future.wait<Response<Map<String, dynamic>>>([
+        client.get<Map<String, dynamic>>('/api/v1/auth/me'),
+        client.get<Map<String, dynamic>>('/api/v1/me/capabilities'),
+      ]);
+
+      expect(refreshCount, 1);
+      expect(responses[0].data?['path'], '/api/v1/auth/me');
+      expect(responses[1].data?['path'], '/api/v1/me/capabilities');
+      expect(await storage.readAccessToken(), 'access-fresh');
+      expect(await storage.readRefreshToken(), 'refresh-fresh');
+      expect(
+        seenAuthHeaders,
+        containsAllInOrder(<String?>[
+          'Bearer access-expired',
+          'Bearer access-expired',
+          'Bearer access-fresh',
+          'Bearer access-fresh',
+        ]),
+      );
+    });
+
+    test('failed refresh clears tokens and throws SessionExpired401Exception',
+        () async {
+      final storage = InMemoryTokenStorage(
+        initialAccessToken: 'access-expired',
+        initialRefreshToken: 'refresh-revoked',
+      );
+
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        return _jsonResponse(<String, Object?>{'message': 'Expired'}, 401);
+      });
+
+      final refreshDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      refreshDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        return _jsonResponse(
+          <String, Object?>{'message': 'Refresh token revoked'},
+          401,
+        );
+      });
+
+      final client = ApiClient(
+        tokenStorage: storage,
+        dio: mainDio,
+        refreshDio: refreshDio,
+      );
+
+      await expectLater(
+        client.get<Map<String, dynamic>>('/api/v1/me/capabilities'),
+        throwsA(isA<SessionExpired401Exception>()),
+      );
+      expect(await storage.readAccessToken(), isNull);
+      expect(await storage.readRefreshToken(), isNull);
+    });
+
+    test('public auth paths omit Authorization and do not trigger refresh',
+        () async {
+      final storage = InMemoryTokenStorage(
+        initialAccessToken: 'existing-access',
+        initialRefreshToken: 'existing-refresh',
+      );
+      var refreshCalled = false;
+
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        expect(options.headers.containsKey('Authorization'), isFalse);
+        return _jsonResponse(
+          <String, Object?>{'message': 'Invalid reauth OTP'},
+          401,
+        );
+      });
+
+      final refreshDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      refreshDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        refreshCalled = true;
+        return _jsonResponse(<String, Object?>{}, 200);
+      });
+
+      final client = ApiClient(
+        tokenStorage: storage,
+        dio: mainDio,
+        refreshDio: refreshDio,
+      );
+
+      await expectLater(
+        client.post<Map<String, dynamic>>('/api/v1/auth/reauth', data: {}),
+        throwsA(isA<SessionExpired401Exception>()),
+      );
+      expect(refreshCalled, isFalse);
+    });
+
+    test('maps 403, 404, 409, 422, and 429 HTTP statuses cleanly', () async {
+      ApiClient buildClientForResponse(
+        int status,
+        Map<String, Object?> body, {
+        Map<String, List<String>>? headers,
+      }) {
+        final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+        mainDio.httpClientAdapter = _FakeHttpClientAdapter(
+          (options, _) async => _jsonResponse(body, status, headers: headers),
+        );
+        return ApiClient(
+          tokenStorage: InMemoryTokenStorage(),
+          dio: mainDio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        );
+      }
+
+      // 403 -> Unverified403Exception
+      await expectLater(
+        buildClientForResponse(403, <String, Object?>{
+          'message': 'Cần xác thực sinh viên',
+        }).post<void>('/api/v1/listings'),
+        throwsA(
+          isA<Unverified403Exception>().having(
+            (e) => e.message,
+            'message',
+            'Cần xác thực sinh viên',
+          ),
+        ),
+      );
+
+      // 404 -> NotFound404Exception
+      await expectLater(
+        buildClientForResponse(404, <String, Object?>{
+          'message': 'Listing not found',
+          'resourceId': 'bk-missing-01',
+        }).get<void>('/api/v1/listings/bk-missing-01'),
+        throwsA(
+          isA<NotFound404Exception>().having(
+            (e) => e.resourceId,
+            'resourceId',
+            'bk-missing-01',
+          ),
+        ),
+      );
+
+      // 409 -> Conflict409Exception
+      await expectLater(
+        buildClientForResponse(409, <String, Object?>{
+          'message': 'Already approved',
+        }).delete<void>('/api/v1/verification/id-card/sub-1'),
+        throwsA(
+          isA<Conflict409Exception>().having(
+            (e) => e.message,
+            'message',
+            'Already approved',
+          ),
+        ),
+      );
+
+      // 422 -> ValidationApiException
+      await expectLater(
+        buildClientForResponse(422, <String, Object?>{
+          'message': 'Validation failed',
+          'fieldErrors': <String, String>{
+            'email': 'Phải dùng email @hcmut.edu.vn',
+          },
+        }).post<void>('/api/v1/auth/otp/request'),
+        throwsA(
+          isA<ValidationApiException>().having(
+            (e) => e.fieldErrors['email'],
+            'fieldErrors[email]',
+            'Phải dùng email @hcmut.edu.vn',
+          ),
+        ),
+      );
+
+      // 429 -> RateLimitLockedException (JSON field + Retry-After fallback)
+      await expectLater(
+        buildClientForResponse(429, <String, Object?>{
+          'message': 'Locked 15m',
+          'retryAfterSeconds': 900,
+        }).post<void>('/api/v1/auth/otp/verify'),
+        throwsA(
+          isA<RateLimitLockedException>().having(
+            (e) => e.retryAfter,
+            'retryAfter',
+            const Duration(seconds: 900),
+          ),
+        ),
+      );
+
+      await expectLater(
+        buildClientForResponse(
+          429,
+          <String, Object?>{'message': 'Too fast'},
+          headers: <String, List<String>>{
+            'retry-after': <String>['120'],
+          },
+        ).post<void>('/api/v1/auth/otp/request'),
+        throwsA(
+          isA<RateLimitLockedException>().having(
+            (e) => e.retryAfter,
+            'retryAfter',
+            const Duration(seconds: 120),
+          ),
+        ),
+      );
+    });
+
+    test('maps timeouts and offline connectionError cleanly', () async {
+      for (final timeoutType in const <DioExceptionType>[
+        DioExceptionType.connectionTimeout,
+        DioExceptionType.sendTimeout,
+        DioExceptionType.receiveTimeout,
+        DioExceptionType.transformTimeout,
+      ]) {
+        final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+        mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+          throw DioException(requestOptions: options, type: timeoutType);
+        });
+        final client = ApiClient(
+          tokenStorage: InMemoryTokenStorage(),
+          dio: mainDio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        );
+        await expectLater(
+          client.get<void>('/api/v1/listings/feed'),
+          throwsA(
+            isA<Timeout15sException>().having(
+              (e) => e.timeout,
+              'timeout',
+              const Duration(seconds: 15),
+            ),
+          ),
+        );
+      }
+
+      final offlineDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      offlineDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        throw DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionError,
+        );
+      });
+      final offlineClient = ApiClient(
+        tokenStorage: InMemoryTokenStorage(),
+        dio: offlineDio,
+        refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+      );
+      await expectLater(
+        offlineClient.get<void>('/api/v1/listings/feed'),
+        throwsA(isA<OfflineException>()),
+      );
+    });
+
+    test('putToPresignedUrl omits Authorization and maps 15s sendTimeout',
+        () async {
+      final uploadDio = Dio();
+      var uploadedLength = 0;
+      uploadDio.httpClientAdapter = _FakeHttpClientAdapter((options, stream) async {
+        expect(options.headers.containsKey('Authorization'), isFalse);
+        expect(options.headers[Headers.contentTypeHeader], 'image/webp');
+        if (options.uri.toString().contains('timeout')) {
+          throw DioException(
+            requestOptions: options,
+            type: DioExceptionType.sendTimeout,
+          );
+        }
+        if (stream != null) {
+          await for (final chunk in stream) {
+            uploadedLength += chunk.length;
+          }
+        }
+        return ResponseBody.fromString('', 200);
+      });
+
+      final client = ApiClient(
+        tokenStorage: InMemoryTokenStorage(initialAccessToken: 'secret-jwt'),
+        dio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        uploadDio: uploadDio,
+      );
+
+      final bytes = Uint8List.fromList(<int>[1, 2, 3, 4, 5]);
+      await client.putToPresignedUrl(
+        uploadUrl: 'http://minio:9000/unibook/id.webp?X-Amz-Signature=abc',
+        bytes: bytes,
+        contentType: 'image/webp',
+      );
+      expect(uploadedLength, 5);
+
+      await expectLater(
+        client.putToPresignedUrl(
+          uploadUrl: 'http://minio:9000/unibook/timeout.webp',
+          bytes: bytes,
+          contentType: 'image/webp',
+        ),
+        throwsA(isA<Timeout15sException>()),
+      );
+    });
+
+    test('provider switches swap Mock and Remote repositories by useMockApi',
+        () {
+      final container = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(mockEnvProvider).useMockApi, isTrue);
+      expect(
+        container.read(sessionBootstrapRepositoryProvider),
+        isA<MockSessionBootstrapRepository>(),
+      );
+      expect(
+        container.read(authRepositoryProvider),
+        isA<MockAuthRepository>(),
+      );
+      expect(
+        container.read(discoveryRepositoryProvider),
+        isA<MockDiscoveryRepository>(),
+      );
+
+      container.read(mockEnvProvider.notifier).setUseMockApi(false);
+
+      expect(
+        container.read(sessionBootstrapRepositoryProvider),
+        isA<RemoteSessionBootstrapRepository>(),
+      );
+      expect(
+        container.read(authRepositoryProvider),
+        isA<RemoteAuthRepository>(),
+      );
+      expect(
+        container.read(discoveryRepositoryProvider),
+        isA<RemoteDiscoveryRepository>(),
+      );
+    });
+  });
+}
