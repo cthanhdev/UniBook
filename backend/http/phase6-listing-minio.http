@@ -1,0 +1,63 @@
+@baseUrl = http://localhost:8080
+
+### 1. Get Course Price Guide (M-LIST-01, Public — fallback when course is unknown)
+GET {{baseUrl}}/api/v1/courses/MT1005/price-guide
+
+### 2. Get Course Price Guide — Fallback New Course
+GET {{baseUrl}}/api/v1/courses/EE9999/price-guide
+
+### 3. Presign 2 Public Listing Photos (M-LIST-02, requires Verified JWT)
+# @name presignListingPhotos
+POST {{baseUrl}}/api/v1/media/listings/presign
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "files": [
+    { "fileName": "cover.webp", "contentType": "image/webp", "isCover": true },
+    { "fileName": "hl_48.webp", "contentType": "image/webp", "isCover": false }
+  ]
+}
+
+@coverObjectKey = {{presignListingPhotos.response.body.$[0].objectKey}}
+@coverUploadUrl = {{presignListingPhotos.response.body.$[0].uploadUrl}}
+@coverPublicUrl = {{presignListingPhotos.response.body.$[0].publicUrl}}
+
+### 4. Publish Listing (M-LIST-01, requires Verified JWT)
+# @name publishListing
+POST {{baseUrl}}/api/v1/listings
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "mode": "SELL",
+  "courseCode": "MT1005",
+  "title": "Giáo trình Giải tích 2 (ĐHQG)",
+  "priceVnd": 45000,
+  "swapTargetCourse": "",
+  "swapDeltaVnd": 0,
+  "conditionPercent": 92,
+  "conditionNote": "Bìa phẳng, ít đánh dấu",
+  "highlightTags": ["Chương 2 (Tr. 45–60)"],
+  "freebieDescription": "Tặng đề cương ôn tập",
+  "campusSpotIds": ["cs1"],
+  "images": [
+    { "objectKey": "{{coverObjectKey}}", "label": "Ảnh bìa", "isCover": true }
+  ]
+}
+
+@createdListingId = {{publishListing.response.body.listingId}}
+
+### 5. Update Listing (M-LIST-01, requires Owner Verified JWT)
+PATCH {{baseUrl}}/api/v1/listings/{{createdListingId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Giáo trình Giải tích 2 (ĐHQG — Đã cập nhật)",
+  "priceVnd": 42000,
+  "highlightTags": ["Chương 2 (Tr. 45–60)", "Đáp án bài tập"],
+  "images": [
+    { "objectKey": "{{coverObjectKey}}", "label": "Ảnh bìa", "isCover": true }
+  ]
+}

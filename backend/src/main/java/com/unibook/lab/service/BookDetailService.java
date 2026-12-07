@@ -67,6 +67,11 @@ public class BookDetailService {
             listingRepository.incrementViewsCount(listingId);
             updatedViewsCount += 1;
         }
+        return buildDetailDto(listing, principal, updatedViewsCount);
+    }
+
+    public BookDetailDto buildDetailDto(Listing listing, AuthenticatedUser principal, int viewsCount) {
+        UUID listingId = listing.getId();
         String publisherTag = listing.getPublisherTag();
 
         List<HighlightPageDto> pages = listingImageRepository.findAllByListingIdOrderBySortOrderAsc(listingId).stream()
@@ -123,7 +128,7 @@ public class BookDetailService {
                 mappedStatus,
                 isFavorite,
                 favoriteCount,
-                updatedViewsCount
+                viewsCount
         );
     }
 

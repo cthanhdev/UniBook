@@ -14,4 +14,8 @@ public interface UserNextSemesterCourseRepository extends JpaRepository<UserNext
     void deleteByUserIdAndCourseCode(UUID userId, String courseCode);
 
     void deleteAllByUserId(UUID userId);
+
+    int countByCourseCodeIgnoreCase(String courseCode);
+
+    int countByCourseCodeIgnoreCaseAndUserIdNot(String courseCode, UUID userId);
 }

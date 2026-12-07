@@ -168,7 +168,7 @@ public class AuthService {
         );
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, noRollbackFor = ApiException.class)
     public User requireVerifiedUser(UUID userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> ApiException.unauthorized("Tài khoản không tồn tại hoặc phiên không hợp lệ."));

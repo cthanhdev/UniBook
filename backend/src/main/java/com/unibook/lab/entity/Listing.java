@@ -192,6 +192,10 @@ public class Listing {
         return campus;
     }
 
+    public void setCampus(Campus campus) {
+        this.campus = campus;
+    }
+
     public String getCourseCode() {
         return courseCode;
     }
@@ -202,6 +206,10 @@ public class Listing {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public void setCoverShortTitle(String coverShortTitle) {
+        this.coverShortTitle = coverShortTitle;
     }
 
     public String getCoverShortTitle() {
@@ -224,6 +232,10 @@ public class Listing {
         return mode;
     }
 
+    public void setMode(ListingMode mode) {
+        this.mode = mode;
+    }
+
     public int getPriceVnd() {
         return priceVnd;
     }
@@ -240,8 +252,16 @@ public class Listing {
         return swapTargetCourse;
     }
 
+    public void setSwapTargetCourse(String swapTargetCourse) {
+        this.swapTargetCourse = swapTargetCourse;
+    }
+
     public int getSwapDeltaVnd() {
         return swapDeltaVnd;
+    }
+
+    public void setSwapDeltaVnd(int swapDeltaVnd) {
+        this.swapDeltaVnd = swapDeltaVnd;
     }
 
     public int getConditionPercent() {
@@ -256,8 +276,16 @@ public class Listing {
         return conditionDescription;
     }
 
+    public void setConditionDescription(String conditionDescription) {
+        this.conditionDescription = conditionDescription;
+    }
+
     public String getHighlightLabel() {
         return highlightLabel;
+    }
+
+    public void setHighlightLabel(String highlightLabel) {
+        this.highlightLabel = highlightLabel;
     }
 
     public String getHighlightTagsJson() {
@@ -272,8 +300,16 @@ public class Listing {
         return freebieDescription;
     }
 
+    public void setFreebieDescription(String freebieDescription) {
+        this.freebieDescription = freebieDescription;
+    }
+
     public String getHandoffSpotsJson() {
         return handoffSpotsJson;
+    }
+
+    public void setHandoffSpotsJson(String handoffSpotsJson) {
+        this.handoffSpotsJson = handoffSpotsJson;
     }
 
     public ListingStatus getStatus() {
