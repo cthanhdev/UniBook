@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'api_config.dart';
 import 'mock_exceptions.dart';
 
 /// Immutable configuration controlling mock repository execution and fault
@@ -12,7 +13,7 @@ import 'mock_exceptions.dart';
 class MockEnvironmentConfig {
   /// Creates a [MockEnvironmentConfig] with safe defaults for local UI development.
   const MockEnvironmentConfig({
-    this.useMockApi = true,
+    this.useMockApi = ApiConfig.defaultUseMockApi,
     this.simulatedLatency = const Duration(milliseconds: 250),
     this.simulateOffline = false,
     this.simulateUploadTimeout15s = false,

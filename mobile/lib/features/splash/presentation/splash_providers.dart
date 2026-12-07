@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_client.dart';
 import '../../../core/network/mock_environment.dart';
 import '../data/mock_session_bootstrap_repository.dart';
+import '../data/remote_session_bootstrap_repository.dart';
 import '../domain/session_bootstrap_repository.dart';
 
 /// DI boundary for OS notification permissions (ADR-0001).
@@ -28,9 +30,9 @@ final sessionBootstrapRepositoryProvider =
     );
   }
 
-  // Khi nối Backend Spring Boot: trả về RemoteSessionBootstrapRepository(ref.watch(dioProvider), notificationAdapter)
-  throw UnimplementedError(
-    'RemoteSessionBootstrapRepository chưa được gắn cho M-APP-01',
+  return RemoteSessionBootstrapRepository(
+    ref.watch(apiClientProvider),
+    notificationAdapter: notificationAdapter,
   );
 });
 

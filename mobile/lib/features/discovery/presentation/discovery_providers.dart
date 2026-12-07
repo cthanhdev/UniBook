@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_client.dart';
 import '../../../core/network/mock_environment.dart';
 import '../../../core/network/mock_exceptions.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../data/mock_discovery_repository.dart';
+import '../data/remote_discovery_repository.dart';
 import '../domain/discovery_repository.dart';
 
 /// Immutable UI & navigation state driving Cluster 4 (`03-01`..`03-08`, `07-07`),
@@ -220,10 +222,19 @@ final sharedFavoriteIdsProvider =
 final discoveryRepositoryProvider = Provider<DiscoveryRepository>((ref) {
   var isDisposed = false;
   ref.onDispose(() => isDisposed = true);
+  final useMockApi = ref.watch(mockEnvProvider.select((env) => env.useMockApi));
   final cache = ref.watch(localDiscoveryCacheProvider);
-  return MockDiscoveryRepository(
-    readEnv: () =>
-        isDisposed ? const MockEnvironmentConfig() : ref.read(mockEnvProvider),
+  if (useMockApi) {
+    return MockDiscoveryRepository(
+      readEnv: () => isDisposed
+          ? const MockEnvironmentConfig()
+          : ref.read(mockEnvProvider),
+      cache: cache,
+    );
+  }
+
+  return RemoteDiscoveryRepository(
+    ref.watch(apiClientProvider),
     cache: cache,
   );
 });

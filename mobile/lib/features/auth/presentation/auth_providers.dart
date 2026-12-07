@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_client.dart';
 import '../../../core/network/mock_environment.dart';
 import '../../../core/network/mock_exceptions.dart';
 import '../data/mock_auth_repository.dart';
 import '../data/mock_id_card_picker_adapter.dart';
+import '../data/remote_auth_repository.dart';
 import '../domain/auth_repository.dart';
 
 /// Immutable state driving Cluster 2 & Cluster 3 Student Verification
@@ -263,9 +265,17 @@ final localDraftStorageProvider = Provider<LocalDraftStorage>((ref) {
 /// Khi có Spring Boot thật, thay nhánh `false` bằng `RemoteAuthRepository(dio)`.
 /// Xem hợp đồng nối BE thật tại: docs/api/FE-MOCK-TO-BE-CONTRACT.md#m-auth-01
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  final useMockApi = ref.watch(mockEnvProvider.select((env) => env.useMockApi));
   final storage = ref.watch(localDraftStorageProvider);
-  return MockAuthRepository(
-    readEnv: () => ref.read(mockEnvProvider),
+  if (useMockApi) {
+    return MockAuthRepository(
+      readEnv: () => ref.read(mockEnvProvider),
+      draftStorage: storage,
+    );
+  }
+
+  return RemoteAuthRepository(
+    ref.watch(apiClientProvider),
     draftStorage: storage,
   );
 });
