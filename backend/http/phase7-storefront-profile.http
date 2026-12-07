@@ -1,0 +1,52 @@
+@baseUrl = http://localhost:8080
+@sellerId = 00000000-0000-0000-0000-000000000000
+@listingId = 00000000-0000-0000-0000-000000000000
+
+### 1. My Storefront 4 Tabs (M-LIST-04, optional status: ACTIVE | DRAFT | SOLD | TRASH)
+GET {{baseUrl}}/api/v1/me/listings
+Authorization: Bearer {{accessToken}}
+
+### 2. Hide / Unhide Listing (M-LIST-04)
+PATCH {{baseUrl}}/api/v1/listings/{{listingId}}/state
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "hidden": true
+}
+
+### 3. Mark Sold or 1-Tap Relist (`sold: false`, M-LIST-04)
+PATCH {{baseUrl}}/api/v1/listings/{{listingId}}/state
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "sold": true
+}
+
+### 4. Soft-Delete Listing to 30-day Trash (409 CONFLICT_409 if hasActiveDeal=true)
+DELETE {{baseUrl}}/api/v1/listings/{{listingId}}
+Authorization: Bearer {{accessToken}}
+
+### 5. Restore Listing from Trash (TRASH -> ACTIVE)
+POST {{baseUrl}}/api/v1/listings/{{listingId}}/restore
+Authorization: Bearer {{accessToken}}
+
+### 6. Permanent Delete Listing & Cleanup MinIO Public Objects (requires TRASH + matching confirmCourseCode)
+DELETE {{baseUrl}}/api/v1/listings/{{listingId}}/permanent
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "confirmCourseCode": "CO2003"
+}
+
+### 7. Authenticated Student Profile Hub (M-PROF-01)
+GET {{baseUrl}}/api/v1/me/profile
+Authorization: Bearer {{accessToken}}
+
+### 8. Public Seller Profile (M-PROF-02)
+GET {{baseUrl}}/api/v1/users/{{sellerId}}/public-profile
+
+### 9. All Student Reviews & Breakdown (M-PROF-04)
+GET {{baseUrl}}/api/v1/users/{{sellerId}}/reviews

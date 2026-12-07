@@ -5,7 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.unibook.lab.dto.book.BookDetailDto;
 import com.unibook.lab.dto.listing.CreateListingRequestDto;
 import com.unibook.lab.dto.listing.ListingImageInputDto;
+import com.unibook.lab.dto.listing.ListingStatePatchDto;
+import com.unibook.lab.dto.listing.PermanentDeleteRequestDto;
 import com.unibook.lab.dto.listing.PublishListingResponseDto;
+import com.unibook.lab.dto.listing.StorefrontListingDto;
+import com.unibook.lab.dto.listing.StorefrontPhotoDto;
 import com.unibook.lab.dto.listing.UpdateListingRequestDto;
 import com.unibook.lab.entity.Campus;
 import com.unibook.lab.entity.Listing;
@@ -15,10 +19,15 @@ import com.unibook.lab.entity.ListingStatus;
 import com.unibook.lab.entity.User;
 import com.unibook.lab.exception.ApiException;
 import com.unibook.lab.repository.CampusRepository;
+import com.unibook.lab.repository.FavoriteRepository;
 import com.unibook.lab.repository.ListingImageRepository;
 import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.UserNextSemesterCourseRepository;
+import com.unibook.lab.repository.UserRepository;
 import com.unibook.lab.security.AuthenticatedUser;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -49,7 +58,9 @@ public class ListingManageService {
 
     private final ListingRepository listingRepository;
     private final ListingImageRepository listingImageRepository;
+    private final FavoriteRepository favoriteRepository;
     private final CampusRepository campusRepository;
+    private final UserRepository userRepository;
     private final UserNextSemesterCourseRepository nextSemesterCourseRepository;
     private final AuthService authService;
     private final BookDetailService bookDetailService;
@@ -59,7 +70,9 @@ public class ListingManageService {
     public ListingManageService(
             ListingRepository listingRepository,
             ListingImageRepository listingImageRepository,
+            FavoriteRepository favoriteRepository,
             CampusRepository campusRepository,
+            UserRepository userRepository,
             UserNextSemesterCourseRepository nextSemesterCourseRepository,
             AuthService authService,
             BookDetailService bookDetailService,
@@ -68,7 +81,9 @@ public class ListingManageService {
     ) {
         this.listingRepository = listingRepository;
         this.listingImageRepository = listingImageRepository;
+        this.favoriteRepository = favoriteRepository;
         this.campusRepository = campusRepository;
+        this.userRepository = userRepository;
         this.nextSemesterCourseRepository = nextSemesterCourseRepository;
         this.authService = authService;
         this.bookDetailService = bookDetailService;
@@ -422,6 +437,222 @@ public class ListingManageService {
 
     private String cap(String text, int maxLen) {
         return text.length() <= maxLen ? text : text.substring(0, maxLen);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StorefrontListingDto> getMyStorefront(UUID userId, ListingStatus statusFilter) {
+        if (!userRepository.existsById(userId)) {
+            throw ApiException.unauthorized("Tài khoản không tồn tại hoặc phiên không hợp lệ.");
+        }
+        List<Listing> listings = statusFilter == null
+                ? listingRepository.findAllBySellerIdOrderByCreatedAtDesc(userId)
+                : listingRepository.findAllBySellerIdAndStatusOrderByCreatedAtDesc(userId, statusFilter);
+        return toStorefrontDtos(listings);
+    }
+
+    public StorefrontListingDto patchListingState(UUID userId, UUID listingId, ListingStatePatchDto request) {
+        Listing listing = requireOwnedListing(userId, listingId);
+        authService.requireVerifiedUser(userId);
+
+        if (request == null || (request.hidden() == null && request.sold() == null)) {
+            throw ApiException.validation(
+                    "Vui lòng truyền trạng thái cần cập nhật (hidden hoặc sold).",
+                    Map.of("state", "Cần ít nhất một trường hidden hoặc sold.")
+            );
+        }
+        if (listing.getStatus() == ListingStatus.TRASH) {
+            throw ApiException.validation(
+                    "Tin đăng đang ở trong Thùng rác. Hãy khôi phục trước khi đổi trạng thái.",
+                    Map.of("status", "Không thể đổi trạng thái trực tiếp từ TRASH.")
+            );
+        }
+
+        if (request.hidden() != null) {
+            listing.setHidden(request.hidden());
+        }
+        if (request.sold() != null) {
+            if (Boolean.TRUE.equals(request.sold())) {
+                listing.setStatus(ListingStatus.SOLD);
+                listing.setHidden(false);
+            } else {
+                listing.setStatus(ListingStatus.ACTIVE);
+                listing.setHidden(false);
+                listing.setHasActiveDeal(false);
+            }
+        }
+
+        listing = listingRepository.save(listing);
+        return toStorefrontDtos(List.of(listing)).getFirst();
+    }
+
+    public StorefrontListingDto softDeleteListing(UUID userId, UUID listingId) {
+        Listing listing = requireOwnedListing(userId, listingId);
+        authService.requireVerifiedUser(userId);
+
+        if (listing.isHasActiveDeal()) {
+            throw ApiException.conflict(
+                    "Tin đăng đang có thỏa thuận Meetup/COD hoặc Đổi sách đang diễn ra. Hãy hoàn tất hoặc hủy kèo trước khi xóa."
+            );
+        }
+
+        if (listing.getStatus() != ListingStatus.TRASH) {
+            Instant now = Instant.now();
+            listing.setStatus(ListingStatus.TRASH);
+            listing.setHidden(false);
+            listing.setDeletedAt(now);
+            listing.setTrashExpiresAt(now.plus(30, ChronoUnit.DAYS));
+            listing = listingRepository.save(listing);
+        }
+        return toStorefrontDtos(List.of(listing)).getFirst();
+    }
+
+    public StorefrontListingDto restoreListing(UUID userId, UUID listingId) {
+        Listing listing = requireOwnedListing(userId, listingId);
+        authService.requireVerifiedUser(userId);
+
+        if (listing.getStatus() != ListingStatus.TRASH) {
+            throw ApiException.validation(
+                    "Chỉ có thể khôi phục tin đăng đang nằm trong Thùng rác.",
+                    Map.of("status", "Trạng thái hiện tại không phải TRASH.")
+            );
+        }
+
+        listing.setStatus(ListingStatus.ACTIVE);
+        listing.setHidden(false);
+        listing.setDeletedAt(null);
+        listing.setTrashExpiresAt(null);
+        listing = listingRepository.save(listing);
+        return toStorefrontDtos(List.of(listing)).getFirst();
+    }
+
+    public void permanentDeleteListing(UUID userId, UUID listingId, PermanentDeleteRequestDto request) {
+        Listing listing = requireOwnedListing(userId, listingId);
+        authService.requireVerifiedUser(userId);
+
+        if (listing.getStatus() != ListingStatus.TRASH) {
+            throw ApiException.validation(
+                    "Tin đăng phải được chuyển vào Thùng rác trước khi xóa vĩnh viễn.",
+                    Map.of("status", "Trạng thái hiện tại không phải TRASH.")
+            );
+        }
+
+        String confirmCode = request == null || request.confirmCourseCode() == null
+                ? ""
+                : request.confirmCourseCode().trim();
+        if (!listing.getCourseCode().equalsIgnoreCase(confirmCode)) {
+            throw ApiException.validation(
+                    "Mã môn học xác nhận chưa khớp với tin đăng.",
+                    Map.of("confirmCourseCode", "Vui lòng nhập chính xác mã môn " + listing.getCourseCode() + ".")
+            );
+        }
+
+        List<ListingImage> images = listingImageRepository.findAllByListingIdOrderBySortOrderAsc(listingId);
+        String publicBucket = minioStorageService.getPublicBucket();
+        for (ListingImage img : images) {
+            if (img.getObjectKey() != null && !img.getObjectKey().isBlank()) {
+                minioStorageService.deleteObject(publicBucket, img.getObjectKey());
+            }
+        }
+
+        favoriteRepository.deleteAllByListingId(listingId);
+        listingImageRepository.deleteAll(images);
+        listingImageRepository.flush();
+        listingRepository.delete(listing);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StorefrontListingDto> toStorefrontDtos(List<Listing> listings) {
+        if (listings.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> listingIds = listings.stream().map(Listing::getId).toList();
+
+        Map<UUID, Integer> likesMap = new LinkedHashMap<>();
+        for (Object[] row : favoriteRepository.countByListingIds(listingIds)) {
+            if (row[0] instanceof UUID id && row[1] instanceof Number count) {
+                likesMap.put(id, count.intValue());
+            }
+        }
+
+        Map<UUID, List<StorefrontPhotoDto>> photosMap = new LinkedHashMap<>();
+        for (ListingImage img : listingImageRepository.findAllByListingIdInOrderBySortOrderAsc(listingIds)) {
+            photosMap.computeIfAbsent(img.getListing().getId(), ignored -> new ArrayList<>())
+                    .add(new StorefrontPhotoDto(
+                            img.getId(),
+                            img.getChipSummary(),
+                            img.getObjectKey(),
+                            img.getPublicUrl(),
+                            img.isCover()
+                    ));
+        }
+
+        Instant now = Instant.now();
+        List<StorefrontListingDto> result = new ArrayList<>(listings.size());
+        for (Listing l : listings) {
+            int daysRemaining = computeDaysRemainingInTrash(l, now);
+            String caption = switch (l.getStatus()) {
+                case TRASH -> "Còn " + daysRemaining + " ngày trước khi xóa vĩnh viễn";
+                case SOLD -> "Đã hoàn tất giao dịch";
+                case DRAFT -> "Bản nháp chưa đăng công khai";
+                case ACTIVE -> l.isHidden()
+                        ? "Đang tạm ẩn khỏi trang Khám phá"
+                        : (l.isHasActiveDeal() ? "Đang có thỏa thuận giao dịch" : "Đang mở bán công khai");
+            };
+            String completedRating = l.getStatus() == ListingStatus.SOLD ? "Xem đánh giá 5.0 ★" : null;
+            List<String> highlightTags = parseJsonList(l.getHighlightTagsJson());
+            List<StorefrontPhotoDto> photos = photosMap.getOrDefault(l.getId(), List.of());
+
+            result.add(new StorefrontListingDto(
+                    l.getId(),
+                    l.getCourseCode(),
+                    l.getTitle(),
+                    l.getPaletteName(),
+                    l.getMode(),
+                    l.getPriceVnd(),
+                    l.getConditionPercent(),
+                    l.getStatus().name(),
+                    l.getHighlightLabel(),
+                    l.getFreebieDescription(),
+                    l.getViewsCount(),
+                    likesMap.getOrDefault(l.getId(), 0),
+                    l.isHidden(),
+                    l.isHasActiveDeal(),
+                    daysRemaining,
+                    caption,
+                    completedRating,
+                    photos,
+                    highlightTags
+            ));
+        }
+        return result;
+    }
+
+    private Listing requireOwnedListing(UUID userId, UUID listingId) {
+        Listing listing = listingRepository.findById(listingId)
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tin đăng.", listingId.toString()));
+        if (!listing.getSeller().getId().equals(userId)) {
+            throw ApiException.forbidden("Bạn không có quyền thao tác trên tin đăng của người khác.");
+        }
+        return listing;
+    }
+
+    private int computeDaysRemainingInTrash(Listing listing, Instant now) {
+        if (listing.getStatus() != ListingStatus.TRASH || listing.getTrashExpiresAt() == null) {
+            return 30;
+        }
+        long hoursLeft = Math.max(0L, Duration.between(now, listing.getTrashExpiresAt()).toHours());
+        return (int) Math.min(30L, (hoursLeft + 23L) / 24L);
+    }
+
+    private List<String> parseJsonList(String json) {
+        if (json == null || json.isBlank()) {
+            return List.of();
+        }
+        try {
+            return objectMapper.readValue(json, new TypeReference<>() {});
+        } catch (Exception ex) {
+            return List.of();
+        }
     }
 
     private String toJson(List<String> values) {

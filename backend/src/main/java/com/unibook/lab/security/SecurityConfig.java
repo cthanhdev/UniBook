@@ -56,7 +56,9 @@ public class SecurityConfig {
                                 "/api/v1/listings/search/count",
                                 "/api/v1/listings/alternatives",
                                 "/api/v1/listings/*",
-                                "/api/v1/recommendations/next-semester"
+                                "/api/v1/recommendations/next-semester",
+                                "/api/v1/users/*/public-profile",
+                                "/api/v1/users/*/reviews"
                         ).permitAll()
                         .requestMatchers("/api/v1/dev/**").permitAll()
                         .requestMatchers(

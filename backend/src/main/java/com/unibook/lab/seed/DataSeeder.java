@@ -7,6 +7,7 @@ import com.unibook.lab.entity.Listing;
 import com.unibook.lab.entity.ListingImage;
 import com.unibook.lab.entity.ListingMode;
 import com.unibook.lab.entity.ListingStatus;
+import com.unibook.lab.entity.Review;
 import com.unibook.lab.entity.University;
 import com.unibook.lab.entity.User;
 import com.unibook.lab.entity.UserNextSemesterCourse;
@@ -15,9 +16,12 @@ import com.unibook.lab.repository.CourseRepository;
 import com.unibook.lab.repository.FavoriteRepository;
 import com.unibook.lab.repository.ListingImageRepository;
 import com.unibook.lab.repository.ListingRepository;
+import com.unibook.lab.repository.ReviewRepository;
 import com.unibook.lab.repository.UniversityRepository;
 import com.unibook.lab.repository.UserNextSemesterCourseRepository;
 import com.unibook.lab.repository.UserRepository;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +47,7 @@ public class DataSeeder implements ApplicationRunner {
     private final ListingRepository listingRepository;
     private final ListingImageRepository listingImageRepository;
     private final FavoriteRepository favoriteRepository;
+    private final ReviewRepository reviewRepository;
 
     public DataSeeder(
             UniversityRepository universityRepository,
@@ -52,7 +57,8 @@ public class DataSeeder implements ApplicationRunner {
             UserNextSemesterCourseRepository userNextSemesterCourseRepository,
             ListingRepository listingRepository,
             ListingImageRepository listingImageRepository,
-            FavoriteRepository favoriteRepository
+            FavoriteRepository favoriteRepository,
+            ReviewRepository reviewRepository
     ) {
         this.universityRepository = universityRepository;
         this.campusRepository = campusRepository;
@@ -62,6 +68,7 @@ public class DataSeeder implements ApplicationRunner {
         this.listingRepository = listingRepository;
         this.listingImageRepository = listingImageRepository;
         this.favoriteRepository = favoriteRepository;
+        this.reviewRepository = reviewRepository;
     }
 
     @Override
@@ -136,6 +143,64 @@ public class DataSeeder implements ApplicationRunner {
                 seedFavorites(minhAnh);
             }
         }
+        if (reviewRepository.count() == 0) {
+            seedReviews(quocHuy, minhAnh);
+        }
+    }
+
+    private void seedReviews(User quocHuy, User minhAnh) {
+        Instant now = Instant.now();
+        reviewRepository.saveAll(List.of(
+                new Review(
+                        quocHuy, "Nguyễn Minh Anh", "MA", "Đã xác minh SV • K22",
+                        5.0, "CO2003", "Thư viện CS1", false, true,
+                        "Sách bọc bìa cẩn thận, phần highlight cây AVL đúng trọng tâm thi giữa kỳ.",
+                        now.minus(2, ChronoUnit.DAYS)
+                ),
+                new Review(
+                        quocHuy, "Phạm Gia Bảo", "GB", "Đã xác minh SV • K22",
+                        5.0, "CO3005", "Đổi sách • Sảnh A1", true, true,
+                        "Đổi giáo trình 1-1 nhanh gọn, hẹn đúng giờ tại sảnh A1.",
+                        now.minus(4, ChronoUnit.DAYS)
+                ),
+                new Review(
+                        quocHuy, "Lê Hoàng Nam", "HN", "Đã xác minh SV • K23",
+                        5.0, "CO2007", "Căng-tin H6", false, true,
+                        "Sách gần như mới tinh, bạn bán còn gửi kèm slide ôn tập rất nhiệt tình.",
+                        now.minus(7, ChronoUnit.DAYS)
+                ),
+                new Review(
+                        quocHuy, "Võ Thảo Vy", "TV", "Đã xác minh SV • K21",
+                        5.0, "MT2013", "Đổi sách • Thư viện CS1", true, false,
+                        "Người mua rất lịch sự, kiểm sách nhanh và trao đổi rõ ràng.",
+                        now.minus(10, ChronoUnit.DAYS)
+                ),
+                new Review(
+                        quocHuy, "Đặng Khoa Nguyên", "KN", "Đã xác minh SV • K22",
+                        4.0, "MI1111", "Thư viện Trung tâm ĐHQG", false, false,
+                        "Nhận sách nhanh gọn, phản hồi chat khá nhanh.",
+                        now.minus(14, ChronoUnit.DAYS)
+                ),
+                new Review(
+                        minhAnh, "Trần Quốc Huy", "QH", "Đã xác minh SV • K21",
+                        5.0, "MT2013", "Đổi sách • Thư viện CS1", true, true,
+                        "Bộ đề thi kèm theo rất hữu ích, sách sạch sẽ như mô tả.",
+                        now.minus(3, ChronoUnit.DAYS)
+                ),
+                new Review(
+                        minhAnh, "Huỳnh Tấn Phát", "TP", "Đã xác minh SV • K23",
+                        5.0, "PH1003", "Sảnh A1", false, true,
+                        "Sách mới 95%, tặng thêm 5 đề thi giữa kỳ có đáp án chi tiết.",
+                        now.minus(6, ChronoUnit.DAYS)
+                ),
+                new Review(
+                        minhAnh, "Bùi Ngọc Hân", "NH", "Đã xác minh SV • K22",
+                        4.0, "CO2003", "Căng-tin H6", false, false,
+                        "Bạn đến đúng giờ hẹn, trao đổi vui vẻ.",
+                        now.minus(9, ChronoUnit.DAYS)
+                )
+        ));
+        log.info("Seeded 8 sample reviews for quochuy and minhanh");
     }
 
     private void seedFavorites(User minhAnh) {
@@ -204,6 +269,8 @@ public class DataSeeder implements ApplicationRunner {
                 "Ít đánh dấu", "[\"Tr. 20–28: Tích phân bội\"]",
                 "Tặng công thức", spotsCs1, ListingStatus.ACTIVE
         );
+        mt1005.setHasActiveDeal(true);
+        listingRepository.save(mt1005);
         saveDefaultHighlights(mt1005, "Tích phân bội & Giải tích vector", "Chương 2 • Trang 20–28");
 
         Listing mi1111 = saveListing(

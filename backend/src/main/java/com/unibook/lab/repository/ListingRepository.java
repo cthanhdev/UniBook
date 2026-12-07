@@ -47,9 +47,16 @@ public interface ListingRepository extends JpaRepository<Listing, UUID>, JpaSpec
     @Query("update Listing l set l.viewsCount = l.viewsCount + 1 where l.id = :id")
     int incrementViewsCount(@Param("id") UUID id);
 
+    @EntityGraph(attributePaths = {"seller", "campus"})
     List<Listing> findAllBySellerIdOrderByCreatedAtDesc(UUID sellerId);
 
+    @EntityGraph(attributePaths = {"seller", "campus"})
     List<Listing> findAllBySellerIdAndStatusOrderByCreatedAtDesc(UUID sellerId, ListingStatus status);
 
+    @EntityGraph(attributePaths = {"seller", "campus"})
+    List<Listing> findAllBySellerIdAndStatusAndHiddenFalseOrderByCreatedAtDesc(UUID sellerId, ListingStatus status);
+
     int countBySellerIdAndStatus(UUID sellerId, ListingStatus status);
+
+    int countBySellerIdAndStatusAndHiddenFalse(UUID sellerId, ListingStatus status);
 }
