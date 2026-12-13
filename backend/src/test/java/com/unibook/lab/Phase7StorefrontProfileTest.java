@@ -131,7 +131,7 @@ class Phase7StorefrontProfileTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.isHidden").value(false));
 
-        // 3. ACTIVE -> SOLD -> 1-tap relist SOLD -> ACTIVE
+        // 3. ACTIVE -> SOLD (blocks edit & hidden toggle, TRASH restore keeps SOLD) -> 1-tap relist SOLD -> ACTIVE
         mockMvc.perform(patch("/api/v1/listings/{id}/state", listingId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -139,6 +139,31 @@ class Phase7StorefrontProfileTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tab").value("SOLD"))
                 .andExpect(jsonPath("$.completedRatingLabel").isNotEmpty());
+
+        mockMvc.perform(patch("/api/v1/listings/{id}/state", listingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"hidden\":true}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT_409"));
+
+        mockMvc.perform(patch("/api/v1/listings/{id}", listingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Sửa tin đã bán\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT_409"));
+
+        // SOLD -> TRASH -> RESTORE must stay SOLD (not turn into ACTIVE)
+        mockMvc.perform(delete("/api/v1/listings/{id}", listingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tab").value("TRASH"));
+
+        mockMvc.perform(post("/api/v1/listings/{id}/restore", listingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tab").value("SOLD"));
 
         mockMvc.perform(patch("/api/v1/listings/{id}/state", listingId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
@@ -213,6 +238,20 @@ class Phase7StorefrontProfileTest {
                 .filter(l -> "MT1005".equals(l.getCourseCode()) && l.isHasActiveDeal())
                 .findFirst()
                 .orElseThrow();
+
+        mockMvc.perform(patch("/api/v1/listings/{id}/state", mt1005.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sold\":false}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT_409"));
+
+        mockMvc.perform(patch("/api/v1/listings/{id}", mt1005.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"priceVnd\":12000}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT_409"));
 
         mockMvc.perform(delete("/api/v1/listings/{id}", mt1005.getId())
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))

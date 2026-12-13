@@ -183,6 +183,12 @@ public class ListingManageService {
             throw ApiException.forbidden("Bạn không có quyền chỉnh sửa tin đăng của người khác.");
         }
         User seller = authService.requireVerifiedUser(userId);
+        if (listing.getStatus() == ListingStatus.SOLD) {
+            throw ApiException.conflict("Tin đăng đã bán/đổi. Vui lòng mở bán lại trước khi chỉnh sửa.");
+        }
+        if (listing.isHasActiveDeal()) {
+            throw ApiException.conflict("Tin đăng đang có giao dịch diễn ra, không thể chỉnh sửa lúc này.");
+        }
         if (request == null) {
             throw ApiException.validation("Thiếu thông tin cập nhật.", Map.of("request", "Dữ liệu gửi lên không được rỗng."));
         }
@@ -552,18 +558,26 @@ public class ListingManageService {
             );
         }
 
-        if (request.hidden() != null) {
-            listing.setHidden(request.hidden());
-        }
         if (request.sold() != null) {
             if (Boolean.TRUE.equals(request.sold())) {
                 listing.setStatus(ListingStatus.SOLD);
                 listing.setHidden(false);
             } else {
+                if (listing.getStatus() != ListingStatus.SOLD && listing.isHasActiveDeal()) {
+                    throw ApiException.conflict(
+                            "Tin đăng đang có thỏa thuận Meetup/COD hoặc Đổi sách đang diễn ra."
+                    );
+                }
                 listing.setStatus(ListingStatus.ACTIVE);
                 listing.setHidden(false);
                 listing.setHasActiveDeal(false);
             }
+        } else if (request.hidden() != null && listing.getStatus() == ListingStatus.SOLD) {
+            throw ApiException.conflict("Không thể ẩn hoặc hiện tin đăng đã bán/đổi.");
+        }
+
+        if (request.hidden() != null && listing.getStatus() != ListingStatus.SOLD) {
+            listing.setHidden(request.hidden());
         }
 
         listing = listingRepository.save(listing);
@@ -582,6 +596,7 @@ public class ListingManageService {
 
         if (listing.getStatus() != ListingStatus.TRASH) {
             Instant now = Instant.now();
+            listing.setPreviousStatus(listing.getStatus());
             listing.setStatus(ListingStatus.TRASH);
             listing.setHidden(false);
             listing.setDeletedAt(now);
@@ -602,7 +617,11 @@ public class ListingManageService {
             );
         }
 
-        listing.setStatus(ListingStatus.ACTIVE);
+        ListingStatus targetStatus = listing.getPreviousStatus() == ListingStatus.SOLD
+                ? ListingStatus.SOLD
+                : ListingStatus.ACTIVE;
+        listing.setStatus(targetStatus);
+        listing.setPreviousStatus(null);
         listing.setHidden(false);
         listing.setDeletedAt(null);
         listing.setTrashExpiresAt(null);
