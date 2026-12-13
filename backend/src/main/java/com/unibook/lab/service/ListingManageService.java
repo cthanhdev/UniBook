@@ -95,6 +95,9 @@ public class ListingManageService {
 
     public PublishListingResponseDto createListing(UUID userId, CreateListingRequestDto request) {
         User seller = authService.requireVerifiedUser(userId);
+        if (request == null) {
+            throw ApiException.validation("Thiếu thông tin tin đăng.", Map.of("request", "Dữ liệu gửi lên không được rỗng."));
+        }
 
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         String courseCode = request.courseCode() == null ? "" : request.courseCode().trim().toUpperCase(Locale.ROOT);
@@ -178,6 +181,9 @@ public class ListingManageService {
             throw ApiException.forbidden("Bạn không có quyền chỉnh sửa tin đăng của người khác.");
         }
         User seller = authService.requireVerifiedUser(userId);
+        if (request == null) {
+            throw ApiException.validation("Thiếu thông tin cập nhật.", Map.of("request", "Dữ liệu gửi lên không được rỗng."));
+        }
 
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         String title = request.title() != null ? request.title().trim() : listing.getTitle();

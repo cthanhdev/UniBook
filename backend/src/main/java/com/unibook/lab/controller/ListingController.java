@@ -74,7 +74,7 @@ public class ListingController {
     @Operation(summary = "Create and publish a textbook listing (M-LIST-01, Verified Gate 403)")
     public PublishListingResponseDto createListing(
             @AuthenticationPrincipal AuthenticatedUser principal,
-            @RequestBody CreateListingRequestDto request
+            @Valid @RequestBody CreateListingRequestDto request
     ) {
         return listingManageService.createListing(requireUserId(principal), request);
     }
@@ -85,7 +85,7 @@ public class ListingController {
     public BookDetailDto updateListing(
             @AuthenticationPrincipal AuthenticatedUser principal,
             @PathVariable UUID listingId,
-            @RequestBody UpdateListingRequestDto request
+            @Valid @RequestBody UpdateListingRequestDto request
     ) {
         return listingManageService.updateListing(requireUserId(principal), listingId, request);
     }
@@ -106,7 +106,7 @@ public class ListingController {
     public StorefrontListingDto patchListingState(
             @AuthenticationPrincipal AuthenticatedUser principal,
             @PathVariable UUID listingId,
-            @RequestBody ListingStatePatchDto request
+            @Valid @RequestBody ListingStatePatchDto request
     ) {
         return listingManageService.patchListingState(requireUserId(principal), listingId, request);
     }

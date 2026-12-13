@@ -5,11 +5,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -146,6 +148,31 @@ public class GlobalExceptionHandler {
                         "METHOD_NOT_ALLOWED",
                         "Phương thức HTTP " + ex.getMethod() + " không được hỗ trợ cho đường dẫn này.",
                         HttpStatus.METHOD_NOT_ALLOWED.value(),
+                        null,
+                        null,
+                        null));
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .body(ApiErrorResponse.of(
+                        "UNSUPPORTED_MEDIA_TYPE",
+                        "Định dạng Content-Type không được hỗ trợ.",
+                        HttpStatus.UNSUPPORTED_MEDIA_TYPE.value(),
+                        null,
+                        null,
+                        null));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        log.warn("Data integrity violation mapped to 409 CONFLICT", ex);
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiErrorResponse.of(
+                        "CONFLICT_409",
+                        "Dữ liệu bị trùng lặp hoặc xung đột ràng buộc. Vui lòng thử lại.",
+                        HttpStatus.CONFLICT.value(),
                         null,
                         null,
                         null));

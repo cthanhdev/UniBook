@@ -91,7 +91,7 @@ public class AuthController {
     @Operation(summary = "Update onboarding, notification, and preferred campus preferences (M-APP-01)")
     public SessionBootstrapDto updatePreferences(
             @AuthenticationPrincipal AuthenticatedUser principal,
-            @RequestBody PreferencesPatchDto request
+            @Valid @RequestBody PreferencesPatchDto request
     ) {
         AuthenticatedUser authenticated = requirePrincipal(principal);
         return authService.updatePreferences(authenticated.userId(), request);

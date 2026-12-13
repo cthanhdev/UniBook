@@ -282,6 +282,9 @@ public class AuthService {
     public SessionBootstrapDto updatePreferences(UUID userId, PreferencesPatchDto request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản sinh viên.", userId.toString()));
+        if (request == null) {
+            return toSessionBootstrapDto(user);
+        }
 
         if (request.hasCompletedOnboarding() != null) {
             user.setHasCompletedOnboarding(request.hasCompletedOnboarding());
