@@ -2,6 +2,7 @@ package com.unibook.lab.repository;
 
 import com.unibook.lab.entity.Listing;
 import com.unibook.lab.entity.ListingStatus;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -59,4 +60,6 @@ public interface ListingRepository extends JpaRepository<Listing, UUID>, JpaSpec
     int countBySellerIdAndStatus(UUID sellerId, ListingStatus status);
 
     int countBySellerIdAndStatusAndHiddenFalse(UUID sellerId, ListingStatus status);
+
+    List<Listing> findAllByStatusAndTrashExpiresAtBefore(ListingStatus status, Instant cutoff);
 }

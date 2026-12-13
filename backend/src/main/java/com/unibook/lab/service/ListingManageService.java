@@ -37,6 +37,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -401,12 +402,17 @@ public class ListingManageService {
     private void saveListingImages(Listing listing, List<ListingImageInputDto> inputs) {
         String publicBucket = minioStorageService.getPublicBucket();
         boolean hasExplicitCover = inputs.stream().anyMatch(i -> Boolean.TRUE.equals(i.isCover()));
+        boolean coverAssigned = false;
         List<ListingImage> entities = new ArrayList<>(inputs.size());
 
         for (int i = 0; i < inputs.size(); i++) {
             ListingImageInputDto input = inputs.get(i);
             String objectKey = input.objectKey().trim();
-            boolean isCover = hasExplicitCover ? Boolean.TRUE.equals(input.isCover()) : i == 0;
+            boolean wantsCover = hasExplicitCover ? Boolean.TRUE.equals(input.isCover()) : i == 0;
+            boolean isCover = wantsCover && !coverAssigned;
+            if (isCover) {
+                coverAssigned = true;
+            }
             String rawLabel = (input.label() == null || input.label().isBlank())
                     ? (isCover ? "Ảnh bìa" : "Trang highlight " + i)
                     : input.label().trim();
@@ -616,6 +622,9 @@ public class ListingManageService {
                     Map.of("status", "Trạng thái hiện tại không phải TRASH.")
             );
         }
+        if (listing.getTrashExpiresAt() != null && listing.getTrashExpiresAt().isBefore(Instant.now())) {
+            throw ApiException.conflict("Tin đăng trong Thùng rác đã quá hạn 30 ngày và không thể khôi phục.");
+        }
 
         ListingStatus targetStatus = listing.getPreviousStatus() == ListingStatus.SOLD
                 ? ListingStatus.SOLD
@@ -662,6 +671,29 @@ public class ListingManageService {
         listingImageRepository.deleteAll(images);
         listingImageRepository.flush();
         listingRepository.delete(listing);
+    }
+
+    @Scheduled(cron = "0 0 3 * * *")
+    public int purgeExpiredTrashListings() {
+        Instant now = Instant.now();
+        List<Listing> expired = listingRepository.findAllByStatusAndTrashExpiresAtBefore(ListingStatus.TRASH, now);
+        if (expired.isEmpty()) {
+            return 0;
+        }
+        String publicBucket = minioStorageService.getPublicBucket();
+        for (Listing listing : expired) {
+            List<ListingImage> images = listingImageRepository.findAllByListingIdOrderBySortOrderAsc(listing.getId());
+            for (ListingImage img : images) {
+                if (img.getObjectKey() != null && !img.getObjectKey().isBlank()) {
+                    minioStorageService.deleteObject(publicBucket, img.getObjectKey());
+                }
+            }
+            favoriteRepository.deleteAllByListingId(listing.getId());
+            listingImageRepository.deleteAll(images);
+            listingImageRepository.flush();
+            listingRepository.delete(listing);
+        }
+        return expired.size();
     }
 
     @Transactional(readOnly = true)

@@ -355,12 +355,12 @@ class Phase6ListingWizardMinioTest {
                     .andExpect(jsonPath("$.viewsCount").value(0))
                     .andExpect(jsonPath("$.highlightPages", hasSize(2)));
 
-            // Owner PATCH keeping existing objectKey (newKey1) + adding another succeeds (flush before insert)
+            // Owner PATCH keeping existing objectKey (newKey1) + adding another with both isCover=true -> only 1 cover saved
             String newKey3 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-hl2.webp";
             String keepExistingBody = objectMapper.writeValueAsString(Map.of(
                     "images", List.of(
                             Map.of("objectKey", newKey1, "label", "Ảnh bìa giữ lại", "isCover", true),
-                            Map.of("objectKey", newKey3, "label", "Highlight thêm", "isCover", false)
+                            Map.of("objectKey", newKey3, "label", "Highlight thêm", "isCover", true)
                     )
             ));
             mockMvc.perform(patch("/api/v1/listings/{id}", listingId)
@@ -369,6 +369,11 @@ class Phase6ListingWizardMinioTest {
                             .content(keepExistingBody))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.highlightPages", hasSize(2)));
+
+            long coverCount = listingImageRepository.findAllByListingIdOrderBySortOrderAsc(listingId).stream()
+                    .filter(img -> img.isCover())
+                    .count();
+            assertThat(coverCount).isEqualTo(1L);
 
             // Replaced images (key1 and newKey2) are cleaned up on MinIO, while kept newKey1 is preserved
             verify(minioStorageService).deleteObject(eq("unibook-public"), eq(key1));

@@ -22,7 +22,10 @@ import com.unibook.lab.entity.User;
 import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.UserRepository;
 import com.unibook.lab.service.AuthService;
+import com.unibook.lab.service.ListingManageService;
 import com.unibook.lab.service.MinioStorageService;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -56,6 +59,9 @@ class Phase7StorefrontProfileTest {
 
     @Autowired
     private ListingRepository listingRepository;
+
+    @Autowired
+    private ListingManageService listingManageService;
 
     @MockitoSpyBean
     private MinioStorageService minioStorageService;
@@ -208,6 +214,20 @@ class Phase7StorefrontProfileTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tab").value("TRASH"));
 
+        // Expired TRASH listing (>30 days) cannot be restored -> 409 CONFLICT_409
+        Listing trashed = listingRepository.findById(listingId).orElseThrow();
+        trashed.setTrashExpiresAt(Instant.now().minus(1, ChronoUnit.DAYS));
+        listingRepository.saveAndFlush(trashed);
+
+        mockMvc.perform(post("/api/v1/listings/{id}/restore", listingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT_409"));
+
+        // Restore valid expiration before testing permanent delete
+        trashed.setTrashExpiresAt(Instant.now().plus(29, ChronoUnit.DAYS));
+        listingRepository.saveAndFlush(trashed);
+
         // 5. Wrong confirmCourseCode -> 422 VALIDATION_ERROR
         mockMvc.perform(delete("/api/v1/listings/{id}/permanent", listingId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
@@ -226,6 +246,8 @@ class Phase7StorefrontProfileTest {
 
         assertThat(listingRepository.findById(listingId)).isEmpty();
         verify(minioStorageService).deleteObject(eq("unibook-public"), eq(objectKey));
+
+        assertThat(listingManageService.purgeExpiredTrashListings()).isZero();
     }
 
     @Test
