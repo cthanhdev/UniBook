@@ -370,6 +370,20 @@ class DiscoveryController extends Notifier<DiscoveryState> {
           isFromOfflineCache: true,
         ),
       );
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        lastActionError: e.message,
+      );
+    } on Exception {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        lastActionError: 'Không thể tải danh sách giáo trình lúc này.',
+      );
     }
   }
 
@@ -386,8 +400,10 @@ class DiscoveryController extends Notifier<DiscoveryState> {
       );
       if (!ref.mounted) return;
       state = state.copyWith(courseGroups: groups);
-    } on OfflineException {
-      // Retain existing groups if offline.
+    } on AppApiException {
+      // Retain existing groups if offline or backend fails transiently.
+    } on Exception {
+      // Retain existing groups on unexpected failure.
     }
   }
 
@@ -416,12 +432,14 @@ class DiscoveryController extends Notifier<DiscoveryState> {
     _previewDebounceTimer?.cancel();
     state = state.copyWith(isPreviewLoading: true);
     _previewDebounceTimer = Timer(const Duration(milliseconds: 120), () async {
+      if (!ref.mounted) return;
       await refreshPreviewCountNow(candidate);
     });
   }
 
   /// Immediately computes `Confirm-by-preview` count for [candidate].
   Future<int> refreshPreviewCountNow(DiscoveryFilter candidate) async {
+    final fallbackCount = state.previewCount;
     final repo = ref.read(discoveryRepositoryProvider);
     try {
       final count = await repo.previewFilterCount(candidate);
@@ -431,8 +449,12 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         isPreviewLoading: false,
       );
       return count;
-    } on OfflineException {
-      if (!ref.mounted) return 0;
+    } on AppApiException {
+      if (!ref.mounted) return fallbackCount;
+      state = state.copyWith(isPreviewLoading: false);
+      return state.previewCount;
+    } on Exception {
+      if (!ref.mounted) return fallbackCount;
       state = state.copyWith(isPreviewLoading: false);
       return state.previewCount;
     }
@@ -478,8 +500,9 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         listingId: listingId,
         targetFavorite: targetFavorite,
       );
+      if (!ref.mounted) return false;
       return true;
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return false;
       final rolledBack = Set<String>.from(state.favoriteIds);
       if (currentlyFavorite) {
@@ -490,6 +513,22 @@ class DiscoveryController extends Notifier<DiscoveryState> {
       state = state.copyWith(
         favoriteIds: rolledBack,
         lastActionError: '${e.message} Đã hoàn tác thả tim.',
+      );
+      ref
+          .read(sharedFavoriteIdsProvider.notifier)
+          .setFavorite(listingId, currentlyFavorite);
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      final rolledBack = Set<String>.from(state.favoriteIds);
+      if (currentlyFavorite) {
+        rolledBack.add(listingId);
+      } else {
+        rolledBack.remove(listingId);
+      }
+      state = state.copyWith(
+        favoriteIds: rolledBack,
+        lastActionError: 'Không thể cập nhật yêu thích. Đã hoàn tác thả tim.',
       );
       ref
           .read(sharedFavoriteIdsProvider.notifier)
@@ -528,8 +567,9 @@ class DiscoveryController extends Notifier<DiscoveryState> {
       await ref
           .read(discoveryRepositoryProvider)
           .subscribeCourseAlert(normalized);
+      if (!ref.mounted) return true;
       return true;
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return false;
       final rollback = Set<String>.from(state.subscribedAlerts)
         ..remove(normalized);
@@ -538,12 +578,22 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         lastActionError: e.message,
       );
       return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      final rollback = Set<String>.from(state.subscribedAlerts)
+        ..remove(normalized);
+      state = state.copyWith(
+        subscribedAlerts: rollback,
+        lastActionError: 'Không thể đăng ký thông báo môn học lúc này.',
+      );
+      return false;
     }
   }
 
   /// Unsubscribes from [courseCode] alerts (used by Undo `8s` `RB-02`).
   Future<void> unsubscribeCourseAlert(String courseCode) async {
     final normalized = courseCode.trim().toUpperCase();
+    if (normalized.isEmpty) return;
     final nextSet = Set<String>.from(state.subscribedAlerts)
       ..remove(normalized);
     state = state.copyWith(subscribedAlerts: nextSet);
@@ -551,8 +601,20 @@ class DiscoveryController extends Notifier<DiscoveryState> {
       await ref
           .read(discoveryRepositoryProvider)
           .unsubscribeCourseAlert(normalized);
-    } on OfflineException {
-      // Local state already rolled back.
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      final rollback = Set<String>.from(state.subscribedAlerts)..add(normalized);
+      state = state.copyWith(
+        subscribedAlerts: rollback,
+        lastActionError: e.message,
+      );
+    } on Exception {
+      if (!ref.mounted) return;
+      final rollback = Set<String>.from(state.subscribedAlerts)..add(normalized);
+      state = state.copyWith(
+        subscribedAlerts: rollback,
+        lastActionError: 'Không thể hủy đăng ký thông báo môn học lúc này.',
+      );
     }
   }
 
@@ -634,12 +696,20 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         loadRecommendations(),
         loadExploreFeed(showSkeleton: false),
       ]);
+      if (!ref.mounted) return true;
       return true;
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return false;
       state = state.copyWith(
         isSavingSettings: false,
         lastActionError: e.message,
+      );
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSavingSettings: false,
+        lastActionError: 'Không thể lưu cài đặt môn học kỳ tới lúc này.',
       );
       return false;
     }
