@@ -5,6 +5,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unibook_mobile/core/network/network.dart';
+import 'package:unibook_mobile/features/auth/data/mock_auth_repository.dart';
+import 'package:unibook_mobile/features/auth/data/remote_auth_repository.dart';
+import 'package:unibook_mobile/features/auth/domain/auth_repository.dart';
 import 'package:unibook_mobile/features/book_detail/data/mock_book_detail_repository.dart';
 import 'package:unibook_mobile/features/book_detail/data/remote_book_detail_repository.dart';
 import 'package:unibook_mobile/features/book_detail/domain/book_detail_repository.dart';
@@ -678,6 +681,60 @@ void main() {
         expect(params.containsKey('courseCodeFilter'), isFalse);
         expect(params.containsKey('nextSemesterCourseCodes'), isFalse);
       }
+    });
+
+    test('RemoteAuthRepository requests REAUTH OTP mode and reauthenticates in place',
+        () async {
+      String? requestedMode;
+      Map<String, dynamic>? reauthPayload;
+      final tokenStorage = InMemoryTokenStorage();
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        if (options.method == 'POST' && options.path == '/api/v1/auth/otp/request') {
+          requestedMode = (options.data as Map<String, dynamic>)['mode']?.toString();
+          return _jsonResponse(<String, Object?>{
+            'otpSessionId': '11111111-1111-1111-1111-111111111111',
+            'email': 'sv@hcmut.edu.vn',
+            'expiresInSeconds': 300,
+            'resendCooldownSeconds': 119,
+            'attemptsRemaining': 5,
+          }, 200);
+        }
+        if (options.method == 'POST' && options.path == '/api/v1/auth/reauth') {
+          reauthPayload = Map<String, dynamic>.from(options.data as Map);
+          return _jsonResponse(<String, Object?>{
+            'accessToken': 'new-access',
+            'refreshToken': 'new-refresh',
+          }, 200);
+        }
+        return _jsonResponse(<String, Object?>{}, 404);
+      });
+
+      final repo = RemoteAuthRepository(
+        ApiClient(
+          tokenStorage: tokenStorage,
+          dio: mainDio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        ),
+        draftStorage: InMemoryLocalDraftStorage(),
+      );
+
+      final challenge = await repo.requestOtp(
+        mode: AuthFormMode.reauth,
+        universityId: 'hcmut',
+        email: 'sv@hcmut.edu.vn',
+        mssv: '2210482',
+        idempotencyKey: 'reauth-1',
+      );
+      expect(requestedMode, 'REAUTH');
+
+      await repo.reauthenticateInPlace(
+        otpSessionId: challenge.otpSessionId,
+        otpCode: '123456',
+      );
+      expect(reauthPayload?['otpSessionId'], '11111111-1111-1111-1111-111111111111');
+      expect(reauthPayload?['otpCode'], '123456');
+      expect(await tokenStorage.readAccessToken(), 'new-access');
     });
   });
 }

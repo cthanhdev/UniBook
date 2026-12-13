@@ -644,16 +644,85 @@ class AuthFlowController extends Notifier<AuthFlowState> {
     );
   }
 
+  /// Requests a `REAUTH` OTP challenge before submitting `02-12` (`M-AUTH-04`).
+  Future<bool> requestReauthOtp() async {
+    if (state.isSubmitting) return false;
+    final email = state.email.trim();
+    final mssv = state.mssv.trim();
+    if (email.isEmpty || mssv.isEmpty) {
+      state = state.copyWith(
+        otpError: 'Vui lòng nhập đầy đủ email .edu.vn và MSSV trước khi gửi mã.',
+      );
+      return false;
+    }
+
+    state = state.copyWith(isSubmitting: true, otpError: null);
+    final repo = ref.read(authRepositoryProvider);
+    _idempotencySeq += 1;
+    final key = 'otp-reauth-$_idempotencySeq';
+
+    try {
+      final challenge = await repo.requestOtp(
+        mode: AuthFormMode.reauth,
+        universityId: state.selectedUniversityId,
+        email: email,
+        mssv: mssv,
+        idempotencyKey: key,
+      );
+      if (!ref.mounted) return false;
+      _startResendCountdown(challenge.resendCooldownSeconds);
+      state = state.copyWith(
+        isSubmitting: false,
+        otpChallenge: challenge,
+        otpError: null,
+      );
+      return true;
+    } on RateLimitLockedException catch (e) {
+      if (!ref.mounted) return false;
+      _startLockoutCountdown(e.retryAfter.inSeconds);
+      state = state.copyWith(
+        isSubmitting: false,
+        sessionExpired401: false,
+        otpError: e.message,
+      );
+      return false;
+    } on ValidationApiException catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        otpError: e.fieldErrors['email'] ?? e.fieldErrors['mssv'] ?? e.message,
+      );
+      return false;
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(isSubmitting: false, otpError: e.message);
+      return false;
+    }
+  }
+
   /// Completes `401` in-place re-authentication (`M-AUTH-04`, `FLOW-11`).
   Future<bool> submitInPlaceReauth(String otpCode) async {
     if (state.isSubmitting) return false;
+    final useMockApi = ref.read(mockEnvProvider).useMockApi;
+    var challengeId = state.otpChallenge?.otpSessionId ?? '';
+    if (!useMockApi && challengeId.isEmpty) {
+      state = state.copyWith(
+        otpError: 'Vui lòng bấm "Gửi mã OTP" để nhận mã xác thực lại trước.',
+      );
+      return false;
+    }
+    if (challengeId.isEmpty) {
+      challengeId = 'reauth-mock';
+    }
+
     state = state.copyWith(isSubmitting: true, otpError: null);
     final repo = ref.read(authRepositoryProvider);
     try {
       await repo.reauthenticateInPlace(
-        otpSessionId: state.otpChallenge?.otpSessionId ?? 'reauth-mock',
+        otpSessionId: challengeId,
         otpCode: otpCode,
       );
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isSubmitting: false,
         sessionExpired401: false,
@@ -662,16 +731,25 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return true;
     } on ValidationApiException catch (e) {
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isSubmitting: false,
-        otpError: e.fieldErrors['otp'] ?? e.message,
+        otpError: e.fieldErrors['otpCode'] ?? e.fieldErrors['otp'] ?? e.message,
       );
       return false;
     } on RateLimitLockedException catch (e) {
+      if (!ref.mounted) return false;
       _startLockoutCountdown(e.retryAfter.inSeconds);
       state = state.copyWith(
         isSubmitting: false,
         sessionExpired401: false,
+        otpError: e.message,
+      );
+      return false;
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
         otpError: e.message,
       );
       return false;

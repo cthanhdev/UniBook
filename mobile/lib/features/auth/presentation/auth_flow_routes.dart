@@ -66,6 +66,9 @@ class _AuthEmailMssvHostState extends ConsumerState<AuthEmailMssvHost> {
       onSubmitReauth: (otp) => ref
           .read(authFlowControllerProvider.notifier)
           .submitInPlaceReauth(otp),
+      onRequestReauthOtp: () => ref
+          .read(authFlowControllerProvider.notifier)
+          .requestReauthOtp(),
     );
     if (mounted) {
       ref.read(authFlowControllerProvider.notifier).dismissReauthSheet();
@@ -163,6 +166,9 @@ class _OtpVerificationHostState extends ConsumerState<OtpVerificationHost> {
       onSubmitReauth: (otp) => ref
           .read(authFlowControllerProvider.notifier)
           .submitInPlaceReauth(otp),
+      onRequestReauthOtp: () => ref
+          .read(authFlowControllerProvider.notifier)
+          .requestReauthOtp(),
     );
     if (mounted) {
       ref.read(authFlowControllerProvider.notifier).dismissReauthSheet();
@@ -317,6 +323,9 @@ class _IdCardUploadHostState extends ConsumerState<IdCardUploadHost> {
       onSubmitReauth: (otp) => ref
           .read(authFlowControllerProvider.notifier)
           .submitInPlaceReauth(otp),
+      onRequestReauthOtp: () => ref
+          .read(authFlowControllerProvider.notifier)
+          .requestReauthOtp(),
     );
     if (mounted) {
       ref.read(authFlowControllerProvider.notifier).dismissReauthSheet();

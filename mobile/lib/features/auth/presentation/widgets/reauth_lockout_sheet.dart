@@ -29,6 +29,7 @@ class ReauthLockoutSheet extends StatefulWidget {
     required this.onSwitchToIdCard,
     required this.onContactSupport,
     this.onSubmitReauth,
+    this.onRequestReauthOtp,
     this.errorText,
   });
 
@@ -53,6 +54,9 @@ class ReauthLockoutSheet extends StatefulWidget {
   /// Submits 6-digit OTP when in `401` Re-Auth mode.
   final Future<bool> Function(String otp)? onSubmitReauth;
 
+  /// Requests a `REAUTH` OTP challenge before entering the 6-digit code.
+  final Future<bool> Function()? onRequestReauthOtp;
+
   /// Optional inline OTP error text.
   final String? errorText;
 
@@ -66,6 +70,7 @@ class ReauthLockoutSheet extends StatefulWidget {
     required VoidCallback onSwitchToIdCard,
     required VoidCallback onContactSupport,
     Future<bool> Function(String otp)? onSubmitReauth,
+    Future<bool> Function()? onRequestReauthOtp,
     String? errorText,
   }) {
     final isLocked = lockoutSeconds > 0;
@@ -84,6 +89,7 @@ class ReauthLockoutSheet extends StatefulWidget {
         onSwitchToIdCard: onSwitchToIdCard,
         onContactSupport: onContactSupport,
         onSubmitReauth: onSubmitReauth,
+        onRequestReauthOtp: onRequestReauthOtp,
         errorText: errorText,
       ),
     );
@@ -96,6 +102,7 @@ class ReauthLockoutSheet extends StatefulWidget {
 class _ReauthLockoutSheetState extends State<ReauthLockoutSheet> {
   String _otp = '';
   bool _submitting = false;
+  bool _requestingOtp = false;
   String? _localError;
   ProviderSubscription<AuthFlowState>? _authSub;
   AuthFlowState? _liveAuthState;
@@ -125,6 +132,17 @@ class _ReauthLockoutSheetState extends State<ReauthLockoutSheet> {
             });
           },
         );
+        final useMockApi = container.read(mockEnvProvider).useMockApi;
+        final hasChallenge =
+            (_liveAuthState?.otpChallenge?.otpSessionId.isNotEmpty ?? false);
+        if (!useMockApi &&
+            !hasChallenge &&
+            widget.lockoutSeconds <= 0 &&
+            widget.onRequestReauthOtp != null &&
+            (_liveAuthState?.email.trim().isNotEmpty ?? false) &&
+            (_liveAuthState?.mssv.trim().isNotEmpty ?? false)) {
+          Future<void>.microtask(_handleRequestOtp);
+        }
       } on StateError {
         // Standalone rendering without an enclosing ProviderScope.
       }
@@ -135,6 +153,22 @@ class _ReauthLockoutSheetState extends State<ReauthLockoutSheet> {
   void dispose() {
     _authSub?.close();
     super.dispose();
+  }
+
+  Future<void> _handleRequestOtp() async {
+    if (_requestingOtp || widget.onRequestReauthOtp == null) return;
+    setState(() {
+      _requestingOtp = true;
+      _localError = null;
+    });
+    final ok = await widget.onRequestReauthOtp!();
+    if (!mounted) return;
+    setState(() {
+      _requestingOtp = false;
+      if (!ok) {
+        _localError = _liveAuthState?.otpError ?? _localError;
+      }
+    });
   }
 
   Future<void> _handleConfirmReauth() async {
@@ -319,6 +353,23 @@ class _ReauthLockoutSheetState extends State<ReauthLockoutSheet> {
                 Text(
                   _localError!,
                   style: text.badgeMetadata.copyWith(color: tokens.alert.text),
+                ),
+              ],
+              if (widget.onRequestReauthOtp != null) ...<Widget>[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    key: const ValueKey<String>('reauth_request_otp_button'),
+                    onPressed: _requestingOtp ? null : _handleRequestOtp,
+                    child: Text(
+                      _requestingOtp
+                          ? 'Đang gửi mã OTP...'
+                          : ((_liveAuthState?.otpChallenge != null)
+                              ? 'Gửi lại mã OTP xác thực lại'
+                              : 'Gửi mã OTP xác thực lại'),
+                    ),
+                  ),
                 ),
               ],
             ],

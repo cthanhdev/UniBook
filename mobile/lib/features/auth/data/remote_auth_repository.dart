@@ -58,6 +58,7 @@ class RemoteAuthRepository implements AuthRepository {
         'mode': switch (mode) {
           AuthFormMode.register => 'REGISTER',
           AuthFormMode.signIn => 'SIGN_IN',
+          AuthFormMode.reauth => 'REAUTH',
         },
         'universityId': universityId,
         'email': email.trim(),
