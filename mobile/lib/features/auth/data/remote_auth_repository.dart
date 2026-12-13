@@ -22,7 +22,7 @@ class RemoteAuthRepository implements AuthRepository {
 
   /// Client device label reported on OTP & ID Card verification requests.
   final String deviceName;
-  final Set<String> _activeOtpSessions = <String>{};
+  final Map<String, String> _activeOtpEmailBySessionId = <String, String>{};
 
   // Minimal valid 1x1 VP8L WebP payload used when the picker provides a mock sample.
   static final Uint8List _placeholderWebpBytes = Uint8List.fromList(<int>[
@@ -71,13 +71,14 @@ class RemoteAuthRepository implements AuthRepository {
 
     final data = response.data ?? const <String, dynamic>{};
     final sessionId = data['otpSessionId']?.toString() ?? '';
+    final resolvedEmail = (data['email']?.toString() ?? email).trim();
     if (sessionId.isNotEmpty) {
-      _activeOtpSessions.add(sessionId);
+      _activeOtpEmailBySessionId[sessionId] = resolvedEmail.toLowerCase();
     }
 
     return OtpChallenge(
       otpSessionId: sessionId,
-      email: data['email']?.toString() ?? email.trim(),
+      email: resolvedEmail,
       expiresInSeconds: (data['expiresInSeconds'] as num?)?.toInt() ?? 300,
       resendCooldownSeconds:
           (data['resendCooldownSeconds'] as num?)?.toInt() ?? 119,
@@ -101,7 +102,7 @@ class RemoteAuthRepository implements AuthRepository {
 
     final data = response.data ?? const <String, dynamic>{};
     await _persistTokensFromPayload(data);
-    _activeOtpSessions.remove(otpSessionId);
+    _activeOtpEmailBySessionId.remove(otpSessionId);
     draftStorage.clearAuthDraft();
 
     final studentJson =
@@ -117,8 +118,15 @@ class RemoteAuthRepository implements AuthRepository {
     required String email,
     required String mssv,
     required String idempotencyKey,
-  }) {
-    invalidateOtpSession(previousOtpSessionId);
+  }) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    final previousEmail = _activeOtpEmailBySessionId[previousOtpSessionId];
+    if (previousOtpSessionId.isNotEmpty &&
+        previousEmail != null &&
+        previousEmail != normalizedEmail) {
+      _activeOtpEmailBySessionId.remove(previousOtpSessionId);
+      await _deleteOtpSessionQuietly(previousOtpSessionId);
+    }
     return requestOtp(
       mode: mode,
       universityId: universityId,
@@ -144,7 +152,7 @@ class RemoteAuthRepository implements AuthRepository {
 
     final data = response.data ?? const <String, dynamic>{};
     await _persistTokensFromPayload(data);
-    _activeOtpSessions.remove(otpSessionId);
+    _activeOtpEmailBySessionId.remove(otpSessionId);
   }
 
   @override
@@ -183,7 +191,7 @@ class RemoteAuthRepository implements AuthRepository {
     if (otpSessionId.isEmpty) {
       return;
     }
-    _activeOtpSessions.remove(otpSessionId);
+    _activeOtpEmailBySessionId.remove(otpSessionId);
     unawaited(_deleteOtpSessionQuietly(otpSessionId));
   }
 
@@ -197,7 +205,7 @@ class RemoteAuthRepository implements AuthRepository {
 
   @override
   bool isOtpSessionActive(String otpSessionId) =>
-      _activeOtpSessions.contains(otpSessionId);
+      _activeOtpEmailBySessionId.containsKey(otpSessionId);
 
   @override
   Future<IdCardSubmission> submitStudentIdCard({

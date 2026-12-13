@@ -999,5 +999,82 @@ void main() {
       final items = container.read(myStorefrontControllerProvider).items;
       expect(items, isEmpty);
     });
+
+    test('AUD-08 (FE): resendOrSwitchEmail skips DELETE on resend and awaits DELETE before POST when switching email',
+        () async {
+      final trace = <String>[];
+      var seq = 0;
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        trace.add('${options.method} ${options.path}');
+        if (options.method == 'POST' &&
+            options.path == '/api/v1/auth/otp/request') {
+          seq += 1;
+          final data = Map<String, dynamic>.from(options.data as Map);
+          return _jsonResponse(<String, Object?>{
+            'otpSessionId': 'otp-sess-$seq',
+            'email': data['email'],
+            'expiresInSeconds': 300,
+            'resendCooldownSeconds': 119,
+            'attemptsRemaining': 5,
+          }, 201);
+        }
+        if (options.method == 'DELETE' &&
+            options.path.startsWith('/api/v1/auth/otp/')) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          trace.add('DELETE_DONE ${options.path}');
+          return _jsonResponse(null, 204);
+        }
+        return _jsonResponse(<String, Object?>{}, 404);
+      });
+
+      final repo = RemoteAuthRepository(
+        ApiClient(
+          tokenStorage: InMemoryTokenStorage(),
+          dio: mainDio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        ),
+        draftStorage: InMemoryLocalDraftStorage(),
+      );
+
+      final first = await repo.requestOtp(
+        mode: AuthFormMode.register,
+        universityId: 'hcmut',
+        email: 'a@hcmut.edu.vn',
+        mssv: '2210001',
+        idempotencyKey: 'k-1',
+      );
+      trace.clear();
+
+      // Same email -> resend must NOT call DELETE /api/v1/auth/otp/{id}.
+      final resent = await repo.resendOrSwitchEmail(
+        previousOtpSessionId: first.otpSessionId,
+        mode: AuthFormMode.register,
+        universityId: 'hcmut',
+        email: 'a@hcmut.edu.vn',
+        mssv: '2210001',
+        idempotencyKey: 'k-2',
+      );
+      expect(trace, <String>['POST /api/v1/auth/otp/request']);
+
+      trace.clear();
+      // Switching email -> DELETE must finish strictly BEFORE next POST /otp/request.
+      await repo.resendOrSwitchEmail(
+        previousOtpSessionId: resent.otpSessionId,
+        mode: AuthFormMode.register,
+        universityId: 'hcmut',
+        email: 'b@hcmut.edu.vn',
+        mssv: '2210001',
+        idempotencyKey: 'k-3',
+      );
+      expect(
+        trace,
+        <String>[
+          'DELETE /api/v1/auth/otp/otp-sess-2',
+          'DELETE_DONE /api/v1/auth/otp/otp-sess-2',
+          'POST /api/v1/auth/otp/request',
+        ],
+      );
+    });
   });
 }
