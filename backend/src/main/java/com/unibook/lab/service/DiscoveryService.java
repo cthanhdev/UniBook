@@ -90,9 +90,11 @@ public class DiscoveryService {
             int page,
             int size
     ) {
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(50, Math.max(1, size));
         String normalizedCampus = normalizeCampusId(campusId);
         if (isNewLaunchCampus(normalizedCampus)) {
-            return new DiscoveryFeedResponseDto(List.of(), 0, 0, true, false);
+            return new DiscoveryFeedResponseDto(List.of(), 0, 0, true, false, safePage, safeSize, 0, 0, false);
         }
 
         String chip = quickChip == null ? "" : quickChip.trim().toLowerCase(Locale.ROOT);
@@ -146,9 +148,11 @@ public class DiscoveryService {
             int size
     ) {
         validateMode(mode);
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(50, Math.max(1, size));
         String normalizedCampus = normalizeCampusId(campusId);
         if (isNewLaunchCampus(normalizedCampus)) {
-            return new DiscoveryFeedResponseDto(List.of(), 0, 0, true, false);
+            return new DiscoveryFeedResponseDto(List.of(), 0, 0, true, false, safePage, safeSize, 0, 0, false);
         }
         return queryFeed(principal, query, mode, minCondition85, hasFreebie, lowHighlight, normalizedCampus, courseCode, page, size);
     }
@@ -325,7 +329,18 @@ public class DiscoveryService {
             );
         }
 
-        return new DiscoveryFeedResponseDto(items, totalCampusBooks, nextSemesterMatchCount, false, false);
+        return new DiscoveryFeedResponseDto(
+                items,
+                totalCampusBooks,
+                nextSemesterMatchCount,
+                false,
+                false,
+                safePage,
+                safeSize,
+                resultPage.getTotalElements(),
+                resultPage.getTotalPages(),
+                resultPage.hasNext()
+        );
     }
 
     private Set<UUID> resolveFavoriteIds(AuthenticatedUser principal) {

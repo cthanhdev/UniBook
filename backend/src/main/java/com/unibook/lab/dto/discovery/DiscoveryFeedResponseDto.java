@@ -7,6 +7,11 @@ public record DiscoveryFeedResponseDto(
         int totalCampusBooks,
         int nextSemesterMatchCount,
         boolean isNewCampusEmpty,
-        boolean hasPartialBannerError
+        boolean hasPartialBannerError,
+        int page,
+        int size,
+        long totalElements,
+        int totalPages,
+        boolean hasNext
 ) {
 }
