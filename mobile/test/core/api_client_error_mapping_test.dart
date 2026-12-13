@@ -155,6 +155,97 @@ void main() {
       expect(await storage.readRefreshToken(), isNull);
     });
 
+    test(
+        'transient network/timeout/5xx error during refresh preserves tokens and avoids false 401',
+        () async {
+      for (final scenario in <({
+        String label,
+        _AdapterHandler handler,
+        Matcher matcher,
+      })>[
+        (
+          label: 'connectionError',
+          handler: (options, _) async => throw DioException(
+                requestOptions: options,
+                type: DioExceptionType.connectionError,
+              ),
+          matcher: isA<OfflineException>(),
+        ),
+        (
+          label: 'receiveTimeout',
+          handler: (options, _) async => throw DioException(
+                requestOptions: options,
+                type: DioExceptionType.receiveTimeout,
+              ),
+          matcher: isA<Timeout15sException>(),
+        ),
+        (
+          label: 'http503',
+          handler: (options, _) async => _jsonResponse(
+                <String, Object?>{'message': 'Service unavailable'},
+                503,
+              ),
+          matcher: isA<ServerApiException>().having(
+            (e) => e.statusCode,
+            'statusCode',
+            503,
+          ),
+        ),
+      ]) {
+        final storage = InMemoryTokenStorage(
+          initialAccessToken: 'access-expired',
+          initialRefreshToken: 'refresh-still-valid',
+        );
+        final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+        mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+          return _jsonResponse(<String, Object?>{'message': 'Expired'}, 401);
+        });
+        final refreshDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+        refreshDio.httpClientAdapter = _FakeHttpClientAdapter(scenario.handler);
+
+        final client = ApiClient(
+          tokenStorage: storage,
+          dio: mainDio,
+          refreshDio: refreshDio,
+        );
+
+        await expectLater(
+          client.get<Map<String, dynamic>>('/api/v1/me/capabilities'),
+          throwsA(scenario.matcher),
+        );
+        expect(
+          await storage.readRefreshToken(),
+          'refresh-still-valid',
+          reason: '${scenario.label} must not clear refreshToken',
+        );
+      }
+    });
+
+    test('maps HTTP 500/502/503 to ServerApiException', () async {
+      for (final code in const <int>[500, 502, 503]) {
+        final dio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+        dio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+          return _jsonResponse(
+            <String, Object?>{'message': 'Lỗi máy chủ $code'},
+            code,
+          );
+        });
+        final client = ApiClient(
+          tokenStorage: InMemoryTokenStorage(),
+          dio: dio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        );
+        await expectLater(
+          client.get<void>('/api/v1/listings/feed'),
+          throwsA(
+            isA<ServerApiException>()
+                .having((e) => e.statusCode, 'statusCode', code)
+                .having((e) => e.message, 'message', 'Lỗi máy chủ $code'),
+          ),
+        );
+      }
+    });
+
     test('public auth paths omit Authorization and do not trigger refresh',
         () async {
       final storage = InMemoryTokenStorage(

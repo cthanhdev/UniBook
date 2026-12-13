@@ -99,7 +99,20 @@ class ApiClient {
         if (statusCode == 401 &&
             !alreadyRetried &&
             !_isPublicAuthPath(error.requestOptions.path)) {
-          final refreshed = await _refreshTokensSingleFlight();
+          bool refreshed = false;
+          try {
+            refreshed = await _refreshTokensSingleFlight();
+          } on AppApiException catch (refreshErr) {
+            handler.reject(
+              DioException(
+                requestOptions: error.requestOptions,
+                response: error.response,
+                type: error.type,
+                error: refreshErr,
+              ),
+            );
+            return;
+          }
           if (refreshed) {
             final newAccessToken = await tokenStorage.readAccessToken();
             final retryHeaders =
@@ -192,9 +205,20 @@ class ApiClient {
         refreshToken: refresh,
       );
       return true;
-    } catch (_) {
-      await tokenStorage.clearTokens();
-      return false;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (status == 401 || status == 403) {
+        await tokenStorage.clearTokens();
+        return false;
+      }
+      final mapped = mapDioException(e);
+      if (mapped != null) {
+        throw mapped;
+      }
+      throw ServerApiException(
+        'Không thể làm mới phiên đăng nhập. Vui lòng thử lại.',
+        status,
+      );
     }
   }
 
@@ -400,6 +424,14 @@ class ApiClient {
           retryAfter: _extractRetryAfter(body, response.headers),
           message:
               message ?? 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.',
+        ),
+      405 || 415 => ServerApiException(
+          message ?? 'Yêu cầu chưa được máy chủ hỗ trợ.',
+          statusCode,
+        ),
+      _ when statusCode != null && statusCode >= 500 => ServerApiException(
+          message ?? 'Hệ thống đang bận. Vui lòng thử lại sau.',
+          statusCode,
         ),
       _ => null,
     };

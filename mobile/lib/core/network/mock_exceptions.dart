@@ -127,3 +127,12 @@ final class Conflict409Exception extends AppApiException {
         'Thao tác xung đột với giao dịch đang hoạt động. Vui lòng xử lý lịch hẹn trước.',
   ]) : super(code: 'CONFLICT_409', statusCode: 409);
 }
+
+/// Thrown on HTTP `5xx` (or unexpected `405`/`415` server/protocol errors).
+final class ServerApiException extends AppApiException {
+  /// Creates a [ServerApiException].
+  const ServerApiException([
+    super.message = 'Hệ thống đang bận. Vui lòng thử lại sau.',
+    int? statusCode,
+  ]) : super(code: 'INTERNAL_ERROR', statusCode: statusCode);
+}
