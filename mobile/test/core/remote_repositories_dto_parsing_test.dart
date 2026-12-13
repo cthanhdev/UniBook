@@ -947,5 +947,57 @@ void main() {
       );
       expect(submission.status, IdCardReviewStatus.pending24h);
     });
+
+    test('AUD-25: deleting local draft in MyStorefront removes it locally without Trash or UUID endpoints',
+        () async {
+      final calledMutations = <String>[];
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        if (options.method == 'GET' && options.path == '/api/v1/me/listings') {
+          return _jsonResponse(<Object?>[], 200);
+        }
+        calledMutations.add('${options.method} ${options.path}');
+        return _jsonResponse(<String, Object?>{'message': 'Invalid UUID'}, 422);
+      });
+
+      final draftStore = InMemoryListingDraftStore()..clear();
+      draftStore.saveDraft(
+        ListingWizardDraft(
+          draftId: 'draft-local-non-uuid',
+          courseCode: 'CO2003',
+          title: 'Bản nháp cục bộ',
+          updatedAt: DateTime(2026, 12, 1),
+        ),
+      );
+
+      final client = ApiClient(
+        tokenStorage: InMemoryTokenStorage(initialAccessToken: 'jwt-ok'),
+        dio: mainDio,
+        refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(client.tokenStorage),
+          apiClientProvider.overrideWithValue(client),
+          localListingDraftStoreProvider.overrideWithValue(draftStore),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(mockEnvProvider.notifier).setUseMockApi(false);
+
+      final sub = container.listen(myStorefrontControllerProvider, (_, _) {});
+      addTearDown(sub.close);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      final ctrl = container.read(myStorefrontControllerProvider.notifier);
+      final trashed = await ctrl.softDelete('draft-local-non-uuid');
+
+      expect(trashed, isNull);
+      expect(calledMutations, isEmpty);
+      expect(draftStore.loadDrafts(), isEmpty);
+      final items = container.read(myStorefrontControllerProvider).items;
+      expect(items, isEmpty);
+    });
   });
 }

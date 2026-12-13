@@ -141,10 +141,7 @@ class RemoteProfileStorefrontRepository implements ProfileStorefrontRepository {
         );
     if (existingDraft != null) {
       draftStore.deleteDraft(listingId);
-      return _draftToStorefrontItem(existingDraft).copyWith(
-        tab: StorefrontTab.trash,
-        daysRemainingInTrash: 30,
-      );
+      return _draftToStorefrontItem(existingDraft);
     }
 
     final response = await _apiClient.delete<Map<String, dynamic>>(

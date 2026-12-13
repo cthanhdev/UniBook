@@ -391,8 +391,20 @@ class MyStorefrontController extends Notifier<MyStorefrontState> {
     }
   }
 
-  /// Moves listing to 30-day Trash (`RB-03`). Returns null if blocked by `409` (`RB-05`).
+  bool _isLocalDraft(StorefrontListingItem item) =>
+      item.draftPayload != null || item.tab == StorefrontTab.draft;
+
+  /// Moves listing to 30-day Trash (`RB-03`). Local drafts are deleted locally
+  /// without entering server Trash (`AUD-25`). Returns null if local draft or blocked by `409`.
   Future<StorefrontListingItem?> softDelete(String listingId) async {
+    final existing = state.items
+        .cast<StorefrontListingItem?>()
+        .firstWhere((e) => e?.id == listingId, orElse: () => null);
+    if (existing != null && _isLocalDraft(existing)) {
+      deleteDraft(existing);
+      return null;
+    }
+
     final repo = ref.read(profileStorefrontRepositoryProvider);
     try {
       final trashed = await repo.softDeleteListing(listingId);
@@ -417,6 +429,14 @@ class MyStorefrontController extends Notifier<MyStorefrontState> {
 
   /// Restores a trashed listing (`05-11` Tier 2 / Undo `8s`).
   Future<bool> restoreFromTrash(String listingId) async {
+    final existing = state.items
+        .cast<StorefrontListingItem?>()
+        .firstWhere((e) => e?.id == listingId, orElse: () => null);
+    if (existing != null && _isLocalDraft(existing)) {
+      restoreDraft(existing);
+      return true;
+    }
+
     final repo = ref.read(profileStorefrontRepositoryProvider);
     try {
       final restored = await repo.restoreFromTrash(listingId);
@@ -439,6 +459,14 @@ class MyStorefrontController extends Notifier<MyStorefrontState> {
     required String listingId,
     required String confirmCourseCode,
   }) async {
+    final existing = state.items
+        .cast<StorefrontListingItem?>()
+        .firstWhere((e) => e?.id == listingId, orElse: () => null);
+    if (existing != null && _isLocalDraft(existing)) {
+      deleteDraft(existing);
+      return null;
+    }
+
     final repo = ref.read(profileStorefrontRepositoryProvider);
     try {
       await repo.permanentlyDeleteListing(
