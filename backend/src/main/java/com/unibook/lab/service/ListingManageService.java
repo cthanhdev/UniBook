@@ -29,10 +29,12 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
@@ -47,7 +49,7 @@ public class ListingManageService {
 
     private static final Pattern COURSE_CODE_PATTERN = Pattern.compile("^[A-Z0-9]{4,16}$");
     private static final Pattern LISTING_OBJECT_KEY_PATTERN =
-            Pattern.compile("^listings/\\d{4}-\\d{2}/[A-Za-z0-9_-]+\\.(webp|jpg|png)$");
+            Pattern.compile("^listings/[0-9a-fA-F-]{36}/\\d{4}-\\d{2}/[A-Za-z0-9_-]+\\.(webp|jpg|png)$");
     private static final List<String> PALETTES = List.of("blue", "mint", "peach", "sand", "neutral");
     private static final int MIN_SELL_PRICE_VND = 1000;
     private static final int MIN_SWAP_DELTA_VND = -15000;
@@ -106,6 +108,8 @@ public class ListingManageService {
         }
 
         ValidatedListingFields validated = validateModeAndCondition(
+                seller.getId(),
+                null,
                 request.mode(),
                 request.priceVnd(),
                 request.swapTargetCourse(),
@@ -195,6 +199,8 @@ public class ListingManageService {
 
         boolean imagesProvided = request.images() != null;
         ValidatedListingFields validated = validateModeAndCondition(
+                seller.getId(),
+                listing.getId(),
                 effectiveMode,
                 effectivePriceInput,
                 effectiveSwapTargetInput,
@@ -238,6 +244,7 @@ public class ListingManageService {
 
         if (imagesProvided) {
             listingImageRepository.deleteAllByListingId(listing.getId());
+            listingImageRepository.flush();
             saveListingImages(listing, request.images());
         }
 
@@ -246,6 +253,8 @@ public class ListingManageService {
     }
 
     private ValidatedListingFields validateModeAndCondition(
+            UUID sellerId,
+            UUID currentListingId,
             ListingMode mode,
             Integer rawPriceVnd,
             String rawSwapTargetCourse,
@@ -301,14 +310,36 @@ public class ListingManageService {
             if (images == null || images.isEmpty() || images.size() > MAX_IMAGES) {
                 fieldErrors.put("images", "Tin đăng cần tối thiểu 1 ảnh và tối đa 6 ảnh.");
             } else {
+                String expectedPrefix = "listings/" + sellerId + "/";
+                Set<String> seenKeys = new HashSet<>();
                 for (int i = 0; i < images.size(); i++) {
                     ListingImageInputDto img = images.get(i);
                     String key = img == null || img.objectKey() == null ? "" : img.objectKey().trim();
                     if (key.isEmpty() || !LISTING_OBJECT_KEY_PATTERN.matcher(key).matches()) {
                         fieldErrors.put(
                                 "images[" + i + "].objectKey",
-                                "Đường dẫn ảnh không hợp lệ (cần thuộc listings/YYYY-MM/...)."
+                                "Đường dẫn ảnh không hợp lệ (cần thuộc listings/<userId>/YYYY-MM/...)."
                         );
+                    } else if (!key.startsWith(expectedPrefix)) {
+                        fieldErrors.put(
+                                "images[" + i + "].objectKey",
+                                "Bạn không có quyền sử dụng ảnh thuộc tài khoản khác."
+                        );
+                    } else if (!seenKeys.add(key)) {
+                        fieldErrors.put(
+                                "images[" + i + "].objectKey",
+                                "Ảnh bị trùng lặp trong cùng tin đăng."
+                        );
+                    } else {
+                        boolean alreadyUsed = currentListingId == null
+                                ? listingImageRepository.existsByObjectKey(key)
+                                : listingImageRepository.existsByObjectKeyAndListingIdNot(key, currentListingId);
+                        if (alreadyUsed) {
+                            fieldErrors.put(
+                                    "images[" + i + "].objectKey",
+                                    "Ảnh này đã được gắn với một tin đăng khác."
+                            );
+                        }
                     }
                 }
             }

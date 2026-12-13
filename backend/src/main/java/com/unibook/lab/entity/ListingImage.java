@@ -27,7 +27,7 @@ public class ListingImage {
     @JoinColumn(name = "listing_id", nullable = false)
     private Listing listing;
 
-    @Column(name = "object_key", length = 255)
+    @Column(name = "object_key", length = 255, unique = true)
     private String objectKey;
 
     @Column(name = "public_url", length = 500)

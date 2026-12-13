@@ -69,7 +69,7 @@ class Phase7StorefrontProfileTest {
         String ownerToken = authService.createSessionForUser(quocHuy, "Phase7 Owner").accessToken();
         String otherToken = authService.createSessionForUser(minhAnh, "Phase7 Other").accessToken();
 
-        String objectKey = "listings/2026-12/" + UUID.randomUUID() + "-p7.webp";
+        String objectKey = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-p7.webp";
         String createPayload = objectMapper.writeValueAsString(Map.ofEntries(
                 Map.entry("mode", "SELL"),
                 Map.entry("courseCode", "EE3001"),

@@ -15,6 +15,10 @@ public interface ListingImageRepository extends JpaRepository<ListingImage, UUID
 
     List<ListingImage> findAllByListingIdInOrderBySortOrderAsc(Collection<UUID> listingIds);
 
+    boolean existsByObjectKey(String objectKey);
+
+    boolean existsByObjectKeyAndListingIdNot(String objectKey, UUID listingId);
+
     @Modifying(flushAutomatically = true)
     @Query("delete from ListingImage i where i.listing.id = :listingId")
     void deleteAllByListingId(@Param("listingId") UUID listingId);

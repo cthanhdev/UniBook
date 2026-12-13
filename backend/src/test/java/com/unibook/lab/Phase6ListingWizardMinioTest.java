@@ -148,7 +148,8 @@ class Phase6ListingWizardMinioTest {
                 .andReturn();
 
         JsonNode arr = objectMapper.readTree(res.getResponse().getContentAsString());
-        assertThat(arr.get(0).get("objectKey").asText()).matches("^listings/\\d{4}-\\d{2}/.*-cover\\.webp$");
+        assertThat(arr.get(0).get("objectKey").asText())
+                .matches("^listings/" + quocHuy.getId() + "/\\d{4}-\\d{2}/.*-cover\\.webp$");
         assertThat(arr.get(0).get("uploadUrl").asText()).contains("/unibook-public/");
         assertThat(arr.get(0).get("publicUrl").asText()).contains("/unibook-public/");
     }
@@ -159,7 +160,7 @@ class Phase6ListingWizardMinioTest {
         User quocHuy = userRepository.findByEmailIgnoreCase("quochuy@hcmut.edu.vn").orElseThrow();
         String unverifiedToken = authService.createSessionForUser(baoNgoc, "Phase6 Unverified").accessToken();
         String verifiedToken = authService.createSessionForUser(quocHuy, "Phase6 Verified").accessToken();
-        String key1 = "listings/2026-12/" + UUID.randomUUID() + "-cover.webp";
+        String key1 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-cover.webp";
 
         // 1. Unverified user blocked with 403 AUTH_403_UNVERIFIED
         mockMvc.perform(post("/api/v1/listings")
@@ -238,7 +239,7 @@ class Phase6ListingWizardMinioTest {
                     .andExpect(jsonPath("$.highlightPages", hasSize(1)));
 
             // 6. FREEBIE forces priceVnd = 0 even if client passes 50000
-            String key2 = "listings/2026-12/" + UUID.randomUUID() + "-free.webp";
+            String key2 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-free.webp";
             MvcResult freeRes = mockMvc.perform(post("/api/v1/listings")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + verifiedToken)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -268,7 +269,7 @@ class Phase6ListingWizardMinioTest {
         String ownerToken = authService.createSessionForUser(quocHuy, "Phase6 Owner").accessToken();
         String otherToken = authService.createSessionForUser(minhAnh, "Phase6 Other").accessToken();
 
-        String key1 = "listings/2026-12/" + UUID.randomUUID() + "-cover.webp";
+        String key1 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-cover.webp";
         MvcResult createRes = mockMvc.perform(post("/api/v1/listings")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -280,8 +281,8 @@ class Phase6ListingWizardMinioTest {
         );
 
         try {
-            String newKey1 = "listings/2026-12/" + UUID.randomUUID() + "-cover2.webp";
-            String newKey2 = "listings/2026-12/" + UUID.randomUUID() + "-hl.webp";
+            String newKey1 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-cover2.webp";
+            String newKey2 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-hl.webp";
             String patchBody = objectMapper.writeValueAsString(Map.of(
                     "title", "Sách CTDL sau cập nhật",
                     "priceVnd", 42000,
@@ -310,6 +311,36 @@ class Phase6ListingWizardMinioTest {
                     .andExpect(jsonPath("$.priceVnd").value(42000))
                     .andExpect(jsonPath("$.viewsCount").value(0))
                     .andExpect(jsonPath("$.highlightPages", hasSize(2)));
+
+            // Owner PATCH keeping existing objectKey (newKey1) + adding another succeeds (flush before insert)
+            String newKey3 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-hl2.webp";
+            String keepExistingBody = objectMapper.writeValueAsString(Map.of(
+                    "images", List.of(
+                            Map.of("objectKey", newKey1, "label", "Ảnh bìa giữ lại", "isCover", true),
+                            Map.of("objectKey", newKey3, "label", "Highlight thêm", "isCover", false)
+                    )
+            ));
+            mockMvc.perform(patch("/api/v1/listings/{id}", listingId)
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(keepExistingBody))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.highlightPages", hasSize(2)));
+
+            // Other user cannot hijack owner's objectKey, and owner cannot reuse same objectKey in another listing
+            mockMvc.perform(post("/api/v1/listings")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(buildCreatePayload("SELL", "CO2003", "Chiếm dụng ảnh", 30000, "", 0, 85, newKey1)))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+
+            mockMvc.perform(post("/api/v1/listings")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(buildCreatePayload("SELL", "CO2003", "Trùng ảnh tin khác", 30000, "", 0, 85, newKey1)))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
         } finally {
             deleteListingCascade(listingId);
         }
