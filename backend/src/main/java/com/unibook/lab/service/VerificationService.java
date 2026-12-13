@@ -347,10 +347,19 @@ public class VerificationService {
     }
 
     private User createUnverifiedUserForIdCard(University university, String mssv, String fullName) {
-        String syntheticEmail = mssv.toLowerCase(Locale.ROOT) + "@" + university.getAllowedEmailDomain();
-        if (userRepository.findByUniversityIdAndMssv(university.getId(), mssv).isPresent()
-                || userRepository.findByEmailIgnoreCase(syntheticEmail).isPresent()) {
-            throw ApiException.conflict("MSSV này đã có tài khoản trên hệ thống. Vui lòng đăng nhập trước khi gửi thẻ.");
+        String syntheticEmail = mssv.toLowerCase(Locale.ROOT) + "@" + university.getAllowedEmailDomain().toLowerCase(Locale.ROOT);
+        User byMssv = userRepository.findByUniversityIdAndMssv(university.getId(), mssv).orElse(null);
+        User byEmail = userRepository.findByEmailIgnoreCase(syntheticEmail).orElse(null);
+        User existing = byMssv != null ? byMssv : byEmail;
+        if (existing != null) {
+            boolean isSameSyntheticUser = !existing.isVerified()
+                    && existing.getEmail().equalsIgnoreCase(syntheticEmail)
+                    && !submissionRepository.existsByUserIdAndStatus(existing.getId(), IdCardStatus.PENDING_24H);
+            if (!isSameSyntheticUser) {
+                throw ApiException.conflict("MSSV này đã có tài khoản trên hệ thống. Vui lòng đăng nhập trước khi gửi thẻ.");
+            }
+            existing.setFullName(fullName);
+            return userRepository.save(existing);
         }
         String cohort = deriveCohort(mssv);
         return userRepository.save(new User(university, null, syntheticEmail, mssv, fullName, cohort, false));

@@ -130,8 +130,10 @@ public class AuthService {
             throw ApiException.validation("Thông tin xác thực chưa hợp lệ.", fieldErrors);
         }
 
+        String syntheticEmail = mssv.toLowerCase(Locale.ROOT) + "@" + allowedDomain;
         userRepository.findByUniversityIdAndMssv(university.getId(), mssv)
                 .filter(existing -> !existing.getEmail().equalsIgnoreCase(email))
+                .filter(existing -> existing.isVerified() || !existing.getEmail().equalsIgnoreCase(syntheticEmail))
                 .ifPresent(existing -> {
                     throw ApiException.conflict("MSSV này đã được liên kết với một email sinh viên khác.");
                 });
@@ -478,13 +480,21 @@ public class AuthService {
             return existing;
         }
 
-        userRepository.findByUniversityIdAndMssv(challenge.getUniversityId(), challenge.getMssv())
-                .ifPresent(conflict -> {
-                    throw ApiException.conflict("MSSV này đã được liên kết với một email sinh viên khác.");
-                });
-
         University university = universityRepository.findById(challenge.getUniversityId())
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy trường đại học.", challenge.getUniversityId()));
+        String allowedDomain = university.getAllowedEmailDomain().toLowerCase(Locale.ROOT);
+        String syntheticEmail = challenge.getMssv().toLowerCase(Locale.ROOT) + "@" + allowedDomain;
+
+        User byMssv = userRepository.findByUniversityIdAndMssv(challenge.getUniversityId(), challenge.getMssv())
+                .orElse(null);
+        if (byMssv != null) {
+            if (!byMssv.isVerified() && byMssv.getEmail().equalsIgnoreCase(syntheticEmail)) {
+                byMssv.setEmail(challenge.getEmail());
+                byMssv.setVerified(true);
+                return userRepository.save(byMssv);
+            }
+            throw ApiException.conflict("MSSV này đã được liên kết với một email sinh viên khác.");
+        }
 
         String mssv = challenge.getMssv();
         String cohort = deriveCohort(mssv);
