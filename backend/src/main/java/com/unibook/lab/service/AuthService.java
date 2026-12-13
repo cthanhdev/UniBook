@@ -414,7 +414,7 @@ public class AuthService {
             return;
         }
         otpChallengeRepository.findFirstByEmailIgnoreCaseOrderByCreatedAtDesc(email)
-                .filter(latest -> latest.getUsedAt() == null && !latest.isInvalidated())
+                .filter(latest -> latest.getUsedAt() == null)
                 .ifPresent(latest -> {
                     Instant allowedAt = latest.getCreatedAt().plusSeconds(otpResendCooldownSeconds);
                     if (allowedAt.isAfter(now)) {
