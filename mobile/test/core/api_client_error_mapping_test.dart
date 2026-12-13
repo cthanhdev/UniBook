@@ -311,9 +311,10 @@ void main() {
         );
       }
 
-      // 403 -> Unverified403Exception
+      // 403 AUTH_403_UNVERIFIED -> Unverified403Exception
       await expectLater(
         buildClientForResponse(403, <String, Object?>{
+          'code': 'AUTH_403_UNVERIFIED',
           'message': 'Cần xác thực sinh viên',
         }).post<void>('/api/v1/listings'),
         throwsA(
@@ -323,6 +324,30 @@ void main() {
             'Cần xác thực sinh viên',
           ),
         ),
+      );
+
+      // 403 ownership / permission -> Forbidden403Exception
+      await expectLater(
+        buildClientForResponse(403, <String, Object?>{
+          'code': 'FORBIDDEN_403',
+          'message': 'Bạn không có quyền chỉnh sửa tin đăng này.',
+        }).patch<void>('/api/v1/listings/lst-1'),
+        throwsA(
+          isA<Forbidden403Exception>().having(
+            (e) => e.message,
+            'message',
+            'Bạn không có quyền chỉnh sửa tin đăng này.',
+          ),
+        ),
+      );
+
+      // 403 permission message even with legacy AUTH_403_UNVERIFIED code -> Forbidden403Exception
+      await expectLater(
+        buildClientForResponse(403, <String, Object?>{
+          'code': 'AUTH_403_UNVERIFIED',
+          'message': 'Bạn không có quyền thực hiện thao tác này',
+        }).delete<void>('/api/v1/listings/lst-1'),
+        throwsA(isA<Forbidden403Exception>()),
       );
 
       // 404 -> NotFound404Exception

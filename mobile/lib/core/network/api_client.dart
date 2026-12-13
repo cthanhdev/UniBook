@@ -405,10 +405,7 @@ class ApiClient {
       401 => SessionExpired401Exception(
           message ?? 'Phiên đăng nhập đã hết hạn. Vui lòng xác thực lại.',
         ),
-      403 => Unverified403Exception(
-          message ??
-              'Tài khoản cần được xác thực sinh viên để dùng tính năng này.',
-        ),
+      403 => _map403Exception(body, message),
       404 => NotFound404Exception(
           message ?? 'Nội dung không còn tồn tại hoặc đã bị gỡ.',
           body['resourceId']?.toString(),
@@ -435,6 +432,32 @@ class ApiClient {
         ),
       _ => null,
     };
+  }
+
+  AppApiException _map403Exception(
+    Map<dynamic, dynamic> body,
+    String? message,
+  ) {
+    final rawCode = body['code']?.toString().trim().toUpperCase();
+    final lowerMsg = (message ?? '').toLowerCase();
+    final isOwnershipOrPermissionMessage =
+        lowerMsg.contains('không có quyền') ||
+        lowerMsg.contains('permission') ||
+        lowerMsg.contains('forbidden');
+    if (rawCode == 'FORBIDDEN_403' ||
+        rawCode == 'ACCESS_DENIED' ||
+        (rawCode != null &&
+            rawCode.isNotEmpty &&
+            rawCode != 'AUTH_403_UNVERIFIED') ||
+        isOwnershipOrPermissionMessage) {
+      return Forbidden403Exception(
+        message ?? 'Bạn không có quyền thực hiện thao tác này.',
+      );
+    }
+    return Unverified403Exception(
+      message ??
+          'Tài khoản cần được xác thực sinh viên để dùng tính năng này.',
+    );
   }
 
   String? _extractMessage(Map<dynamic, dynamic> body) {
