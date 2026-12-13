@@ -310,26 +310,62 @@ class AuthFlowController extends Notifier<AuthFlowState> {
 
   /// Loads supported universities (`M-AUTH-01`) and suggested courses (`02-04`).
   Future<void> loadInitialData() async {
+    if (!ref.mounted) return;
     final repo = ref.read(authRepositoryProvider);
+    final useMockApi = ref.read(mockEnvProvider).useMockApi;
+    final accessToken =
+        useMockApi ? 'mock' : await ref.read(tokenStorageProvider).readAccessToken();
+    final hasToken = accessToken != null && accessToken.isNotEmpty;
+    if (!ref.mounted) return;
+
     try {
       final unis = await repo.getUniversities();
-      final courses = await repo.getSuggestedCourses(state.selectedUniversityId);
-      final submission = await repo.getIdCardVerificationStatus();
-      final caps = await repo.getMyCapabilities();
+      if (!ref.mounted) return;
+      final courses =
+          await repo.getSuggestedCourses(state.selectedUniversityId);
+      if (!ref.mounted) return;
       state = state.copyWith(
         universities: unis,
         suggestedCourses: courses,
-        idCardSubmission: submission,
-        capabilities: caps,
         isOffline: false,
         offlineMessage: null,
       );
     } on OfflineException catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(
         isOffline: true,
         offlineMessage: e.message,
       );
+      return;
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        offlineMessage: e.message,
+      );
     }
+
+    IdCardSubmission? submission;
+    if (hasToken) {
+      try {
+        submission = await repo.getIdCardVerificationStatus();
+      } on AppApiException {
+        // Ignore stale/expired token when checking optional ID card status on entry.
+      }
+      if (!ref.mounted) return;
+    }
+
+    StudentCapabilities? caps;
+    try {
+      caps = await repo.getMyCapabilities();
+    } on AppApiException {
+      // Guest / transient failure falls back to existing capabilities.
+    }
+    if (!ref.mounted) return;
+
+    state = state.copyWith(
+      idCardSubmission: submission ?? state.idCardSubmission,
+      capabilities: caps ?? state.capabilities,
+    );
   }
 
   /// Switches between Register (`02-02`) and Returning Sign-In (`02-08`).

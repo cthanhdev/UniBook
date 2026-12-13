@@ -434,6 +434,20 @@ class FavoritesListController extends Notifier<FavoritesListState> {
   /// Fetches saved textbooks from `M-BOOK-04`.
   Future<void> load() async {
     if (!ref.mounted) return;
+    final useMockApi = ref.read(mockEnvProvider).useMockApi;
+    final accessToken =
+        useMockApi ? 'mock' : await ref.read(tokenStorageProvider).readAccessToken();
+    if (!ref.mounted) return;
+    if (accessToken == null || accessToken.isEmpty) {
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        items: const <FavoriteListingItem>[],
+        errorMessage: null,
+      );
+      return;
+    }
+
     state = state.copyWith(isLoading: true, errorMessage: null);
     final repo = ref.read(bookDetailRepositoryProvider);
     try {
@@ -450,6 +464,13 @@ class FavoritesListController extends Notifier<FavoritesListState> {
       state = state.copyWith(
         isLoading: false,
         isOffline: true,
+        errorMessage: e.message,
+      );
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
         errorMessage: e.message,
       );
     }

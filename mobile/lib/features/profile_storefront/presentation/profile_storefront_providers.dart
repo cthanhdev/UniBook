@@ -113,24 +113,30 @@ class ProfileHubState {
     this.isLoading = true,
     this.summary,
     this.isOffline = false,
+    this.isGuest = false,
     this.errorMessage,
   });
 
   final bool isLoading;
   final StudentProfileSummary? summary;
   final bool isOffline;
+  final bool isGuest;
   final String? errorMessage;
 
   ProfileHubState copyWith({
     bool? isLoading,
-    StudentProfileSummary? summary,
+    Object? summary = _unset,
     bool? isOffline,
+    bool? isGuest,
     Object? errorMessage = _unset,
   }) {
     return ProfileHubState(
       isLoading: isLoading ?? this.isLoading,
-      summary: summary ?? this.summary,
+      summary: summary == _unset
+          ? this.summary
+          : summary as StudentProfileSummary?,
       isOffline: isOffline ?? this.isOffline,
+      isGuest: isGuest ?? this.isGuest,
       errorMessage: errorMessage == _unset
           ? this.errorMessage
           : errorMessage as String?,
@@ -151,11 +157,27 @@ class ProfileHubController extends Notifier<ProfileHubState> {
   /// Loads personal profile (`M-PROF-01`), falling back to cache on offline (`07-10`).
   Future<void> load() async {
     if (!ref.mounted) return;
+    final useMockApi = ref.read(mockEnvProvider).useMockApi;
+    final accessToken =
+        useMockApi ? 'mock' : await ref.read(tokenStorageProvider).readAccessToken();
+    if (!ref.mounted) return;
+
+    if (accessToken == null || accessToken.isEmpty) {
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        isGuest: true,
+        summary: null,
+        errorMessage: null,
+      );
+      return;
+    }
+
     final repo = ref.read(profileStorefrontRepositoryProvider);
     final flags = ref.read(profileStorefrontQaFlagsProvider);
     final favCount = ref.read(sharedFavoriteIdsProvider).length;
 
-    state = state.copyWith(isLoading: true, errorMessage: null);
+    state = state.copyWith(isLoading: true, isGuest: false, errorMessage: null);
     try {
       final fetched = await repo.fetchMyProfile(
         simulateNewMemberEmpty: flags.simulateNewMemberEmpty,
@@ -164,6 +186,7 @@ class ProfileHubController extends Notifier<ProfileHubState> {
       state = state.copyWith(
         isLoading: false,
         isOffline: false,
+        isGuest: false,
         summary: fetched.copyWith(
           favoriteCount: flags.simulateNewMemberEmpty ? 0 : favCount,
         ),
@@ -175,10 +198,30 @@ class ProfileHubController extends Notifier<ProfileHubState> {
       state = state.copyWith(
         isLoading: false,
         isOffline: true,
+        isGuest: false,
         summary: cached?.copyWith(
           isCachedOffline: true,
           favoriteCount: favCount,
         ),
+        errorMessage: e.message,
+      );
+    } on SessionExpired401Exception {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        isGuest: true,
+        summary: null,
+        errorMessage: null,
+      );
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      final cached = repo.loadCachedProfile();
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        isGuest: false,
+        summary: cached,
         errorMessage: e.message,
       );
     }

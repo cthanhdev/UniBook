@@ -15,6 +15,8 @@ class StudentProfileHubPage extends StatelessWidget {
     required this.isVerifiedStudent,
     required this.isIdCardPending24h,
     required this.summary,
+    this.isGuest = false,
+    this.errorMessage,
     this.embeddedInHomeShell = false,
     this.bottomReserve = 24,
     required this.onVerifyTap,
@@ -34,6 +36,8 @@ class StudentProfileHubPage extends StatelessWidget {
   final bool isVerifiedStudent;
   final bool isIdCardPending24h;
   final StudentProfileSummary? summary;
+  final bool isGuest;
+  final String? errorMessage;
   final bool embeddedInHomeShell;
   final double bottomReserve;
 
@@ -103,6 +107,157 @@ class StudentProfileHubPage extends StatelessWidget {
       return _ProfileHubSkeletonView(
         key: const ValueKey<String>('profile_skeleton_view'),
         bottomReserve: bottomReserve,
+      );
+    }
+
+    if (isGuest && summary == null) {
+      return ListView(
+        key: const ValueKey<String>('profile_guest_view'),
+        padding: EdgeInsets.fromLTRB(
+          UniBookSpacing.gutter,
+          12,
+          UniBookSpacing.gutter,
+          bottomReserve,
+        ),
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: UniBookRadius.cardBorderRadius,
+              border: Border.all(color: tokens.borderSubtle),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: tokens.brandPrimarySoft,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: UniBookIcon(
+                          'person',
+                          size: 24,
+                          color: tokens.brandPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            'Chế độ Xem thử (Khách)',
+                            style: text.cardTitle.copyWith(
+                              color: tokens.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Đăng nhập .edu.vn hoặc xác minh Thẻ sinh viên để quản lý Gian hàng và Sách đã thích.',
+                            style: text.bodyRegular.copyWith(
+                              fontSize: 13,
+                              color: tokens.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                UniBookButton(
+                  key: const ValueKey<String>('profile_guest_verify_button'),
+                  label: isIdCardPending24h
+                      ? 'Xem tiến trình duyệt Thẻ SV'
+                      : 'Xác minh / Đăng nhập sinh viên',
+                  leadingIcon: 'verified_user',
+                  onPressed: onVerifyTap,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: UniBookRadius.cardBorderRadius,
+              border: Border.all(color: tokens.borderSubtle),
+            ),
+            child: Column(
+              children: <Widget>[
+                ListTile(
+                  leading: UniBookIcon(
+                    'shield',
+                    size: 22,
+                    color: tokens.brandPrimary,
+                  ),
+                  title: Text(
+                    'Trung tâm An toàn & Chặn lừa đảo',
+                    style: text.bodyRegular.copyWith(
+                      color: tokens.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: UniBookIcon(
+                    'chevron_right',
+                    size: 20,
+                    color: tokens.textMuted,
+                  ),
+                  onTap: onOpenSafetyCenter,
+                ),
+                Divider(height: 1, color: tokens.borderSubtle),
+                ListTile(
+                  leading: UniBookIcon(
+                    'settings',
+                    size: 22,
+                    color: tokens.textSecondary,
+                  ),
+                  title: Text(
+                    'Cài đặt cơ sở & thông báo',
+                    style: text.bodyRegular.copyWith(
+                      color: tokens.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: UniBookIcon(
+                    'chevron_right',
+                    size: 20,
+                    color: tokens.textMuted,
+                  ),
+                  onTap: onOpenSettings,
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (summary == null && errorMessage != null && !isOffline) {
+      return ListView(
+        key: const ValueKey<String>('profile_error_view'),
+        padding: EdgeInsets.fromLTRB(
+          UniBookSpacing.gutter,
+          12,
+          UniBookSpacing.gutter,
+          bottomReserve,
+        ),
+        children: <Widget>[
+          UniBookAlertBanner.offline(
+            title: 'Không thể tải hồ sơ cá nhân',
+            message: errorMessage!,
+            retryLabel: 'Thử lại',
+            onRetry: onRetryConnect,
+          ),
+        ],
       );
     }
 

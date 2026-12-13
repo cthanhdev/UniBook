@@ -299,6 +299,13 @@ class DiscoveryController extends Notifier<DiscoveryState> {
       loadRecommendations(),
     ]);
     if (!ref.mounted) return;
+    final useMockApi = ref.read(mockEnvProvider).useMockApi;
+    final accessToken =
+        useMockApi ? 'mock' : await ref.read(tokenStorageProvider).readAccessToken();
+    if (!ref.mounted) return;
+    if (accessToken == null || accessToken.isEmpty) {
+      return;
+    }
     try {
       final fetchedSettings = await repo.fetchNextSemesterSettings();
       if (!ref.mounted) return;
@@ -312,8 +319,8 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         ),
       );
       await loadRecommendations();
-    } on OfflineException {
-      // Keep local settings cleanly when offline.
+    } on AppApiException {
+      // Keep local settings cleanly when offline, guest, or session expired.
     }
   }
 
