@@ -30,11 +30,7 @@ class DiscoveryState {
     this.isPreviewLoading = false,
     this.courseGroups = const <NextSemesterCourseGroup>[],
     this.settings = const NextSemesterSettings(),
-    this.favoriteIds = const <String>{
-      'bk-co2003-01',
-      'bk-co2007-03',
-      'bk-ph1003-06',
-    },
+    this.favoriteIds = const <String>{},
     this.subscribedAlerts = const <String>{},
     this.simulateNewCampusEmpty = false,
     this.simulatePartialBannerError = false,
@@ -189,11 +185,17 @@ final discoveryQaFlagsProvider =
 /// `04-01` (Book Detail), and `04-03` (Saved Favorites List).
 class SharedFavoriteIdsNotifier extends Notifier<Set<String>> {
   @override
-  Set<String> build() => const <String>{
-        'bk-co2003-01',
-        'bk-co2007-03',
-        'bk-ph1003-06',
-      };
+  Set<String> build() {
+    final useMockApi = ref.watch(mockEnvProvider.select((env) => env.useMockApi));
+    if (!useMockApi) {
+      return const <String>{};
+    }
+    return const <String>{
+      'bk-co2003-01',
+      'bk-co2007-03',
+      'bk-ph1003-06',
+    };
+  }
 
   /// Updates [listingId] favorite membership synchronously.
   void setFavorite(String listingId, bool isFavorite) {

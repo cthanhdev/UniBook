@@ -55,7 +55,8 @@ final listingPhotoPickerAdapterProvider =
 
 /// Local draft storage swap seam (`ADR-0001`).
 final localListingDraftStoreProvider = Provider<LocalListingDraftStore>((ref) {
-  return InMemoryListingDraftStore();
+  final useMockApi = ref.watch(mockEnvProvider.select((env) => env.useMockApi));
+  return InMemoryListingDraftStore(seedMockDrafts: useMockApi);
 });
 
 /// Single DI swap point for [ListingWizardRepository].
@@ -209,23 +210,33 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     ref.onDispose(() {
       _priceGuideDebounce?.cancel();
     });
-    Future<void>.microtask(() => loadPriceGuide('MT1005'));
+    final useMockApi = ref.read(mockEnvProvider).useMockApi;
+    if (useMockApi) {
+      Future<void>.microtask(() => loadPriceGuide('MT1005'));
+    }
     final savedDrafts = ref.read(localListingDraftStoreProvider).loadDrafts();
     return ListingWizardState(
       pendingResumeDraft: savedDrafts.isNotEmpty ? savedDrafts.first : null,
-      draft: ListingWizardDraft(
-        draftId: 'draft-active-wizard',
-        title: 'Giáo trình Giải tích 2 — NXB ĐHQG',
-        priceVnd: 45000,
-        photos: const <PickedListingPhoto>[
-          PickedListingPhoto(
-            id: 'photo-default-cover',
-            label: 'Ảnh bìa trước',
-            isCover: true,
-            sizeKb: 215,
-          ),
-        ],
-      ),
+      draft: useMockApi
+          ? const ListingWizardDraft(
+              draftId: 'draft-active-wizard',
+              title: 'Giáo trình Giải tích 2 — NXB ĐHQG',
+              priceVnd: 45000,
+              photos: <PickedListingPhoto>[
+                PickedListingPhoto(
+                  id: 'photo-default-cover',
+                  label: 'Ảnh bìa trước',
+                  isCover: true,
+                  sizeKb: 215,
+                ),
+              ],
+            )
+          : ListingWizardDraft(
+              draftId: 'draft-${DateTime.now().millisecondsSinceEpoch}',
+              courseCode: '',
+              conditionNote: '',
+              highlightTags: const <String>[],
+            ),
     );
   }
 

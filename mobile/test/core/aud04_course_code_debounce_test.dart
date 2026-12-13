@@ -84,10 +84,8 @@ void main() {
     addTearDown(container.dispose);
 
     final wizCtrl = container.read(listingWizardControllerProvider.notifier);
-    while (container.read(listingWizardControllerProvider).priceGuide == null) {
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-    }
-    priceGuideCalls.clear(); // Clear initial MT1005 microtask fetch.
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    priceGuideCalls.clear();
 
     // Typing < 4 characters must NOT fire any price-guide requests.
     wizCtrl.setCourseCode('C');
@@ -103,7 +101,17 @@ void main() {
     wizCtrl.setCourseCode('CO30');
     wizCtrl.setCourseCode('CO300');
     wizCtrl.setCourseCode('CO3001');
-    await Future<void>.delayed(const Duration(milliseconds: 350));
+    await Future<void>.delayed(const Duration(milliseconds: 310));
+    for (var i = 0;
+        i < 40 &&
+            container
+                    .read(listingWizardControllerProvider)
+                    .priceGuide
+                    ?.courseCode !=
+                'CO3001';
+        i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+    }
     expect(priceGuideCalls, <String>['/api/v1/courses/CO3001/price-guide']);
     expect(
       container.read(listingWizardControllerProvider).priceGuide?.courseCode,

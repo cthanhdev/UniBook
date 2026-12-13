@@ -1147,6 +1147,10 @@ void main() {
       container.read(mockEnvProvider.notifier).setUseMockApi(false);
 
       final ctrl = container.read(listingWizardControllerProvider.notifier);
+      ctrl.setCourseCode('MT1005');
+      ctrl.setTitle('Giáo trình Giải tích 2');
+      ctrl.setPriceInput('45000');
+      await ctrl.pickPhoto(isCover: true);
       // Attempt 1 fails with receiveTimeout -> key must be saved on draft.
       final ok1 = await ctrl.submitListing();
       expect(ok1, isFalse);

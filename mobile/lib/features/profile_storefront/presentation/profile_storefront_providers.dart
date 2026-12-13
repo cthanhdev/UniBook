@@ -74,7 +74,8 @@ final profileStorefrontQaFlagsProvider = NotifierProvider<
 
 /// Offline profile cache swap seam (`ADR-0001`).
 final localProfileCacheProvider = Provider<LocalProfileCache>((ref) {
-  return InMemoryLocalProfileCache();
+  final useMockApi = ref.watch(mockEnvProvider.select((env) => env.useMockApi));
+  return InMemoryLocalProfileCache(seedMockProfile: useMockApi);
 });
 
 /// Single DI swap point for [ProfileStorefrontRepository].
@@ -148,8 +149,24 @@ class ProfileHubState {
 class ProfileHubController extends Notifier<ProfileHubState> {
   @override
   ProfileHubState build() {
-    ref.watch(profileStorefrontQaFlagsProvider);
-    ref.watch(sharedFavoriteIdsProvider);
+    ref.listen<ProfileStorefrontQaFlags>(profileStorefrontQaFlagsProvider, (_, _) {
+      if (ref.mounted) {
+        Future<void>.microtask(load);
+      }
+    });
+    ref.listen<Set<String>>(sharedFavoriteIdsProvider, (prev, next) {
+      if (!ref.mounted) return;
+      final current = state.summary;
+      if (current == null || prev == null) return;
+      final useMockApi = ref.read(mockEnvProvider).useMockApi;
+      final nextCount = useMockApi
+          ? next.length
+          : (current.favoriteCount + (next.length - prev.length))
+              .clamp(0, 999999);
+      state = state.copyWith(
+        summary: current.copyWith(favoriteCount: nextCount),
+      );
+    });
     Future<void>.microtask(load);
     return const ProfileHubState(isLoading: true);
   }
@@ -188,7 +205,9 @@ class ProfileHubController extends Notifier<ProfileHubState> {
         isOffline: false,
         isGuest: false,
         summary: fetched.copyWith(
-          favoriteCount: flags.simulateNewMemberEmpty ? 0 : favCount,
+          favoriteCount: flags.simulateNewMemberEmpty
+              ? 0
+              : (useMockApi ? favCount : fetched.favoriteCount),
         ),
         errorMessage: null,
       );
@@ -201,7 +220,7 @@ class ProfileHubController extends Notifier<ProfileHubState> {
         isGuest: false,
         summary: cached?.copyWith(
           isCachedOffline: true,
-          favoriteCount: favCount,
+          favoriteCount: useMockApi ? favCount : cached.favoriteCount,
         ),
         errorMessage: e.message,
       );
