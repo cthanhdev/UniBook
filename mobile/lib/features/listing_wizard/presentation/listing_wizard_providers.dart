@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
@@ -200,9 +202,13 @@ const Object _unset = Object();
 /// Controller coordinating `05-01`..`05-07` & `M-LIST-01..03`.
 class ListingWizardController extends Notifier<ListingWizardState> {
   bool _uploadCancelled = false;
+  Timer? _priceGuideDebounce;
 
   @override
   ListingWizardState build() {
+    ref.onDispose(() {
+      _priceGuideDebounce?.cancel();
+    });
     Future<void>.microtask(() => loadPriceGuide('MT1005'));
     final savedDrafts = ref.read(localListingDraftStoreProvider).loadDrafts();
     return ListingWizardState(
@@ -257,13 +263,17 @@ class ListingWizardController extends Notifier<ListingWizardState> {
   /// Loads recommended student price range for [courseCode] (`M-LIST-01`).
   Future<void> loadPriceGuide(String courseCode) async {
     if (!ref.mounted) return;
+    final normalized = courseCode.trim().toUpperCase();
+    if (!isValidCourseCode(normalized)) return;
     final repo = ref.read(listingWizardRepositoryProvider);
     try {
-      final guide = await repo.getSuggestedPriceRange(courseCode);
+      final guide = await repo.getSuggestedPriceRange(normalized);
       if (!ref.mounted) return;
       state = state.copyWith(priceGuide: guide);
-    } on OfflineException {
-      // Retain existing price guide when offline.
+    } on AppApiException {
+      // Retain existing price guide when offline or backend fails transiently.
+    } on Exception {
+      // Retain existing price guide cleanly.
     }
   }
 
@@ -312,7 +322,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     _autosaveDraft();
   }
 
-  /// Updates course code and refreshes `M-LIST-01` price guidance.
+  /// Updates course code and refreshes `M-LIST-01` price guidance (debounced `300ms`).
   void setCourseCode(String code) {
     final normalized = code.trim().toUpperCase();
     final nextErrors = Map<String, String>.from(state.validationErrors)
@@ -322,7 +332,12 @@ class ListingWizardController extends Notifier<ListingWizardState> {
       validationErrors: nextErrors,
     );
     _autosaveDraft();
-    loadPriceGuide(normalized);
+    _priceGuideDebounce?.cancel();
+    if (!isValidCourseCode(normalized)) return;
+    _priceGuideDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (!ref.mounted) return;
+      loadPriceGuide(normalized);
+    });
   }
 
   /// Updates textbook title.
@@ -456,8 +471,11 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     if (d.photos.isEmpty) {
       mark('photos', 'Vui lòng chọn ít nhất 1 ảnh bìa hoặc trang highlight.');
     }
-    if (d.courseCode.trim().length < 4) {
-      mark('courseCode', 'Chọn hoặc nhập mã môn học hợp lệ (VD: MT1005).');
+    if (!isValidCourseCode(d.courseCode)) {
+      mark(
+        'courseCode',
+        'Mã môn phải gồm 4–16 ký tự chữ hoặc số (VD: MT1005).',
+      );
     }
     if (d.title.trim().length < 5) {
       mark('title', 'Tên giáo trình cần tối thiểu 5 ký tự để dễ tìm kiếm.');

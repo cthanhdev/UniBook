@@ -1,5 +1,12 @@
 import '../../auth/domain/auth_repository.dart';
 
+/// Canonical course code pattern synced with BE (`^[A-Z0-9]{4,16}$`, `AUD-04`).
+final RegExp kCourseCodePattern = RegExp(r'^[A-Z0-9]{4,16}$');
+
+/// Returns true if [rawCode] matches `^[A-Z0-9]{4,16}$` after trimming & uppercasing.
+bool isValidCourseCode(String rawCode) =>
+    kCourseCodePattern.hasMatch(rawCode.trim().toUpperCase());
+
 /// Exchange mode filter for Discovery Feed & Search (`03-01`, `03-02`).
 enum ListingExchangeMode {
   /// Show all modes (`Tất cả`).

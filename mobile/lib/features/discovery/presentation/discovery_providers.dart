@@ -631,10 +631,12 @@ class DiscoveryController extends Notifier<DiscoveryState> {
     }
   }
 
-  /// Adds a course code to next-semester list (`07-07`).
+  /// Adds a course code to next-semester list (`07-07`, `AUD-04` `^[A-Z0-9]{4,16}$`).
   void addCourseCodeLocal(String rawCode) {
     final code = rawCode.trim().toUpperCase();
-    if (code.length < 3 || state.settings.courseCodes.contains(code)) return;
+    if (!isValidCourseCode(code) || state.settings.courseCodes.contains(code)) {
+      return;
+    }
     final next = <String>[...state.settings.courseCodes, code];
     state = state.copyWith(
       settings: state.settings.copyWith(courseCodes: next),
