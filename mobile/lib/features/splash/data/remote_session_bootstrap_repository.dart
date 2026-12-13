@@ -69,7 +69,12 @@ class RemoteSessionBootstrapRepository implements SessionBootstrapRepository {
         isVerifiedStudent: false,
         notificationPermissionGranted: hasNotificationPermission,
       );
-    } on OfflineException {
+    } on AppApiException catch (error) {
+      if (error is! OfflineException &&
+          error is! Timeout15sException &&
+          error is! ServerApiException) {
+        rethrow;
+      }
       return SessionBootstrapStatus(
         startupState: hasToken
             ? SessionStartupState.authenticated

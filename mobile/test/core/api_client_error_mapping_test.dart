@@ -13,7 +13,19 @@ import 'package:unibook_mobile/features/discovery/data/remote_discovery_reposito
 import 'package:unibook_mobile/features/discovery/presentation/discovery_providers.dart';
 import 'package:unibook_mobile/features/splash/data/mock_session_bootstrap_repository.dart';
 import 'package:unibook_mobile/features/splash/data/remote_session_bootstrap_repository.dart';
+import 'package:unibook_mobile/features/splash/domain/session_bootstrap_repository.dart';
 import 'package:unibook_mobile/features/splash/presentation/splash_providers.dart';
+
+class _FakeNotificationPermissionAdapter
+    implements NotificationPermissionAdapter {
+  const _FakeNotificationPermissionAdapter();
+
+  @override
+  Future<bool> hasPermission() async => false;
+
+  @override
+  Future<bool> requestPermission() async => false;
+}
 
 typedef _AdapterHandler = Future<ResponseBody> Function(
   RequestOptions options,
@@ -521,6 +533,50 @@ void main() {
         container.read(discoveryRepositoryProvider),
         isA<RemoteDiscoveryRepository>(),
       );
+    });
+
+    test(
+        'AUD-27: RemoteSessionBootstrapRepository falls back cleanly on timeout and 5xx',
+        () async {
+      final tokenDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      tokenDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        throw DioException(
+          requestOptions: options,
+          type: DioExceptionType.receiveTimeout,
+        );
+      });
+      final timeoutClient = ApiClient(
+        tokenStorage: InMemoryTokenStorage(initialAccessToken: 'cached-jwt'),
+        dio: tokenDio,
+        refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+      );
+      final timeoutRepo = RemoteSessionBootstrapRepository(
+        timeoutClient,
+        notificationAdapter: const _FakeNotificationPermissionAdapter(),
+      );
+      final timeoutStatus = await timeoutRepo.checkSession();
+      expect(timeoutStatus.startupState, SessionStartupState.authenticated);
+      expect(timeoutStatus.hasCompletedOnboarding, isTrue);
+
+      final serverErrorDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      serverErrorDio.httpClientAdapter = _FakeHttpClientAdapter(
+        (options, _) async => _jsonResponse(<String, Object?>{
+          'code': 'SERVICE_UNAVAILABLE',
+          'message': 'Upstream maintenance',
+        }, 503),
+      );
+      final serverErrorClient = ApiClient(
+        tokenStorage: InMemoryTokenStorage(),
+        dio: serverErrorDio,
+        refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+      );
+      final serverErrorRepo = RemoteSessionBootstrapRepository(
+        serverErrorClient,
+        notificationAdapter: const _FakeNotificationPermissionAdapter(),
+      );
+      final serverErrorStatus = await serverErrorRepo.checkSession();
+      expect(serverErrorStatus.startupState, SessionStartupState.firstLaunch);
+      expect(serverErrorStatus.isVerifiedStudent, isFalse);
     });
   });
 }
