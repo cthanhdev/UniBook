@@ -22,6 +22,7 @@ public record ListingSummaryDto(
         double sellerRating,
         boolean useWarmSellerAvatar,
         String campusId,
-        boolean isFavorite
+        boolean isFavorite,
+        String coverImageUrl
 ) {
 }

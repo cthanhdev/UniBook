@@ -252,8 +252,15 @@ class Phase6ListingWizardMinioTest {
                     .andExpect(status().isConflict())
                     .andExpect(jsonPath("$.code").value("CONFLICT_409"));
 
-            // Immediately visible in feed and detail
+            // Immediately visible in feed (with coverImageUrl) and detail, and matched by lowHighlight=true
             mockMvc.perform(get("/api/v1/listings/feed").param("campusId", "all"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items[*].id", hasItem(createdSellId.toString())))
+                    .andExpect(jsonPath("$.items[?(@.id=='" + createdSellId + "')].coverImageUrl").isNotEmpty());
+
+            mockMvc.perform(get("/api/v1/listings/search")
+                            .param("campusId", "all")
+                            .param("lowHighlight", "true"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.items[*].id", hasItem(createdSellId.toString())));
 

@@ -132,7 +132,7 @@ public class ListingManageService {
         List<String> handoffSpots = resolveHandoffSpots(request.campusSpotIds(), campus);
         String conditionNote = normalizeConditionNote(request.conditionNote(), validated.conditionPercent());
         String freebieDescription = normalizeNullableText(request.freebieDescription(), 255);
-        String highlightLabel = highlightTags.isEmpty() ? "Chưa viết" : "Highlight " + highlightTags.size() + " mục";
+        String highlightLabel = formatHighlightLabel(highlightTags);
         String palette = PALETTES.get(Math.abs(courseCode.hashCode()) % PALETTES.size());
         String shortTitle = cap(title, 64);
         String subtitle = cap(seller.getUniversity().getShortCode() + " • " + courseCode, 80);
@@ -235,7 +235,7 @@ public class ListingManageService {
         if (request.highlightTags() != null) {
             List<String> highlightTags = normalizeStrings(request.highlightTags());
             listing.setHighlightTagsJson(toJson(highlightTags));
-            listing.setHighlightLabel(highlightTags.isEmpty() ? "Chưa viết" : "Highlight " + highlightTags.size() + " mục");
+            listing.setHighlightLabel(formatHighlightLabel(highlightTags));
         }
         if (request.freebieDescription() != null) {
             listing.setFreebieDescription(normalizeNullableText(request.freebieDescription(), 255));
@@ -456,6 +456,16 @@ public class ListingManageService {
             }
         }
         return clean;
+    }
+
+    private String formatHighlightLabel(List<String> highlightTags) {
+        if (highlightTags == null || highlightTags.isEmpty()) {
+            return "Chưa viết";
+        }
+        if (highlightTags.size() == 1) {
+            return "Ít đánh dấu (1 mục)";
+        }
+        return "Highlight " + highlightTags.size() + " mục";
     }
 
     private String normalizeConditionNote(String note, int conditionPercent) {

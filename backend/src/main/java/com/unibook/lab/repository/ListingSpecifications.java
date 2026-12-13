@@ -53,7 +53,8 @@ public final class ListingSpecifications {
             if (lowHighlight) {
                 Predicate noWrite = cb.like(cb.lower(root.get("highlightLabel")), "%chưa viết%");
                 Predicate fewMark = cb.like(cb.lower(root.get("highlightLabel")), "%ít đánh dấu%");
-                predicates.add(cb.or(noWrite, fewMark));
+                Predicate oneTag = cb.like(cb.lower(root.get("highlightLabel")), "%highlight 1 mục%");
+                predicates.add(cb.or(noWrite, fewMark, oneTag));
             }
 
             if (courseCode != null && !courseCode.isBlank()) {
