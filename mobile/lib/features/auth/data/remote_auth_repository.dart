@@ -107,7 +107,9 @@ class RemoteAuthRepository implements AuthRepository {
 
     final studentJson =
         (data['student'] as Map<dynamic, dynamic>?) ?? const <dynamic, dynamic>{};
-    return _parseVerifiedStudent(studentJson);
+    final student = _parseVerifiedStudent(studentJson);
+    await _apiClient.tokenStorage.setLastKnownVerified(student.isVerified);
+    return student;
   }
 
   @override
@@ -257,6 +259,7 @@ class RemoteAuthRepository implements AuthRepository {
 
     final submitData = submitResponse.data ?? const <String, dynamic>{};
     await _persistTokensFromPayload(submitData);
+    await _apiClient.tokenStorage.setLastKnownVerified(false);
 
     final submissionJson =
         (submitData['submission'] as Map<dynamic, dynamic>?) ?? submitData;

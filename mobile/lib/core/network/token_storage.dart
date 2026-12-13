@@ -12,6 +12,9 @@ abstract interface class TokenStorage {
 
   Future<bool> isGuestReadOnly();
   Future<void> setGuestReadOnly(bool enabled);
+
+  Future<bool> readLastKnownVerified();
+  Future<void> setLastKnownVerified(bool verified);
 }
 
 /// Hardware/OS-backed credential storage powered by [FlutterSecureStorage].
@@ -22,6 +25,7 @@ class SecureTokenStorage implements TokenStorage {
   static const String _accessTokenKey = 'unibook.auth.access_token';
   static const String _refreshTokenKey = 'unibook.auth.refresh_token';
   static const String _guestReadOnlyKey = 'unibook.auth.guest_read_only';
+  static const String _lastKnownVerifiedKey = 'unibook.auth.last_known_verified';
 
   final FlutterSecureStorage _storage;
 
@@ -48,6 +52,7 @@ class SecureTokenStorage implements TokenStorage {
     await Future.wait([
       _storage.delete(key: _accessTokenKey),
       _storage.delete(key: _refreshTokenKey),
+      _storage.delete(key: _lastKnownVerifiedKey),
     ]);
   }
 
@@ -65,6 +70,21 @@ class SecureTokenStorage implements TokenStorage {
       await _storage.delete(key: _guestReadOnlyKey);
     }
   }
+
+  @override
+  Future<bool> readLastKnownVerified() async {
+    final raw = await _storage.read(key: _lastKnownVerifiedKey);
+    return raw == 'true';
+  }
+
+  @override
+  Future<void> setLastKnownVerified(bool verified) async {
+    if (verified) {
+      await _storage.write(key: _lastKnownVerifiedKey, value: 'true');
+    } else {
+      await _storage.delete(key: _lastKnownVerifiedKey);
+    }
+  }
 }
 
 /// Deterministic in-memory [TokenStorage] for unit tests.
@@ -73,13 +93,16 @@ class InMemoryTokenStorage implements TokenStorage {
     String? initialAccessToken,
     String? initialRefreshToken,
     bool initialGuestReadOnly = false,
+    bool initialLastKnownVerified = false,
   })  : _accessToken = initialAccessToken,
         _refreshToken = initialRefreshToken,
-        _guestReadOnly = initialGuestReadOnly;
+        _guestReadOnly = initialGuestReadOnly,
+        _lastKnownVerified = initialLastKnownVerified;
 
   String? _accessToken;
   String? _refreshToken;
   bool _guestReadOnly;
+  bool _lastKnownVerified;
 
   @override
   Future<String?> readAccessToken() async => _accessToken;
@@ -101,6 +124,7 @@ class InMemoryTokenStorage implements TokenStorage {
   Future<void> clearTokens() async {
     _accessToken = null;
     _refreshToken = null;
+    _lastKnownVerified = false;
   }
 
   @override
@@ -109,5 +133,13 @@ class InMemoryTokenStorage implements TokenStorage {
   @override
   Future<void> setGuestReadOnly(bool enabled) async {
     _guestReadOnly = enabled;
+  }
+
+  @override
+  Future<bool> readLastKnownVerified() async => _lastKnownVerified;
+
+  @override
+  Future<void> setLastKnownVerified(bool verified) async {
+    _lastKnownVerified = verified;
   }
 }

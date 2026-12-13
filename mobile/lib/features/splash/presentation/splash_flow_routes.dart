@@ -516,9 +516,8 @@ class _UniBookHomeShellState extends ConsumerState<UniBookHomeShell> {
     final inboxState = ref.watch(inboxControllerProvider);
     final notificationsState = ref.watch(notificationsControllerProvider);
     final mockEnv = ref.watch(mockEnvProvider);
-    final isVerified = (status?.startupState == SessionStartupState.authenticated ||
-            (status?.isVerifiedStudent ?? false)) &&
-        !mockEnv.simulate403Unverified;
+    final isVerified =
+        (status?.isVerifiedStudent ?? false) && !mockEnv.simulate403Unverified;
     final selectedCampus = discoveryCtrl.campuses.firstWhere(
       (c) => c.id == discoveryState.filter.campusId,
       orElse: () => discoveryCtrl.campuses.first,
@@ -586,12 +585,13 @@ class _UniBookHomeShellState extends ConsumerState<UniBookHomeShell> {
             _handleProtectedTabOrAction('Đăng bán giáo trình');
             return;
           }
+          if (index == 3 && !isVerified) {
+            _handleProtectedTabOrAction('Nhắn tin chốt hẹn');
+            return;
+          }
           setState(() {
             _currentTab = index;
           });
-          if (index == 3) {
-            _handleProtectedTabOrAction('Nhắn tin chốt hẹn');
-          }
         },
         onPostPressed: () {
           _handleProtectedTabOrAction('Đăng bán giáo trình');

@@ -16,7 +16,9 @@ import 'features/profile_storefront/presentation/profile_storefront_flow_routes.
 import 'features/safe_chat/presentation/safe_chat_flow_routes.dart';
 import 'features/safety/presentation/safety_flow_routes.dart';
 import 'features/settings_notifications/presentation/settings_notifications_flow_routes.dart';
+import 'features/splash/domain/session_bootstrap_repository.dart';
 import 'features/splash/presentation/splash_flow_routes.dart';
+import 'features/splash/presentation/splash_providers.dart';
 
 export 'features/splash/presentation/splash_flow_routes.dart' show AppRoutes;
 
@@ -96,11 +98,42 @@ const String devComponentsRoutePath = AppRoutes.devComponents;
 /// Sub-route path for testing [UniBookPageTransitions.hierarchical] push/pop.
 const String devMotionDetailRoutePath = AppRoutes.devMotionDetail;
 
+const List<String> _verifiedOnlyRoutePrefixes = <String>[
+  AppRoutes.listingCreate,
+  AppRoutes.listingSuccess,
+  AppRoutes.myDraftsSold,
+  AppRoutes.myStorefront,
+  '/chats/',
+  '/handover/',
+  '/safety/report-',
+];
+
+const List<String> _authRequiredRoutePrefixes = <String>[
+  ..._verifiedOnlyRoutePrefixes,
+  AppRoutes.favorites,
+  AppRoutes.nextSemesterCourses,
+  AppRoutes.notifications,
+  AppRoutes.appSettings,
+];
+
+bool _matchesPrefix(String location, List<String> prefixes) {
+  for (final prefix in prefixes) {
+    if (location == prefix || location.startsWith(prefix)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /// Builds the central [GoRouter] configuration for UniBook Mobile starting at
 /// [initialLocation] (defaults to [AppRoutes.splash]).
-GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
+GoRouter uniBookRouter({
+  String initialLocation = AppRoutes.splash,
+  GoRouterRedirect? redirect,
+}) {
   return GoRouter(
     initialLocation: initialLocation,
+    redirect: redirect,
     routes: <RouteBase>[
       GoRoute(
         path: AppRoutes.splash,
@@ -473,7 +506,52 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
 /// disposing it cleanly with the Riverpod container.
 final uniBookRouterFamilyProvider =
     Provider.family<GoRouter, String>((ref, initialLocation) {
-  final router = uniBookRouter(initialLocation: initialLocation);
+  final router = uniBookRouter(
+    initialLocation: initialLocation,
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+      final requiresVerified = _matchesPrefix(location, _verifiedOnlyRoutePrefixes);
+      final requiresAuth = _matchesPrefix(location, _authRequiredRoutePrefixes);
+      if (!requiresVerified && !requiresAuth) {
+        return null;
+      }
+
+      final mockEnv = ref.read(mockEnvProvider);
+      if (mockEnv.simulate403Unverified && requiresVerified) {
+        return AppRoutes.authVerify;
+      }
+
+      if (mockEnv.useMockApi) {
+        if (location == initialLocation) {
+          return null;
+        }
+        final status = ref.read(sessionBootstrapControllerProvider).asData?.value;
+        if (status?.startupState == SessionStartupState.guestReadOnly) {
+          return AppRoutes.home;
+        }
+        return null;
+      }
+
+      final status = ref.read(sessionBootstrapControllerProvider).asData?.value;
+      final isAuthenticated =
+          status?.startupState == SessionStartupState.authenticated;
+      final isVerified =
+          (status?.isVerifiedStudent ?? false) && !mockEnv.simulate403Unverified;
+
+      if (requiresAuth && !isAuthenticated) {
+        return status?.startupState == SessionStartupState.guestReadOnly
+            ? AppRoutes.home
+            : AppRoutes.welcome;
+      }
+      if (requiresVerified && !isVerified) {
+        return (status?.isIdCardPending24h ?? false)
+            ? AppRoutes.authIdCardPending
+            : AppRoutes.authVerify;
+      }
+
+      return null;
+    },
+  );
   ref.onDispose(router.dispose);
   return router;
 });

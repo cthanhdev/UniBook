@@ -49,11 +49,14 @@ class RemoteSessionBootstrapRepository implements SessionBootstrapRepository {
         startupState = SessionStartupState.guestReadOnly;
       }
 
+      final isVerified = data['isVerifiedStudent'] as bool? ?? false;
+      await _apiClient.tokenStorage.setLastKnownVerified(isVerified);
+
       return SessionBootstrapStatus(
         startupState: startupState,
         hasCompletedOnboarding:
             (data['hasCompletedOnboarding'] as bool? ?? false) || isGuest,
-        isVerifiedStudent: data['isVerifiedStudent'] as bool? ?? false,
+        isVerifiedStudent: isVerified,
         isIdCardPending24h: data['isIdCardPending24h'] as bool? ?? false,
         notificationPermissionGranted:
             (data['notificationPermissionGranted'] as bool? ?? false) ||
@@ -61,6 +64,7 @@ class RemoteSessionBootstrapRepository implements SessionBootstrapRepository {
         campusName: data['campusName'] as String?,
       );
     } on SessionExpired401Exception {
+      await _apiClient.tokenStorage.setLastKnownVerified(false);
       return SessionBootstrapStatus(
         startupState: isGuest
             ? SessionStartupState.guestReadOnly
@@ -75,6 +79,9 @@ class RemoteSessionBootstrapRepository implements SessionBootstrapRepository {
           error is! ServerApiException) {
         rethrow;
       }
+      final lastKnownVerified = hasToken
+          ? await _apiClient.tokenStorage.readLastKnownVerified()
+          : false;
       return SessionBootstrapStatus(
         startupState: hasToken
             ? SessionStartupState.authenticated
@@ -82,7 +89,7 @@ class RemoteSessionBootstrapRepository implements SessionBootstrapRepository {
                 ? SessionStartupState.guestReadOnly
                 : SessionStartupState.firstLaunch),
         hasCompletedOnboarding: hasToken || isGuest,
-        isVerifiedStudent: hasToken,
+        isVerifiedStudent: lastKnownVerified,
         notificationPermissionGranted: hasNotificationPermission,
       );
     }
