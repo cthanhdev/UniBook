@@ -490,7 +490,7 @@ class ChatThreadController extends Notifier<ChatThreadState> {
 }
 
 /// Family provider driving `SafeChatThreadPage` (`06-02`, `06-08`, `06-13`).
-final chatThreadControllerProvider = NotifierProvider.family<
+final chatThreadControllerProvider = NotifierProvider.autoDispose.family<
     ChatThreadController, ChatThreadState, String>(
   ChatThreadController.new,
 );

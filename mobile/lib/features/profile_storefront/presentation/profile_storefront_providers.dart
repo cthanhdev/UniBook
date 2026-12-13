@@ -647,7 +647,7 @@ class StudentReviewsController extends Notifier<StudentReviewsState> {
 }
 
 /// Family provider for `08-04` Student Reviews.
-final studentReviewsControllerProvider = NotifierProvider.family<
+final studentReviewsControllerProvider = NotifierProvider.autoDispose.family<
     StudentReviewsController, StudentReviewsState, String>(
   StudentReviewsController.new,
 );
