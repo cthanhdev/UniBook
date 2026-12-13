@@ -1076,5 +1076,96 @@ void main() {
         ],
       );
     });
+
+    test('AUD-24 (FE): ListingWizardController reuses Idempotency-Key across timeout retry and rotates on edit',
+        () async {
+      final seenIdempotencyKeys = <String>[];
+      var attempt = 0;
+
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        if (options.path.endsWith('/price-guide')) {
+          return _jsonResponse(<String, Object?>{
+            'courseCode': 'MT1005',
+            'courseName': 'Giải tích 2',
+            'minVnd': 25000,
+            'maxVnd': 60000,
+            'suggestedVnd': 45000,
+            'demandCount': 5,
+          }, 200);
+        }
+        if (options.path == '/api/v1/media/listings/presign') {
+          return _jsonResponse(<Map<String, Object?>>[
+            <String, Object?>{
+              'objectKey': 'listings/u-1/2026-12/cover.webp',
+              'uploadUrl': 'http://minio:9000/unibook/cover.webp',
+            },
+          ], 200);
+        }
+        if (options.path == '/api/v1/listings') {
+          attempt += 1;
+          seenIdempotencyKeys.add(
+            options.headers['Idempotency-Key']?.toString() ?? '',
+          );
+          if (attempt == 1) {
+            throw DioException(
+              requestOptions: options,
+              type: DioExceptionType.receiveTimeout,
+            );
+          }
+          return _jsonResponse(<String, Object?>{
+            'id': 'lst-created-$attempt',
+            'courseCode': 'MT1005',
+            'title': 'Giáo trình Giải tích 2',
+            'autoMatchedStudentsCount': 4,
+            'campusLabel': 'ĐH Bách Khoa • Cơ sở 1',
+          }, 201);
+        }
+        return _jsonResponse(<String, Object?>{}, 404);
+      });
+
+      final uploadDio = Dio();
+      uploadDio.httpClientAdapter = _FakeHttpClientAdapter((options, stream) async {
+        if (stream != null) await stream.drain<void>();
+        return ResponseBody.fromString('', 200);
+      });
+
+      final client = ApiClient(
+        tokenStorage: InMemoryTokenStorage(initialAccessToken: 'jwt-ok'),
+        dio: mainDio,
+        refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        uploadDio: uploadDio,
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(client.tokenStorage),
+          apiClientProvider.overrideWithValue(client),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(mockEnvProvider.notifier).setUseMockApi(false);
+
+      final ctrl = container.read(listingWizardControllerProvider.notifier);
+      // Attempt 1 fails with receiveTimeout -> key must be saved on draft.
+      final ok1 = await ctrl.submitListing();
+      expect(ok1, isFalse);
+      final savedKey = container.read(listingWizardControllerProvider).draft.idempotencyKey;
+      expect(savedKey, isNotNull);
+
+      // Retry without editing -> must reuse exact same Idempotency-Key.
+      final ok2 = await ctrl.submitListing();
+      expect(ok2, isTrue);
+      expect(seenIdempotencyKeys.length, 2);
+      expect(seenIdempotencyKeys[0], isNotEmpty);
+      expect(seenIdempotencyKeys[1], seenIdempotencyKeys[0]);
+
+      // Edit title -> next publish must rotate Idempotency-Key.
+      ctrl.setTitle('Giáo trình Giải tích 2 (Bản mới 2026)');
+      final ok3 = await ctrl.submitListing();
+      expect(ok3, isTrue);
+      expect(seenIdempotencyKeys.length, 3);
+      expect(seenIdempotencyKeys[2], isNot(seenIdempotencyKeys[1]));
+    });
   });
 }

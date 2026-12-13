@@ -118,6 +118,7 @@ class ListingWizardDraft {
     this.photos = const <PickedListingPhoto>[],
     this.updatedAt,
     this.isOfflineFallback = false,
+    this.idempotencyKey,
   });
 
   /// Stable local draft identifier.
@@ -165,6 +166,9 @@ class ListingWizardDraft {
   /// True if preserved after `15s` timeout or offline (`05-06`).
   final bool isOfflineFallback;
 
+  /// Stable idempotency key preserved across timeout/offline retries (`AUD-24`).
+  final String? idempotencyKey;
+
   /// Returns an updated copy preserving omitted fields.
   ListingWizardDraft copyWith({
     String? draftId,
@@ -182,6 +186,7 @@ class ListingWizardDraft {
     List<PickedListingPhoto>? photos,
     Object? updatedAt = _unset,
     bool? isOfflineFallback,
+    Object? idempotencyKey = _unset,
   }) {
     return ListingWizardDraft(
       draftId: draftId ?? this.draftId,
@@ -199,6 +204,9 @@ class ListingWizardDraft {
       photos: photos ?? this.photos,
       updatedAt: updatedAt == _unset ? this.updatedAt : updatedAt as DateTime?,
       isOfflineFallback: isOfflineFallback ?? this.isOfflineFallback,
+      idempotencyKey: idempotencyKey == _unset
+          ? this.idempotencyKey
+          : idempotencyKey as String?,
     );
   }
 }

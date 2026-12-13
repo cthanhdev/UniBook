@@ -523,6 +523,24 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     );
   }
 
+  String _listingPayloadFingerprint(ListingWizardDraft draft) {
+    final normalized = <String>[
+      draft.mode.name,
+      draft.courseCode.trim().toUpperCase(),
+      draft.title.trim(),
+      '${draft.priceVnd ?? 0}',
+      draft.swapTargetCourse.trim(),
+      '${draft.swapDeltaVnd}',
+      '${draft.conditionPercent}',
+      draft.conditionNote.trim(),
+      draft.highlightTags.join(','),
+      draft.freebieDescription.trim(),
+      draft.campusSpotIds.join(','),
+      draft.photos.map((p) => '${p.id}:${p.isCover}').join(','),
+    ].join('|');
+    return normalized.hashCode.toUnsigned(32).toRadixString(16);
+  }
+
   /// Uploads WebP photos (`M-LIST-02` `05-05`) and publishes listing (`M-LIST-03` `05-03`),
   /// preserving draft & routing to `05-06` on timeout/offline (`RB-07`).
   Future<bool> submitListing() async {
@@ -531,7 +549,20 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     final qa = ref.read(listingWizardQaFlagsProvider);
     final repo = ref.read(listingWizardRepositoryProvider);
 
+    final fingerprint = _listingPayloadFingerprint(state.draft);
+    final existingKey = state.draft.idempotencyKey;
+    final activeIdempotencyKey = (existingKey != null &&
+            existingKey.endsWith('-$fingerprint'))
+        ? existingKey
+        : 'pub-${DateTime.now().microsecondsSinceEpoch}-$fingerprint';
+
+    var activeDraft = state.draft;
+    if (existingKey != activeIdempotencyKey) {
+      activeDraft = activeDraft.copyWith(idempotencyKey: activeIdempotencyKey);
+    }
+
     state = state.copyWith(
+      draft: activeDraft,
       isUploading: true,
       isOfflineOrTimeoutFallback: false,
       fallbackBannerMessage: null,
@@ -558,7 +589,10 @@ class ListingWizardController extends Notifier<ListingWizardState> {
         }
         if (_uploadCancelled || !ref.mounted) return;
 
-        final result = await repo.publishListing(state.draft);
+        final result = await repo.publishListing(
+          state.draft,
+          idempotencyKey: activeIdempotencyKey,
+        );
         if (!ref.mounted) return;
         state = state.copyWith(
           isUploading: false,
