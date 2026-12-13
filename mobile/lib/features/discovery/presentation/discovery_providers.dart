@@ -207,6 +207,14 @@ class SharedFavoriteIdsNotifier extends Notifier<Set<String>> {
     }
     state = Set<String>.unmodifiable(next);
   }
+
+  /// Replaces the shared favorite set only when membership changed (`AUD-26`).
+  void replaceAllIfChanged(Set<String> updated) {
+    if (state.length == updated.length && state.containsAll(updated)) {
+      return;
+    }
+    state = Set<String>.unmodifiable(updated);
+  }
 }
 
 /// Canonical shared favorite IDs provider across Cluster 4 & Cluster 5.
@@ -257,7 +265,8 @@ class DiscoveryController extends Notifier<DiscoveryState> {
     final qaFlags = ref.read(discoveryQaFlagsProvider);
     final sharedFavs = ref.read(sharedFavoriteIdsProvider);
     ref.listen<Set<String>>(sharedFavoriteIdsProvider, (_, next) {
-      if (state.favoriteIds != next) {
+      if (state.favoriteIds.length != next.length ||
+          !state.favoriteIds.containsAll(next)) {
         syncExternalFavoritesSet(next);
       }
     });
@@ -342,20 +351,25 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         simulatePartialBannerError: state.simulatePartialBannerError,
       );
       if (!ref.mounted) return;
-      final favSet = result.items
-          .where((item) => item.isFavorite)
-          .map((item) => item.id)
-          .toSet();
+      final mergedFavs = Set<String>.from(state.favoriteIds);
+      for (final item in result.items) {
+        if (item.isFavorite) {
+          mergedFavs.add(item.id);
+        } else {
+          mergedFavs.remove(item.id);
+        }
+      }
       state = state.copyWith(
         isLoading: false,
         isOffline: false,
         offlineMessage: null,
         feedResult: result,
         previewCount: result.items.length,
-        favoriteIds: favSet.isEmpty && result.items.isEmpty
-            ? state.favoriteIds
-            : favSet,
+        favoriteIds: mergedFavs,
       );
+      ref
+          .read(sharedFavoriteIdsProvider.notifier)
+          .replaceAllIfChanged(mergedFavs);
     } on OfflineException catch (e) {
       if (!ref.mounted) return;
       final cached = repo.loadOfflineSnapshot();
