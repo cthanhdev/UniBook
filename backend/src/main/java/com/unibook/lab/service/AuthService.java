@@ -324,6 +324,19 @@ public class AuthService {
                 .toList();
     }
 
+    public Map<String, Boolean> logout(UUID userId, UUID sessionId) {
+        if (sessionId == null) {
+            return Map.of("loggedOut", true);
+        }
+        userSessionRepository.findByIdAndUserId(sessionId, userId).ifPresent(session -> {
+            if (session.getRevokedAt() == null) {
+                session.setRevokedAt(Instant.now());
+                userSessionRepository.save(session);
+            }
+        });
+        return Map.of("loggedOut", true);
+    }
+
     public Map<String, Boolean> revokeSession(UUID userId, UUID sessionId) {
         UserSession session = userSessionRepository.findByIdAndUserId(sessionId, userId)
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy phiên đăng nhập.", sessionId.toString()));

@@ -80,6 +80,14 @@ public class AuthController {
         return authService.refresh(request);
     }
 
+    @PostMapping("/auth/logout")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Revoke the current authenticated device session (AUD-07)")
+    public Map<String, Boolean> logout(@AuthenticationPrincipal AuthenticatedUser principal) {
+        AuthenticatedUser authenticated = requirePrincipal(principal);
+        return authService.logout(authenticated.userId(), authenticated.sessionId());
+    }
+
     @GetMapping("/auth/me")
     @Operation(summary = "Bootstrap session startup state (M-APP-01, optional JWT)")
     public SessionBootstrapDto getBootstrapMe(@AuthenticationPrincipal AuthenticatedUser principal) {
