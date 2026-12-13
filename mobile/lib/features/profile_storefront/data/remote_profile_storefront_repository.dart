@@ -1,6 +1,7 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/mock_exceptions.dart';
 import '../../discovery/domain/discovery_repository.dart';
+import '../../listing_wizard/data/remote_listing_wizard_repository.dart';
 import '../../listing_wizard/domain/listing_wizard_repository.dart';
 import '../domain/profile_storefront_repository.dart';
 import 'mock_profile_storefront_repository.dart';
@@ -59,26 +60,26 @@ class RemoteProfileStorefrontRepository implements ProfileStorefrontRepository {
     required List<PickedListingPhoto> photos,
     required List<String> highlightTags,
   }) async {
+    final resolvedPhotos =
+        await RemoteListingWizardRepository.presignAndUploadPendingPhotos(
+      _apiClient,
+      photos,
+    );
+
     final payload = <String, dynamic>{
       'priceVnd': priceVnd,
       'highlightTags': highlightTags,
+      if (resolvedPhotos.isNotEmpty)
+        'images': resolvedPhotos
+            .map(
+              (p) => <String, dynamic>{
+                'objectKey': p.uploadedObjectKey,
+                'label': p.label,
+                'isCover': p.isCover,
+              },
+            )
+            .toList(growable: false),
     };
-
-    final hasCompleteObjectKeys = photos.isNotEmpty &&
-        photos.every(
-          (p) => p.uploadedObjectKey != null && p.uploadedObjectKey!.isNotEmpty,
-        );
-    if (hasCompleteObjectKeys) {
-      payload['images'] = photos
-          .map(
-            (p) => <String, dynamic>{
-              'objectKey': p.uploadedObjectKey,
-              'label': p.label,
-              'isCover': p.isCover,
-            },
-          )
-          .toList(growable: false);
-    }
 
     final patchResponse = await _apiClient.patch<Map<String, dynamic>>(
       '/api/v1/listings/$listingId',

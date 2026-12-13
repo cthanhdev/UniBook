@@ -736,5 +736,125 @@ void main() {
       expect(reauthPayload?['otpCode'], '123456');
       expect(await tokenStorage.readAccessToken(), 'new-access');
     });
+
+    test('AUD-05 (FE): updateStorefrontListing presigns/uploads new photos and sends images',
+        () async {
+      List<dynamic>? presignRequestedFiles;
+      Map<String, dynamic>? patchPayload;
+      var uploadPutCount = 0;
+
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        if (options.method == 'POST' &&
+            options.path == '/api/v1/media/listings/presign') {
+          presignRequestedFiles =
+              (options.data as Map<String, dynamic>)['files'] as List<dynamic>?;
+          return _jsonResponse(<Map<String, Object?>>[
+            <String, Object?>{
+              'objectKey': 'listings/u-1/2026-12/new-photo.webp',
+              'uploadUrl': 'http://minio:9000/unibook/new-photo.webp',
+              'publicUrl': 'http://localhost:9000/unibook/listings/u-1/2026-12/new-photo.webp',
+            },
+          ], 200);
+        }
+        if (options.method == 'PATCH' &&
+            options.path == '/api/v1/listings/lst-edit-1') {
+          patchPayload = Map<String, dynamic>.from(options.data as Map);
+          return _jsonResponse(<String, Object?>{
+            'id': 'lst-edit-1',
+            'courseCode': 'CO2003',
+            'title': 'DSA',
+            'paletteName': 'blue',
+            'mode': 'SELL',
+            'priceVnd': 60000,
+            'conditionPercent': 90,
+          }, 200);
+        }
+        if (options.method == 'GET' && options.path == '/api/v1/me/listings') {
+          return _jsonResponse(<Map<String, Object?>>[
+            <String, Object?>{
+              'id': 'lst-edit-1',
+              'courseCode': 'CO2003',
+              'title': 'DSA',
+              'paletteName': 'blue',
+              'mode': 'SELL',
+              'priceVnd': 60000,
+              'conditionPercent': 90,
+              'tab': 'ACTIVE',
+              'photos': <Map<String, Object?>>[
+                <String, Object?>{
+                  'id': 'ph-old',
+                  'label': 'Bìa trước',
+                  'objectKey': 'listings/u-1/2026-12/old-cover.webp',
+                  'isCover': true,
+                },
+                <String, Object?>{
+                  'id': 'ph-new',
+                  'label': 'Trang highlight mới',
+                  'objectKey': 'listings/u-1/2026-12/new-photo.webp',
+                  'isCover': false,
+                },
+              ],
+              'highlightTags': <String>['Chương 2'],
+            },
+          ], 200);
+        }
+        return _jsonResponse(<String, Object?>{}, 404);
+      });
+
+      final uploadDio = Dio();
+      uploadDio.httpClientAdapter = _FakeHttpClientAdapter((options, stream) async {
+        uploadPutCount += 1;
+        if (stream != null) {
+          await stream.drain<void>();
+        }
+        return ResponseBody.fromString('', 200);
+      });
+
+      final repo = RemoteProfileStorefrontRepository(
+        ApiClient(
+          tokenStorage: InMemoryTokenStorage(initialAccessToken: 'jwt-ok'),
+          dio: mainDio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+          uploadDio: uploadDio,
+        ),
+        draftStore: InMemoryListingDraftStore(),
+      );
+
+      final updated = await repo.updateStorefrontListing(
+        listingId: 'lst-edit-1',
+        priceVnd: 60000,
+        photos: const <PickedListingPhoto>[
+          PickedListingPhoto(
+            id: 'ph-old',
+            label: 'Bìa trước',
+            isCover: true,
+            sizeKb: 200,
+            uploadedObjectKey: 'listings/u-1/2026-12/old-cover.webp',
+          ),
+          PickedListingPhoto(
+            id: 'ph-new',
+            label: 'Trang highlight mới',
+            isCover: false,
+            sizeKb: 180,
+          ),
+        ],
+        highlightTags: const <String>['Chương 2'],
+      );
+
+      expect(presignRequestedFiles?.length, 1);
+      expect(uploadPutCount, 1);
+      final imagesPayload = patchPayload?['images'] as List<dynamic>?;
+      expect(imagesPayload?.length, 2);
+      expect(
+        (imagesPayload?[0] as Map)['objectKey'],
+        'listings/u-1/2026-12/old-cover.webp',
+      );
+      expect(
+        (imagesPayload?[1] as Map)['objectKey'],
+        'listings/u-1/2026-12/new-photo.webp',
+      );
+      expect(updated.photos.length, 2);
+    });
   });
 }
