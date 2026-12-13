@@ -263,6 +263,7 @@ class _CourseGroupCard extends StatelessWidget {
                       UniBookBookCover(
                         courseCode: item.courseCode,
                         shortTitle: item.coverShortTitle,
+                        imageUrl: item.coverImageUrl,
                         paletteName: item.paletteName,
                         size: UniBookBookCoverSize.list,
                       ),

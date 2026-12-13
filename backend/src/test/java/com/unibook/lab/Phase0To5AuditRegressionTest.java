@@ -303,6 +303,12 @@ class Phase0To5AuditRegressionTest {
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
 
+        mockMvc.perform(post("/api/v1/auth/otp/request")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("plain text"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.code").value("UNSUPPORTED_MEDIA_TYPE"));
+
         CorsConfiguration corsConfig = corsConfigurationSource.getCorsConfiguration(
                 new org.springframework.mock.web.MockHttpServletRequest("OPTIONS", "/api/v1/universities")
         );

@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/core.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/presentation/auth_providers.dart';
-import '../../splash/domain/session_bootstrap_repository.dart';
 import '../../splash/presentation/splash_flow_routes.dart';
 import '../../splash/presentation/splash_providers.dart';
 import '../domain/discovery_repository.dart';
@@ -158,9 +157,8 @@ class HomeExploreHost extends ConsumerWidget {
 
     final isPendingIdCard = (status?.isIdCardPending24h ?? false) ||
         authState.idCardSubmission?.status == IdCardReviewStatus.pending24h;
-    final isVerified = (status?.startupState == SessionStartupState.authenticated ||
-            (status?.isVerifiedStudent ?? false)) &&
-        !mockEnv.simulate403Unverified;
+    final isVerified =
+        (status?.isVerifiedStudent ?? false) && !mockEnv.simulate403Unverified;
 
     Future<void> openSearchSheet() async {
       final applied = await SearchFilterSheet.show(
@@ -236,6 +234,8 @@ class HomeExploreHost extends ConsumerWidget {
       isIdCardPending24h: isPendingIdCard,
       initialScrollOffset: state.scrollOffset,
       bottomReserve: bottomReserve,
+      isLoadingMore: state.isLoadingMore,
+      onLoadMore: controller.loadMoreExploreFeed,
       onScrollOffsetChanged: controller.saveScrollOffset,
       onOpenSearchFilter: openSearchSheet,
       onQuickModeSelected: (mode) => controller.applyFilter(

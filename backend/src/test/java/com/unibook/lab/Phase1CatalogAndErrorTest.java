@@ -43,8 +43,8 @@ class Phase1CatalogAndErrorTest {
         dataSeeder.run(new DefaultApplicationArguments());
 
         assertThat(universityRepository.count()).isEqualTo(4);
-        assertThat(campusRepository.count()).isEqualTo(3);
-        assertThat(courseRepository.count()).isEqualTo(7);
+        assertThat(campusRepository.count()).isEqualTo(7);
+        assertThat(courseRepository.count()).isEqualTo(16);
     }
 
     @Test
@@ -64,7 +64,7 @@ class Phase1CatalogAndErrorTest {
                 .andExpect(jsonPath("$[0].id").value("hcmus"))
                 .andExpect(jsonPath("$[1].id").value("hcmut"));
 
-        mockMvc.perform(get("/api/v1/campuses"))
+        mockMvc.perform(get("/api/v1/campuses").param("universityId", "hcmut"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(4)))
                 .andExpect(jsonPath("$[0].id").value("all"))
@@ -73,9 +73,18 @@ class Phase1CatalogAndErrorTest {
                 .andExpect(jsonPath("$[3].id").value("new_campus"))
                 .andExpect(jsonPath("$[3].isNewLaunchEmpty").value(true));
 
+        mockMvc.perform(get("/api/v1/campuses").param("universityId", "hcmus"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$[1].id").value("hcmus_cs1"));
+
         mockMvc.perform(get("/api/v1/universities/hcmut/courses"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(7)));
+
+        mockMvc.perform(get("/api/v1/universities/uit/courses"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(3)));
 
         mockMvc.perform(get("/api/v1/universities/unknown-id/courses"))
                 .andExpect(status().isNotFound())

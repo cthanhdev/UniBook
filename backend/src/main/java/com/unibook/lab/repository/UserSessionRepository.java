@@ -22,6 +22,14 @@ public interface UserSessionRepository extends JpaRepository<UserSession, UUID> 
 
     boolean existsByIdAndUserIdAndRevokedAtIsNullAndExpiresAtAfter(UUID id, UUID userId, Instant now);
 
+    @Query("select u.verified from UserSession s join s.user u "
+            + "where s.id = :id and u.id = :userId and s.revokedAt is null and s.expiresAt > :now")
+    Optional<Boolean> findVerifiedFlagIfActiveSession(
+            @Param("id") UUID id,
+            @Param("userId") UUID userId,
+            @Param("now") Instant now
+    );
+
     Optional<UserSession> findByIdAndUserId(UUID id, UUID userId);
 
     List<UserSession> findAllByUserIdAndRevokedAtIsNullAndExpiresAtAfterOrderByLastActiveAtDesc(

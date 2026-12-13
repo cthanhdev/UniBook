@@ -408,6 +408,9 @@ abstract class LocalProfileCache {
 
   /// Saves latest [summary] locally for offline viewing.
   void saveProfile(StudentProfileSummary summary);
+
+  /// Clears cached profile (e.g., on sign-out).
+  void clear();
 }
 
 /// Boundary for Cluster 7 Profile, Storefront, 30d Trash & Public Reviews.

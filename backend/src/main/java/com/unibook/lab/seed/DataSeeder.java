@@ -81,38 +81,81 @@ public class DataSeeder implements ApplicationRunner {
     }
 
     private University seedUniversities() {
-        if (universityRepository.count() == 0) {
-            universityRepository.saveAll(List.of(
-                    new University("hcmut", "ĐH Bách Khoa - ĐHQG TP.HCM", "HCMUT", "hcmut.edu.vn", true),
-                    new University("hcmus", "ĐH Khoa học Tự nhiên - ĐHQG TP.HCM", "HCMUS", "hcmus.edu.vn", true),
-                    new University("uit", "ĐH Công nghệ Thông tin - ĐHQG TP.HCM", "UIT", "uit.edu.vn", true),
-                    new University("hust", "ĐH Bách khoa Hà Nội", "HUST", "sis.hust.edu.vn", true)));
-            log.info("Seeded 4 universities");
+        List<University> universities = List.of(
+                new University("hcmut", "ĐH Bách Khoa - ĐHQG TP.HCM", "HCMUT", "hcmut.edu.vn", true),
+                new University("hcmus", "ĐH Khoa học Tự nhiên - ĐHQG TP.HCM", "HCMUS", "hcmus.edu.vn", true),
+                new University("uit", "ĐH Công nghệ Thông tin - ĐHQG TP.HCM", "UIT", "uit.edu.vn", true),
+                new University("hust", "ĐH Bách khoa Hà Nội", "HUST", "sis.hust.edu.vn", true)
+        );
+        int inserted = 0;
+        for (University university : universities) {
+            if (!universityRepository.existsById(university.getId())) {
+                universityRepository.save(university);
+                inserted++;
+            }
+        }
+        if (inserted > 0) {
+            log.info("Seeded {} universities", inserted);
         }
         return universityRepository.findById("hcmut").orElseThrow();
     }
 
     private void seedCampuses(University hcmut) {
-        if (campusRepository.count() == 0) {
-            campusRepository.saveAll(List.of(
-                    new Campus("cs1", hcmut, "Cơ sở 1", "Cơ sở 1 — Lý Thường Kiệt", false),
-                    new Campus("cs2", hcmut, "Cơ sở 2", "Cơ sở 2 — Dĩ An", false),
-                    new Campus("new_campus", hcmut, "Cơ sở mới", "Cơ sở Mới (0 sách)", true)));
-            log.info("Seeded 3 campuses");
+        University hcmus = universityRepository.findById("hcmus").orElseThrow();
+        University uit = universityRepository.findById("uit").orElseThrow();
+        University hust = universityRepository.findById("hust").orElseThrow();
+        List<Campus> campuses = List.of(
+                new Campus("cs1", hcmut, "Cơ sở 1", "Cơ sở 1 — Lý Thường Kiệt", false),
+                new Campus("cs2", hcmut, "Cơ sở 2", "Cơ sở 2 — Dĩ An", false),
+                new Campus("new_campus", hcmut, "Cơ sở mới", "Cơ sở Mới (0 sách)", true),
+                new Campus("hcmus_cs1", hcmus, "Cơ sở 1", "Cơ sở 1 — Nguyễn Văn Cừ", false),
+                new Campus("hcmus_cs2", hcmus, "Cơ sở 2", "Cơ sở 2 — Linh Trung", false),
+                new Campus("uit_cs1", uit, "Khu phố 6", "Khu phố 6 — Linh Trung, Thủ Đức", false),
+                new Campus("hust_cs1", hust, "Giải Phóng", "Cơ sở Giải Phóng — Hai Bà Trưng", false)
+        );
+        int inserted = 0;
+        for (Campus campus : campuses) {
+            if (!campusRepository.existsById(campus.getId())) {
+                campusRepository.save(campus);
+                inserted++;
+            }
+        }
+        if (inserted > 0) {
+            log.info("Seeded {} campuses", inserted);
         }
     }
 
     private void seedCourses(University hcmut) {
-        if (courseRepository.count() == 0) {
-            courseRepository.saveAll(List.of(
-                    new Course("CO2003", hcmut, "Cấu trúc dữ liệu & Giải thuật", 4, SEMESTER_2, 40000, 75000, 50000),
-                    new Course("MT2013", hcmut, "Xác suất & Thống kê", 3, SEMESTER_2, 30000, 60000, 42000),
-                    new Course("MT1005", hcmut, "Giải tích 2", 4, SEMESTER_2, 35000, 65000, 45000),
-                    new Course("CO2007", hcmut, "Kiến trúc Máy tính", 4, SEMESTER_2, 40000, 80000, 55000),
-                    new Course("MI1111", hcmut, "Xác suất Thống kê (Đại cương)", 3, SEMESTER_2, 30000, 55000, 40000),
-                    new Course("PH1003", hcmut, "Vật lý Đại cương 1", 4, SEMESTER_2, 30000, 60000, 42000),
-                    new Course("CO3005", hcmut, "Nguyên lý Ngôn ngữ Lập trình", 4, SEMESTER_2, 45000, 85000, 60000)));
-            log.info("Seeded 7 courses");
+        University hcmus = universityRepository.findById("hcmus").orElseThrow();
+        University uit = universityRepository.findById("uit").orElseThrow();
+        University hust = universityRepository.findById("hust").orElseThrow();
+        List<Course> courses = List.of(
+                new Course("CO2003", hcmut, "Cấu trúc dữ liệu & Giải thuật", 4, SEMESTER_2, 40000, 75000, 50000),
+                new Course("MT2013", hcmut, "Xác suất & Thống kê", 3, SEMESTER_2, 30000, 60000, 42000),
+                new Course("MT1005", hcmut, "Giải tích 2", 4, SEMESTER_2, 35000, 65000, 45000),
+                new Course("CO2007", hcmut, "Kiến trúc Máy tính", 4, SEMESTER_2, 40000, 80000, 55000),
+                new Course("MI1111", hcmut, "Xác suất Thống kê (Đại cương)", 3, SEMESTER_2, 30000, 55000, 40000),
+                new Course("PH1003", hcmut, "Vật lý Đại cương 1", 4, SEMESTER_2, 30000, 60000, 42000),
+                new Course("CO3005", hcmut, "Nguyên lý Ngôn ngữ Lập trình", 4, SEMESTER_2, 45000, 85000, 60000),
+                new Course("CSC10001", hcmus, "Nhập môn Lập trình", 4, SEMESTER_2, 35000, 70000, 48000),
+                new Course("CSC10004", hcmus, "Cấu trúc dữ liệu & Giải thuật", 4, SEMESTER_2, 40000, 75000, 52000),
+                new Course("MTH00003", hcmus, "Vi tích phân 1B", 3, SEMESTER_2, 30000, 60000, 42000),
+                new Course("IT001", uit, "Nhập môn Lập trình", 4, SEMESTER_2, 35000, 70000, 48000),
+                new Course("IT003", uit, "Cấu trúc dữ liệu & Giải thuật", 4, SEMESTER_2, 40000, 75000, 52000),
+                new Course("MA006", uit, "Giải tích", 4, SEMESTER_2, 32000, 62000, 45000),
+                new Course("IT1110", hust, "Tin học đại cương", 4, SEMESTER_2, 35000, 68000, 46000),
+                new Course("IT3011", hust, "Cấu trúc dữ liệu & Thuật toán", 4, SEMESTER_2, 40000, 78000, 54000),
+                new Course("MI1114", hust, "Giải tích I", 4, SEMESTER_2, 32000, 62000, 44000)
+        );
+        int inserted = 0;
+        for (Course course : courses) {
+            if (!courseRepository.existsById(course.getCode())) {
+                courseRepository.save(course);
+                inserted++;
+            }
+        }
+        if (inserted > 0) {
+            log.info("Seeded {} courses", inserted);
         }
     }
 
@@ -127,7 +170,7 @@ public class DataSeeder implements ApplicationRunner {
                 hcmut, cs1, "quochuy@hcmut.edu.vn", "2110889", "Trần Quốc Huy", "K21", true, true, true, 4.9, 18, 22
         );
         seedUserIfMissing(
-                hcmut, cs2, "baongoc@hcmut.edu.vn", "2310114", "Lê Bảo Ngọc", "K23", false, true, false, 5.0, 0, 0
+                hcmut, cs2, "baongoc@hcmut.edu.vn", "2310114", "Lê Bảo Ngọc", "K23", false, true, false, 0.0, 0, 0
         );
 
         for (String courseCode : List.of("CO2003", "MT2013", "MT1005")) {

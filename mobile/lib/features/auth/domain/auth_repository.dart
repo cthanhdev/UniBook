@@ -1,10 +1,14 @@
-/// Flow mode shared by `02-02` (new verification) and `02-08` (returning sign-in).
+/// Flow mode shared by `02-02` (new verification), `02-08` (returning sign-in),
+/// and `02-12` (in-place 401 re-authentication).
 enum AuthFormMode {
   /// New student identity verification via `.edu.vn` + MSSV (`02-02`).
   register,
 
   /// Returning student sign-in via `.edu.vn` + MSSV (`02-08`).
   signIn,
+
+  /// In-place `401` session re-authentication (`02-12`).
+  reauth,
 }
 
 /// University entry supported by UniBook Campus Exchange (`M-AUTH-01`).

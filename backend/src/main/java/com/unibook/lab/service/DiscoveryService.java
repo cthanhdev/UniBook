@@ -9,6 +9,7 @@ import com.unibook.lab.entity.Campus;
 import com.unibook.lab.entity.Course;
 import com.unibook.lab.entity.CourseAlert;
 import com.unibook.lab.entity.Listing;
+import com.unibook.lab.entity.ListingImage;
 import com.unibook.lab.entity.ListingMode;
 import com.unibook.lab.entity.ListingStatus;
 import com.unibook.lab.entity.User;
@@ -17,6 +18,7 @@ import com.unibook.lab.repository.CampusRepository;
 import com.unibook.lab.repository.CourseAlertRepository;
 import com.unibook.lab.repository.CourseRepository;
 import com.unibook.lab.repository.FavoriteRepository;
+import com.unibook.lab.repository.ListingImageRepository;
 import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.ListingSpecifications;
 import com.unibook.lab.repository.UserNextSemesterCourseRepository;
@@ -54,6 +56,7 @@ public class DiscoveryService {
     private static final List<String> DEFAULT_PREVIEW_COURSES = List.of("CO2003", "MT2013", "MT1005");
 
     private final ListingRepository listingRepository;
+    private final ListingImageRepository listingImageRepository;
     private final CampusRepository campusRepository;
     private final CourseRepository courseRepository;
     private final CourseAlertRepository courseAlertRepository;
@@ -64,6 +67,7 @@ public class DiscoveryService {
 
     public DiscoveryService(
             ListingRepository listingRepository,
+            ListingImageRepository listingImageRepository,
             CampusRepository campusRepository,
             CourseRepository courseRepository,
             CourseAlertRepository courseAlertRepository,
@@ -73,6 +77,7 @@ public class DiscoveryService {
             PlatformTransactionManager transactionManager
     ) {
         this.listingRepository = listingRepository;
+        this.listingImageRepository = listingImageRepository;
         this.campusRepository = campusRepository;
         this.courseRepository = courseRepository;
         this.courseAlertRepository = courseAlertRepository;
@@ -90,9 +95,11 @@ public class DiscoveryService {
             int page,
             int size
     ) {
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(50, Math.max(1, size));
         String normalizedCampus = normalizeCampusId(campusId);
         if (isNewLaunchCampus(normalizedCampus)) {
-            return new DiscoveryFeedResponseDto(List.of(), 0, 0, true, false);
+            return new DiscoveryFeedResponseDto(List.of(), 0, 0, true, false, safePage, safeSize, 0, 0, false);
         }
 
         String chip = quickChip == null ? "" : quickChip.trim().toLowerCase(Locale.ROOT);
@@ -146,9 +153,11 @@ public class DiscoveryService {
             int size
     ) {
         validateMode(mode);
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(50, Math.max(1, size));
         String normalizedCampus = normalizeCampusId(campusId);
         if (isNewLaunchCampus(normalizedCampus)) {
-            return new DiscoveryFeedResponseDto(List.of(), 0, 0, true, false);
+            return new DiscoveryFeedResponseDto(List.of(), 0, 0, true, false, safePage, safeSize, 0, 0, false);
         }
         return queryFeed(principal, query, mode, minCondition85, hasFreebie, lowHighlight, normalizedCampus, courseCode, page, size);
     }
@@ -211,11 +220,14 @@ public class DiscoveryService {
         }
 
         Set<UUID> favoriteIds = resolveFavoriteIds(principal);
+        List<Listing> matchingListings = new ArrayList<>();
+        grouped.values().forEach(matchingListings::addAll);
+        Map<UUID, String> coverImageUrls = resolveCoverImageUrls(matchingListings);
         List<NextSemesterCourseGroupDto> result = new ArrayList<>();
         for (Map.Entry<String, List<Listing>> entry : grouped.entrySet()) {
             String code = entry.getKey();
             List<ListingSummaryDto> summaries = entry.getValue().stream()
-                    .map(l -> toSummaryDto(l, favoriteIds))
+                    .map(l -> toSummaryDto(l, favoriteIds, coverImageUrls))
                     .toList();
             result.add(new NextSemesterCourseGroupDto(
                     code,
@@ -252,6 +264,10 @@ public class DiscoveryService {
     }
 
     public ListingSummaryDto toSummaryDto(Listing listing, Set<UUID> favoriteIds) {
+        return toSummaryDto(listing, favoriteIds, Map.of());
+    }
+
+    public ListingSummaryDto toSummaryDto(Listing listing, Set<UUID> favoriteIds, Map<UUID, String> coverImageUrls) {
         User seller = listing.getSeller();
         String exchangeLabel = listing.getMode() == ListingMode.SWAP ? "Nhận trao đổi" : null;
         return new ListingSummaryDto(
@@ -273,8 +289,29 @@ public class DiscoveryService {
                 seller.getRatingAvg(),
                 seller.getCohort().endsWith("1"),
                 listing.getCampus().getId(),
-                favoriteIds.contains(listing.getId())
+                favoriteIds.contains(listing.getId()),
+                coverImageUrls.get(listing.getId())
         );
+    }
+
+    private Map<UUID, String> resolveCoverImageUrls(List<Listing> listings) {
+        if (listings.isEmpty()) {
+            return Map.of();
+        }
+        List<UUID> ids = listings.stream().map(Listing::getId).distinct().toList();
+        Map<UUID, String> coverMap = new LinkedHashMap<>();
+        for (ListingImage img : listingImageRepository.findAllByListingIdInOrderBySortOrderAsc(ids)) {
+            if (img.getPublicUrl() == null || img.getPublicUrl().isBlank()) {
+                continue;
+            }
+            UUID listingId = img.getListing().getId();
+            if (img.isCover()) {
+                coverMap.put(listingId, img.getPublicUrl());
+            } else {
+                coverMap.putIfAbsent(listingId, img.getPublicUrl());
+            }
+        }
+        return coverMap;
     }
 
     private DiscoveryFeedResponseDto queryFeed(
@@ -300,8 +337,9 @@ public class DiscoveryService {
         );
 
         Set<UUID> favoriteIds = resolveFavoriteIds(principal);
+        Map<UUID, String> coverImageUrls = resolveCoverImageUrls(resultPage.getContent());
         List<ListingSummaryDto> items = resultPage.getContent().stream()
-                .map(l -> toSummaryDto(l, favoriteIds))
+                .map(l -> toSummaryDto(l, favoriteIds, coverImageUrls))
                 .toList();
 
         int totalCampusBooks = "all".equals(normalizedCampus)
@@ -325,7 +363,18 @@ public class DiscoveryService {
             );
         }
 
-        return new DiscoveryFeedResponseDto(items, totalCampusBooks, nextSemesterMatchCount, false, false);
+        return new DiscoveryFeedResponseDto(
+                items,
+                totalCampusBooks,
+                nextSemesterMatchCount,
+                false,
+                false,
+                safePage,
+                safeSize,
+                resultPage.getTotalElements(),
+                resultPage.getTotalPages(),
+                resultPage.hasNext()
+        );
     }
 
     private Set<UUID> resolveFavoriteIds(AuthenticatedUser principal) {

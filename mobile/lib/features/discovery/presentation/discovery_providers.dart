@@ -19,6 +19,7 @@ class DiscoveryState {
     this.filter = const DiscoveryFilter(),
     this.scrollOffset = 0.0,
     this.isLoading = true,
+    this.isLoadingMore = false,
     this.isOffline = false,
     this.offlineMessage,
     this.feedResult = const DiscoveryFeedResult(
@@ -30,11 +31,7 @@ class DiscoveryState {
     this.isPreviewLoading = false,
     this.courseGroups = const <NextSemesterCourseGroup>[],
     this.settings = const NextSemesterSettings(),
-    this.favoriteIds = const <String>{
-      'bk-co2003-01',
-      'bk-co2007-03',
-      'bk-ph1003-06',
-    },
+    this.favoriteIds = const <String>{},
     this.subscribedAlerts = const <String>{},
     this.simulateNewCampusEmpty = false,
     this.simulatePartialBannerError = false,
@@ -50,6 +47,9 @@ class DiscoveryState {
 
   /// Shows `CLS = 0` shimmer skeleton (`03-05`) during initial/filter load.
   final bool isLoading;
+
+  /// True while appending the next page in `loadMoreExploreFeed()` (`AUD-09`).
+  final bool isLoadingMore;
 
   /// Shows `03-08` Offline Cache presentation (`ST-08`).
   final bool isOffline;
@@ -97,6 +97,7 @@ class DiscoveryState {
     DiscoveryFilter? filter,
     double? scrollOffset,
     bool? isLoading,
+    bool? isLoadingMore,
     bool? isOffline,
     Object? offlineMessage = _unset,
     DiscoveryFeedResult? feedResult,
@@ -115,6 +116,7 @@ class DiscoveryState {
       filter: filter ?? this.filter,
       scrollOffset: scrollOffset ?? this.scrollOffset,
       isLoading: isLoading ?? this.isLoading,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       isOffline: isOffline ?? this.isOffline,
       offlineMessage: offlineMessage == _unset
           ? this.offlineMessage
@@ -189,11 +191,17 @@ final discoveryQaFlagsProvider =
 /// `04-01` (Book Detail), and `04-03` (Saved Favorites List).
 class SharedFavoriteIdsNotifier extends Notifier<Set<String>> {
   @override
-  Set<String> build() => const <String>{
-        'bk-co2003-01',
-        'bk-co2007-03',
-        'bk-ph1003-06',
-      };
+  Set<String> build() {
+    final useMockApi = ref.watch(mockEnvProvider.select((env) => env.useMockApi));
+    if (!useMockApi) {
+      return const <String>{};
+    }
+    return const <String>{
+      'bk-co2003-01',
+      'bk-co2007-03',
+      'bk-ph1003-06',
+    };
+  }
 
   /// Updates [listingId] favorite membership synchronously.
   void setFavorite(String listingId, bool isFavorite) {
@@ -204,6 +212,14 @@ class SharedFavoriteIdsNotifier extends Notifier<Set<String>> {
       next.remove(listingId);
     }
     state = Set<String>.unmodifiable(next);
+  }
+
+  /// Replaces the shared favorite set only when membership changed (`AUD-26`).
+  void replaceAllIfChanged(Set<String> updated) {
+    if (state.length == updated.length && state.containsAll(updated)) {
+      return;
+    }
+    state = Set<String>.unmodifiable(updated);
   }
 }
 
@@ -233,9 +249,15 @@ final discoveryRepositoryProvider = Provider<DiscoveryRepository>((ref) {
     );
   }
 
+  final universityId = ref.watch(
+    authFlowControllerProvider.select(
+      (s) => s.verifiedStudent?.universityId ?? s.selectedUniversityId,
+    ),
+  );
   return RemoteDiscoveryRepository(
     ref.watch(apiClientProvider),
     cache: cache,
+    universityId: universityId,
   );
 });
 
@@ -255,7 +277,8 @@ class DiscoveryController extends Notifier<DiscoveryState> {
     final qaFlags = ref.read(discoveryQaFlagsProvider);
     final sharedFavs = ref.read(sharedFavoriteIdsProvider);
     ref.listen<Set<String>>(sharedFavoriteIdsProvider, (_, next) {
-      if (state.favoriteIds != next) {
+      if (state.favoriteIds.length != next.length ||
+          !state.favoriteIds.containsAll(next)) {
         syncExternalFavoritesSet(next);
       }
     });
@@ -299,6 +322,13 @@ class DiscoveryController extends Notifier<DiscoveryState> {
       loadRecommendations(),
     ]);
     if (!ref.mounted) return;
+    final useMockApi = ref.read(mockEnvProvider).useMockApi;
+    final accessToken =
+        useMockApi ? 'mock' : await ref.read(tokenStorageProvider).readAccessToken();
+    if (!ref.mounted) return;
+    if (accessToken == null || accessToken.isEmpty) {
+      return;
+    }
     try {
       final fetchedSettings = await repo.fetchNextSemesterSettings();
       if (!ref.mounted) return;
@@ -312,8 +342,8 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         ),
       );
       await loadRecommendations();
-    } on OfflineException {
-      // Keep local settings cleanly when offline.
+    } on AppApiException {
+      // Keep local settings cleanly when offline, guest, or session expired.
     }
   }
 
@@ -333,20 +363,28 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         simulatePartialBannerError: state.simulatePartialBannerError,
       );
       if (!ref.mounted) return;
-      final favSet = result.items
-          .where((item) => item.isFavorite)
-          .map((item) => item.id)
-          .toSet();
+      final mergedFavs = Set<String>.from(state.favoriteIds);
+      for (final item in result.items) {
+        if (item.isFavorite) {
+          mergedFavs.add(item.id);
+        } else {
+          mergedFavs.remove(item.id);
+        }
+      }
       state = state.copyWith(
         isLoading: false,
+        isLoadingMore: false,
         isOffline: false,
         offlineMessage: null,
         feedResult: result,
-        previewCount: result.items.length,
-        favoriteIds: favSet.isEmpty && result.items.isEmpty
-            ? state.favoriteIds
-            : favSet,
+        previewCount: result.totalElements > 0
+            ? result.totalElements
+            : result.items.length,
+        favoriteIds: mergedFavs,
       );
+      ref
+          .read(sharedFavoriteIdsProvider.notifier)
+          .replaceAllIfChanged(mergedFavs);
     } on OfflineException catch (e) {
       if (!ref.mounted) return;
       final cached = repo.loadOfflineSnapshot();
@@ -363,6 +401,86 @@ class DiscoveryController extends Notifier<DiscoveryState> {
           isFromOfflineCache: true,
         ),
       );
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        lastActionError: e.message,
+      );
+    } on Exception {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        lastActionError: 'Không thể tải danh sách giáo trình lúc này.',
+      );
+    }
+  }
+
+  /// Appends the next page of Explore Feed listings when `hasNext == true` (`AUD-09`).
+  Future<void> loadMoreExploreFeed() async {
+    if (!ref.mounted ||
+        state.isLoading ||
+        state.isLoadingMore ||
+        !state.feedResult.hasNext) {
+      return;
+    }
+    state = state.copyWith(isLoadingMore: true);
+    final repo = ref.read(discoveryRepositoryProvider);
+    final nextPage = state.feedResult.page + 1;
+
+    try {
+      final nextResult = await repo.fetchExploreFeed(
+        filter: state.filter,
+        nextSemesterCourseCodes: state.settings.courseCodes,
+        page: nextPage,
+        size: state.feedResult.size,
+        simulateNewCampusEmpty: state.simulateNewCampusEmpty,
+        simulatePartialBannerError: state.simulatePartialBannerError,
+      );
+      if (!ref.mounted) return;
+
+      final existingIds = state.feedResult.items.map((e) => e.id).toSet();
+      final appended = <ListingSummary>[
+        ...state.feedResult.items,
+        ...nextResult.items.where((item) => !existingIds.contains(item.id)),
+      ];
+      final mergedFavs = Set<String>.from(state.favoriteIds);
+      for (final item in nextResult.items) {
+        if (item.isFavorite) {
+          mergedFavs.add(item.id);
+        } else {
+          mergedFavs.remove(item.id);
+        }
+      }
+
+      state = state.copyWith(
+        isLoadingMore: false,
+        feedResult: DiscoveryFeedResult(
+          items: appended,
+          totalCampusBooks: nextResult.totalCampusBooks,
+          nextSemesterMatchCount: nextResult.nextSemesterMatchCount,
+          page: nextResult.page,
+          size: nextResult.size,
+          totalElements: nextResult.totalElements,
+          totalPages: nextResult.totalPages,
+          hasNext: nextResult.hasNext,
+          isNewCampusEmpty: nextResult.isNewCampusEmpty,
+          hasPartialBannerError: nextResult.hasPartialBannerError,
+          isFromOfflineCache: nextResult.isFromOfflineCache,
+        ),
+        favoriteIds: mergedFavs,
+      );
+      ref
+          .read(sharedFavoriteIdsProvider.notifier)
+          .replaceAllIfChanged(mergedFavs);
+    } on AppApiException {
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoadingMore: false);
+    } on Exception {
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoadingMore: false);
     }
   }
 
@@ -379,8 +497,10 @@ class DiscoveryController extends Notifier<DiscoveryState> {
       );
       if (!ref.mounted) return;
       state = state.copyWith(courseGroups: groups);
-    } on OfflineException {
-      // Retain existing groups if offline.
+    } on AppApiException {
+      // Retain existing groups if offline or backend fails transiently.
+    } on Exception {
+      // Retain existing groups on unexpected failure.
     }
   }
 
@@ -409,12 +529,14 @@ class DiscoveryController extends Notifier<DiscoveryState> {
     _previewDebounceTimer?.cancel();
     state = state.copyWith(isPreviewLoading: true);
     _previewDebounceTimer = Timer(const Duration(milliseconds: 120), () async {
+      if (!ref.mounted) return;
       await refreshPreviewCountNow(candidate);
     });
   }
 
   /// Immediately computes `Confirm-by-preview` count for [candidate].
   Future<int> refreshPreviewCountNow(DiscoveryFilter candidate) async {
+    final fallbackCount = state.previewCount;
     final repo = ref.read(discoveryRepositoryProvider);
     try {
       final count = await repo.previewFilterCount(candidate);
@@ -424,8 +546,12 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         isPreviewLoading: false,
       );
       return count;
-    } on OfflineException {
-      if (!ref.mounted) return 0;
+    } on AppApiException {
+      if (!ref.mounted) return fallbackCount;
+      state = state.copyWith(isPreviewLoading: false);
+      return state.previewCount;
+    } on Exception {
+      if (!ref.mounted) return fallbackCount;
       state = state.copyWith(isPreviewLoading: false);
       return state.previewCount;
     }
@@ -471,8 +597,9 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         listingId: listingId,
         targetFavorite: targetFavorite,
       );
+      if (!ref.mounted) return false;
       return true;
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return false;
       final rolledBack = Set<String>.from(state.favoriteIds);
       if (currentlyFavorite) {
@@ -483,6 +610,22 @@ class DiscoveryController extends Notifier<DiscoveryState> {
       state = state.copyWith(
         favoriteIds: rolledBack,
         lastActionError: '${e.message} Đã hoàn tác thả tim.',
+      );
+      ref
+          .read(sharedFavoriteIdsProvider.notifier)
+          .setFavorite(listingId, currentlyFavorite);
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      final rolledBack = Set<String>.from(state.favoriteIds);
+      if (currentlyFavorite) {
+        rolledBack.add(listingId);
+      } else {
+        rolledBack.remove(listingId);
+      }
+      state = state.copyWith(
+        favoriteIds: rolledBack,
+        lastActionError: 'Không thể cập nhật yêu thích. Đã hoàn tác thả tim.',
       );
       ref
           .read(sharedFavoriteIdsProvider.notifier)
@@ -521,8 +664,9 @@ class DiscoveryController extends Notifier<DiscoveryState> {
       await ref
           .read(discoveryRepositoryProvider)
           .subscribeCourseAlert(normalized);
+      if (!ref.mounted) return true;
       return true;
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return false;
       final rollback = Set<String>.from(state.subscribedAlerts)
         ..remove(normalized);
@@ -531,12 +675,22 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         lastActionError: e.message,
       );
       return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      final rollback = Set<String>.from(state.subscribedAlerts)
+        ..remove(normalized);
+      state = state.copyWith(
+        subscribedAlerts: rollback,
+        lastActionError: 'Không thể đăng ký thông báo môn học lúc này.',
+      );
+      return false;
     }
   }
 
   /// Unsubscribes from [courseCode] alerts (used by Undo `8s` `RB-02`).
   Future<void> unsubscribeCourseAlert(String courseCode) async {
     final normalized = courseCode.trim().toUpperCase();
+    if (normalized.isEmpty) return;
     final nextSet = Set<String>.from(state.subscribedAlerts)
       ..remove(normalized);
     state = state.copyWith(subscribedAlerts: nextSet);
@@ -544,8 +698,20 @@ class DiscoveryController extends Notifier<DiscoveryState> {
       await ref
           .read(discoveryRepositoryProvider)
           .unsubscribeCourseAlert(normalized);
-    } on OfflineException {
-      // Local state already rolled back.
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      final rollback = Set<String>.from(state.subscribedAlerts)..add(normalized);
+      state = state.copyWith(
+        subscribedAlerts: rollback,
+        lastActionError: e.message,
+      );
+    } on Exception {
+      if (!ref.mounted) return;
+      final rollback = Set<String>.from(state.subscribedAlerts)..add(normalized);
+      state = state.copyWith(
+        subscribedAlerts: rollback,
+        lastActionError: 'Không thể hủy đăng ký thông báo môn học lúc này.',
+      );
     }
   }
 
@@ -562,10 +728,12 @@ class DiscoveryController extends Notifier<DiscoveryState> {
     }
   }
 
-  /// Adds a course code to next-semester list (`07-07`).
+  /// Adds a course code to next-semester list (`07-07`, `AUD-04` `^[A-Z0-9]{4,16}$`).
   void addCourseCodeLocal(String rawCode) {
     final code = rawCode.trim().toUpperCase();
-    if (code.length < 3 || state.settings.courseCodes.contains(code)) return;
+    if (!isValidCourseCode(code) || state.settings.courseCodes.contains(code)) {
+      return;
+    }
     final next = <String>[...state.settings.courseCodes, code];
     state = state.copyWith(
       settings: state.settings.copyWith(courseCodes: next),
@@ -627,12 +795,20 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         loadRecommendations(),
         loadExploreFeed(showSkeleton: false),
       ]);
+      if (!ref.mounted) return true;
       return true;
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return false;
       state = state.copyWith(
         isSavingSettings: false,
         lastActionError: e.message,
+      );
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSavingSettings: false,
+        lastActionError: 'Không thể lưu cài đặt môn học kỳ tới lúc này.',
       );
       return false;
     }

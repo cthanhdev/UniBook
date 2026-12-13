@@ -395,8 +395,8 @@ class HandoverController extends Notifier<HandoverThreadState> {
 }
 
 /// Family provider driving Cluster 9 Meetup & COD flows inside a chat thread.
-final handoverControllerProvider =
-    NotifierProvider.family<HandoverController, HandoverThreadState, String>(
+final handoverControllerProvider = NotifierProvider.autoDispose
+    .family<HandoverController, HandoverThreadState, String>(
   HandoverController.new,
 );
 

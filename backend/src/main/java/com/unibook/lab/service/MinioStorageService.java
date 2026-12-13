@@ -41,6 +41,13 @@ public class MinioStorageService {
 
     @EventListener(ApplicationReadyEvent.class)
     public void onApplicationReady() {
+        String pubEndpoint = props.getPublicEndpoint();
+        if (pubEndpoint != null && (pubEndpoint.contains("localhost") || pubEndpoint.contains("127.0.0.1"))) {
+            log.warn(
+                    "MINIO_PUBLIC_ENDPOINT is '{}' — Android Emulator clients cannot reach localhost:9000; set MINIO_PUBLIC_ENDPOINT=http://10.0.2.2:9000 for emulator uploads",
+                    pubEndpoint
+            );
+        }
         if (!props.isAutoCreateBuckets()) {
             return;
         }

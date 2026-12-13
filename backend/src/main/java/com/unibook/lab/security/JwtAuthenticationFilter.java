@@ -80,13 +80,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         try {
-            AuthenticatedUser principal = jwtService.parseAccessToken(token);
-            boolean activeSession = userSessionRepository.existsByIdAndUserIdAndRevokedAtIsNullAndExpiresAtAfter(
-                    principal.sessionId(),
-                    principal.userId(),
-                    Instant.now()
-            );
-            if (!activeSession) {
+            AuthenticatedUser parsed = jwtService.parseAccessToken(token);
+            Boolean liveVerified = userSessionRepository
+                    .findVerifiedFlagIfActiveSession(parsed.sessionId(), parsed.userId(), Instant.now())
+                    .orElse(null);
+            if (liveVerified == null) {
                 SecurityContextHolder.clearContext();
                 if (!shouldBypassInvalidToken(request)) {
                     SecurityConfig.writeErrorResponse(
@@ -101,7 +99,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 filterChain.doFilter(request, response);
                 return;
             }
-            List<SimpleGrantedAuthority> authorities = principal.verified()
+            AuthenticatedUser principal = new AuthenticatedUser(
+                    parsed.userId(),
+                    parsed.sessionId(),
+                    parsed.email(),
+                    liveVerified
+            );
+            List<SimpleGrantedAuthority> authorities = liveVerified
                     ? List.of(new SimpleGrantedAuthority("ROLE_STUDENT"), new SimpleGrantedAuthority("ROLE_VERIFIED"))
                     : List.of(new SimpleGrantedAuthority("ROLE_STUDENT"));
 

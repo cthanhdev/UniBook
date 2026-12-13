@@ -1,5 +1,12 @@
 import '../../auth/domain/auth_repository.dart';
 
+/// Canonical course code pattern synced with BE (`^[A-Z0-9]{4,16}$`, `AUD-04`).
+final RegExp kCourseCodePattern = RegExp(r'^[A-Z0-9]{4,16}$');
+
+/// Returns true if [rawCode] matches `^[A-Z0-9]{4,16}$` after trimming & uppercasing.
+bool isValidCourseCode(String rawCode) =>
+    kCourseCodePattern.hasMatch(rawCode.trim().toUpperCase());
+
 /// Exchange mode filter for Discovery Feed & Search (`03-01`, `03-02`).
 enum ListingExchangeMode {
   /// Show all modes (`Tất cả`).
@@ -63,6 +70,7 @@ class ListingSummary {
     required this.campusId,
     this.isFavorite = false,
     this.isCachedOffline = false,
+    this.coverImageUrl,
   });
 
   /// Stable listing ID.
@@ -125,6 +133,9 @@ class ListingSummary {
   /// Whether this listing detail/cover is cached for offline reading (`03-08`).
   final bool isCachedOffline;
 
+  /// Optional remote cover image URL returned by BE (`coverImageUrl`, `AUD-29`).
+  final String? coverImageUrl;
+
   /// Formats [priceVnd] in Vietnamese dong with dot thousands separator.
   String get formattedPrice {
     if (mode == ListingExchangeMode.freebie || priceVnd <= 0) {
@@ -168,6 +179,7 @@ class ListingSummary {
       campusId: campusId,
       isFavorite: isFavorite ?? this.isFavorite,
       isCachedOffline: isCachedOffline ?? this.isCachedOffline,
+      coverImageUrl: coverImageUrl,
     );
   }
 }
@@ -262,6 +274,11 @@ class DiscoveryFeedResult {
     required this.items,
     required this.totalCampusBooks,
     required this.nextSemesterMatchCount,
+    this.page = 0,
+    this.size = 20,
+    this.totalElements = 0,
+    this.totalPages = 1,
+    this.hasNext = false,
     this.isNewCampusEmpty = false,
     this.hasPartialBannerError = false,
     this.isFromOfflineCache = false,
@@ -275,6 +292,21 @@ class DiscoveryFeedResult {
 
   /// Matched listings count for the student's next-semester courses.
   final int nextSemesterMatchCount;
+
+  /// Zero-based page index returned by the backend (`AUD-09`).
+  final int page;
+
+  /// Page size requested/returned (`AUD-09`).
+  final int size;
+
+  /// Total matched elements across all pages.
+  final int totalElements;
+
+  /// Total pages available.
+  final int totalPages;
+
+  /// Whether a subsequent page exists (`page + 1`).
+  final bool hasNext;
 
   /// True when campus has zero listings yet (`03-06`).
   final bool isNewCampusEmpty;
@@ -344,6 +376,9 @@ abstract interface class LocalDiscoveryCache {
 
   /// Persists the latest feed snapshot locally.
   void saveCachedListings(List<ListingSummary> listings);
+
+  /// Clears cached listings (e.g., on sign-out).
+  void clear();
 }
 
 /// Repository contract for Cluster 4 Discovery, Search/Filter, Next-Semester
@@ -359,6 +394,8 @@ abstract interface class DiscoveryRepository {
   Future<DiscoveryFeedResult> fetchExploreFeed({
     required DiscoveryFilter filter,
     required List<String> nextSemesterCourseCodes,
+    int page = 0,
+    int size = 20,
     bool simulateNewCampusEmpty = false,
     bool simulatePartialBannerError = false,
   });

@@ -96,6 +96,10 @@ public class Listing {
     @Column(nullable = false, length = 16)
     private ListingStatus status = ListingStatus.ACTIVE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "previous_status", length = 16)
+    private ListingStatus previousStatus;
+
     @Column(name = "is_hidden", nullable = false)
     private boolean hidden = false;
 
@@ -318,6 +322,14 @@ public class Listing {
 
     public void setStatus(ListingStatus status) {
         this.status = status;
+    }
+
+    public ListingStatus getPreviousStatus() {
+        return previousStatus;
+    }
+
+    public void setPreviousStatus(ListingStatus previousStatus) {
+        this.previousStatus = previousStatus;
     }
 
     public boolean isHidden() {

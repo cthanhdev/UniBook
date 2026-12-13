@@ -907,15 +907,10 @@ class _HeroBookShowcase extends StatelessWidget {
                       tag: 'book-highlight-${detail.id}-$pageTagId',
                       child: Material(
                         type: MaterialType.transparency,
-                        child: activePage != null && !activePage!.isCover
-                            ? _MiniHighlightedPagePreview(page: activePage!)
-                            : UniBookBookCover(
-                                courseCode: detail.courseCode,
-                                shortTitle: detail.coverShortTitle,
-                                subtitle: detail.coverSubtitle,
-                                paletteName: detail.paletteName,
-                                size: UniBookBookCoverSize.hero,
-                              ),
+                        child: _HeroPageVisual(
+                          detail: detail,
+                          activePage: activePage,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -1063,6 +1058,47 @@ class _HeroBookShowcase extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _HeroPageVisual extends StatelessWidget {
+  const _HeroPageVisual({
+    required this.detail,
+    required this.activePage,
+  });
+
+  final BookDetailData detail;
+  final HighlightPageDetail? activePage;
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = activePage != null && !activePage!.isCover
+        ? _MiniHighlightedPagePreview(page: activePage!)
+        : UniBookBookCover(
+            courseCode: detail.courseCode,
+            shortTitle: detail.coverShortTitle,
+            subtitle: detail.coverSubtitle,
+            paletteName: detail.paletteName,
+            size: UniBookBookCoverSize.hero,
+          );
+
+    final imageUrl = activePage?.imageUrl;
+    if (imageUrl == null || imageUrl.isEmpty) {
+      return fallback;
+    }
+
+    return ClipRRect(
+      borderRadius: UniBookRadius.inputBorderRadius,
+      child: SizedBox(
+        width: 124,
+        height: 164,
+        child: Image.network(
+          imageUrl,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => fallback,
+        ),
+      ),
     );
   }
 }

@@ -4,6 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -17,6 +22,7 @@ import com.unibook.lab.repository.ListingImageRepository;
 import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.UserRepository;
 import com.unibook.lab.service.AuthService;
+import com.unibook.lab.service.MinioStorageService;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -27,6 +33,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -56,6 +63,9 @@ class Phase6ListingWizardMinioTest {
 
     @Autowired
     private TransactionTemplate txTemplate;
+
+    @MockitoSpyBean
+    private MinioStorageService minioStorageService;
 
     @Test
     void priceGuideReturnsSeededCourseAndFallbackForNewCourseWithout404() throws Exception {
@@ -148,7 +158,8 @@ class Phase6ListingWizardMinioTest {
                 .andReturn();
 
         JsonNode arr = objectMapper.readTree(res.getResponse().getContentAsString());
-        assertThat(arr.get(0).get("objectKey").asText()).matches("^listings/\\d{4}-\\d{2}/.*-cover\\.webp$");
+        assertThat(arr.get(0).get("objectKey").asText())
+                .matches("^listings/" + quocHuy.getId() + "/\\d{4}-\\d{2}/.*-cover\\.webp$");
         assertThat(arr.get(0).get("uploadUrl").asText()).contains("/unibook-public/");
         assertThat(arr.get(0).get("publicUrl").asText()).contains("/unibook-public/");
     }
@@ -159,7 +170,7 @@ class Phase6ListingWizardMinioTest {
         User quocHuy = userRepository.findByEmailIgnoreCase("quochuy@hcmut.edu.vn").orElseThrow();
         String unverifiedToken = authService.createSessionForUser(baoNgoc, "Phase6 Unverified").accessToken();
         String verifiedToken = authService.createSessionForUser(quocHuy, "Phase6 Verified").accessToken();
-        String key1 = "listings/2026-12/" + UUID.randomUUID() + "-cover.webp";
+        String key1 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-cover.webp";
 
         // 1. Unverified user blocked with 403 AUTH_403_UNVERIFIED
         mockMvc.perform(post("/api/v1/listings")
@@ -210,13 +221,17 @@ class Phase6ListingWizardMinioTest {
         UUID createdSellId = null;
         UUID createdFreebieId = null;
         try {
-            // 5. Valid SELL for MT1005 -> 201 + autoMatchedStudentsCount >= 1 (minhanh watches MT1005)
+            String idemKey = UUID.randomUUID().toString();
+            String sellPayload = buildCreatePayload(
+                    "SELL", "MT1005", "Giáo trình Giải tích 2 — Phase 6 Test",
+                    45000, "", 0, 92, key1);
+
+            // 5. Valid SELL for MT1005 with Idempotency-Key -> 201 + autoMatchedStudentsCount >= 1
             MvcResult sellRes = mockMvc.perform(post("/api/v1/listings")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + verifiedToken)
+                            .header("Idempotency-Key", idemKey)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(buildCreatePayload(
-                                    "SELL", "MT1005", "Giáo trình Giải tích 2 — Phase 6 Test",
-                                    45000, "", 0, 92, key1)))
+                            .content(sellPayload))
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.listingId").isNotEmpty())
                     .andExpect(jsonPath("$.autoMatchedStudentsCount", greaterThanOrEqualTo(1)))
@@ -227,8 +242,35 @@ class Phase6ListingWizardMinioTest {
                     objectMapper.readTree(sellRes.getResponse().getContentAsString()).get("listingId").asText()
             );
 
-            // Immediately visible in feed and detail
+            // Retrying exact same Idempotency-Key returns same listingId without creating duplicate
+            mockMvc.perform(post("/api/v1/listings")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + verifiedToken)
+                            .header("Idempotency-Key", idemKey)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(sellPayload))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.listingId").value(createdSellId.toString()));
+
+            // Reusing same Idempotency-Key with different payload -> 409 CONFLICT_409
+            mockMvc.perform(post("/api/v1/listings")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + verifiedToken)
+                            .header("Idempotency-Key", idemKey)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(buildCreatePayload(
+                                    "SELL", "MT1005", "Tiêu đề khác",
+                                    45000, "", 0, 92, key1)))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("CONFLICT_409"));
+
+            // Immediately visible in feed (with coverImageUrl) and detail, and matched by lowHighlight=true
             mockMvc.perform(get("/api/v1/listings/feed").param("campusId", "all"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items[*].id", hasItem(createdSellId.toString())))
+                    .andExpect(jsonPath("$.items[?(@.id=='" + createdSellId + "')].coverImageUrl").isNotEmpty());
+
+            mockMvc.perform(get("/api/v1/listings/search")
+                            .param("campusId", "all")
+                            .param("lowHighlight", "true"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.items[*].id", hasItem(createdSellId.toString())));
 
@@ -238,7 +280,7 @@ class Phase6ListingWizardMinioTest {
                     .andExpect(jsonPath("$.highlightPages", hasSize(1)));
 
             // 6. FREEBIE forces priceVnd = 0 even if client passes 50000
-            String key2 = "listings/2026-12/" + UUID.randomUUID() + "-free.webp";
+            String key2 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-free.webp";
             MvcResult freeRes = mockMvc.perform(post("/api/v1/listings")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + verifiedToken)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -263,12 +305,14 @@ class Phase6ListingWizardMinioTest {
 
     @Test
     void patchListingEnforcesOwner403AndUpdatesFieldsAndImages() throws Exception {
+        doNothing().when(minioStorageService).deleteObject(anyString(), anyString());
+
         User quocHuy = userRepository.findByEmailIgnoreCase("quochuy@hcmut.edu.vn").orElseThrow();
         User minhAnh = userRepository.findByEmailIgnoreCase("minhanh@hcmut.edu.vn").orElseThrow();
         String ownerToken = authService.createSessionForUser(quocHuy, "Phase6 Owner").accessToken();
         String otherToken = authService.createSessionForUser(minhAnh, "Phase6 Other").accessToken();
 
-        String key1 = "listings/2026-12/" + UUID.randomUUID() + "-cover.webp";
+        String key1 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-cover.webp";
         MvcResult createRes = mockMvc.perform(post("/api/v1/listings")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -280,8 +324,8 @@ class Phase6ListingWizardMinioTest {
         );
 
         try {
-            String newKey1 = "listings/2026-12/" + UUID.randomUUID() + "-cover2.webp";
-            String newKey2 = "listings/2026-12/" + UUID.randomUUID() + "-hl.webp";
+            String newKey1 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-cover2.webp";
+            String newKey2 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-hl.webp";
             String patchBody = objectMapper.writeValueAsString(Map.of(
                     "title", "Sách CTDL sau cập nhật",
                     "priceVnd", 42000,
@@ -310,6 +354,46 @@ class Phase6ListingWizardMinioTest {
                     .andExpect(jsonPath("$.priceVnd").value(42000))
                     .andExpect(jsonPath("$.viewsCount").value(0))
                     .andExpect(jsonPath("$.highlightPages", hasSize(2)));
+
+            // Owner PATCH keeping existing objectKey (newKey1) + adding another with both isCover=true -> only 1 cover saved
+            String newKey3 = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-hl2.webp";
+            String keepExistingBody = objectMapper.writeValueAsString(Map.of(
+                    "images", List.of(
+                            Map.of("objectKey", newKey1, "label", "Ảnh bìa giữ lại", "isCover", true),
+                            Map.of("objectKey", newKey3, "label", "Highlight thêm", "isCover", true)
+                    )
+            ));
+            mockMvc.perform(patch("/api/v1/listings/{id}", listingId)
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(keepExistingBody))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.highlightPages", hasSize(2)));
+
+            long coverCount = listingImageRepository.findAllByListingIdOrderBySortOrderAsc(listingId).stream()
+                    .filter(img -> img.isCover())
+                    .count();
+            assertThat(coverCount).isEqualTo(1L);
+
+            // Replaced images (key1 and newKey2) are cleaned up on MinIO, while kept newKey1 is preserved
+            verify(minioStorageService).deleteObject(eq("unibook-public"), eq(key1));
+            verify(minioStorageService).deleteObject(eq("unibook-public"), eq(newKey2));
+            verify(minioStorageService, never()).deleteObject(eq("unibook-public"), eq(newKey1));
+
+            // Other user cannot hijack owner's objectKey, and owner cannot reuse same objectKey in another listing
+            mockMvc.perform(post("/api/v1/listings")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(buildCreatePayload("SELL", "CO2003", "Chiếm dụng ảnh", 30000, "", 0, 85, newKey1)))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+
+            mockMvc.perform(post("/api/v1/listings")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(buildCreatePayload("SELL", "CO2003", "Trùng ảnh tin khác", 30000, "", 0, 85, newKey1)))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
         } finally {
             deleteListingCascade(listingId);
         }

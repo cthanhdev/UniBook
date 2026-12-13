@@ -15,6 +15,11 @@ class InMemoryLocalDiscoveryCache implements LocalDiscoveryCache {
   void saveCachedListings(List<ListingSummary> listings) {
     _cached = List<ListingSummary>.unmodifiable(listings);
   }
+
+  @override
+  void clear() {
+    _cached = <ListingSummary>[];
+  }
 }
 
 /// Mock implementation of [DiscoveryRepository] covering `M-DISC-01`..`M-DISC-04`
@@ -316,6 +321,8 @@ class MockDiscoveryRepository implements DiscoveryRepository {
   Future<DiscoveryFeedResult> fetchExploreFeed({
     required DiscoveryFilter filter,
     required List<String> nextSemesterCourseCodes,
+    int page = 0,
+    int size = 20,
     bool simulateNewCampusEmpty = false,
     bool simulatePartialBannerError = false,
   }) {
@@ -347,6 +354,11 @@ class MockDiscoveryRepository implements DiscoveryRepository {
           items: filtered,
           totalCampusBooks: all.length,
           nextSemesterMatchCount: nextSemCount,
+          page: page,
+          size: size,
+          totalElements: filtered.length,
+          totalPages: 1,
+          hasNext: false,
           hasPartialBannerError: simulatePartialBannerError,
         );
       },

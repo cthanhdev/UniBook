@@ -13,7 +13,19 @@ import 'package:unibook_mobile/features/discovery/data/remote_discovery_reposito
 import 'package:unibook_mobile/features/discovery/presentation/discovery_providers.dart';
 import 'package:unibook_mobile/features/splash/data/mock_session_bootstrap_repository.dart';
 import 'package:unibook_mobile/features/splash/data/remote_session_bootstrap_repository.dart';
+import 'package:unibook_mobile/features/splash/domain/session_bootstrap_repository.dart';
 import 'package:unibook_mobile/features/splash/presentation/splash_providers.dart';
+
+class _FakeNotificationPermissionAdapter
+    implements NotificationPermissionAdapter {
+  const _FakeNotificationPermissionAdapter();
+
+  @override
+  Future<bool> hasPermission() async => false;
+
+  @override
+  Future<bool> requestPermission() async => false;
+}
 
 typedef _AdapterHandler = Future<ResponseBody> Function(
   RequestOptions options,
@@ -155,6 +167,97 @@ void main() {
       expect(await storage.readRefreshToken(), isNull);
     });
 
+    test(
+        'transient network/timeout/5xx error during refresh preserves tokens and avoids false 401',
+        () async {
+      for (final scenario in <({
+        String label,
+        _AdapterHandler handler,
+        Matcher matcher,
+      })>[
+        (
+          label: 'connectionError',
+          handler: (options, _) async => throw DioException(
+                requestOptions: options,
+                type: DioExceptionType.connectionError,
+              ),
+          matcher: isA<OfflineException>(),
+        ),
+        (
+          label: 'receiveTimeout',
+          handler: (options, _) async => throw DioException(
+                requestOptions: options,
+                type: DioExceptionType.receiveTimeout,
+              ),
+          matcher: isA<Timeout15sException>(),
+        ),
+        (
+          label: 'http503',
+          handler: (options, _) async => _jsonResponse(
+                <String, Object?>{'message': 'Service unavailable'},
+                503,
+              ),
+          matcher: isA<ServerApiException>().having(
+            (e) => e.statusCode,
+            'statusCode',
+            503,
+          ),
+        ),
+      ]) {
+        final storage = InMemoryTokenStorage(
+          initialAccessToken: 'access-expired',
+          initialRefreshToken: 'refresh-still-valid',
+        );
+        final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+        mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+          return _jsonResponse(<String, Object?>{'message': 'Expired'}, 401);
+        });
+        final refreshDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+        refreshDio.httpClientAdapter = _FakeHttpClientAdapter(scenario.handler);
+
+        final client = ApiClient(
+          tokenStorage: storage,
+          dio: mainDio,
+          refreshDio: refreshDio,
+        );
+
+        await expectLater(
+          client.get<Map<String, dynamic>>('/api/v1/me/capabilities'),
+          throwsA(scenario.matcher),
+        );
+        expect(
+          await storage.readRefreshToken(),
+          'refresh-still-valid',
+          reason: '${scenario.label} must not clear refreshToken',
+        );
+      }
+    });
+
+    test('maps HTTP 500/502/503 to ServerApiException', () async {
+      for (final code in const <int>[500, 502, 503]) {
+        final dio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+        dio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+          return _jsonResponse(
+            <String, Object?>{'message': 'Lỗi máy chủ $code'},
+            code,
+          );
+        });
+        final client = ApiClient(
+          tokenStorage: InMemoryTokenStorage(),
+          dio: dio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        );
+        await expectLater(
+          client.get<void>('/api/v1/listings/feed'),
+          throwsA(
+            isA<ServerApiException>()
+                .having((e) => e.statusCode, 'statusCode', code)
+                .having((e) => e.message, 'message', 'Lỗi máy chủ $code'),
+          ),
+        );
+      }
+    });
+
     test('public auth paths omit Authorization and do not trigger refresh',
         () async {
       final storage = InMemoryTokenStorage(
@@ -208,9 +311,10 @@ void main() {
         );
       }
 
-      // 403 -> Unverified403Exception
+      // 403 AUTH_403_UNVERIFIED -> Unverified403Exception
       await expectLater(
         buildClientForResponse(403, <String, Object?>{
+          'code': 'AUTH_403_UNVERIFIED',
           'message': 'Cần xác thực sinh viên',
         }).post<void>('/api/v1/listings'),
         throwsA(
@@ -220,6 +324,30 @@ void main() {
             'Cần xác thực sinh viên',
           ),
         ),
+      );
+
+      // 403 ownership / permission -> Forbidden403Exception
+      await expectLater(
+        buildClientForResponse(403, <String, Object?>{
+          'code': 'FORBIDDEN_403',
+          'message': 'Bạn không có quyền chỉnh sửa tin đăng này.',
+        }).patch<void>('/api/v1/listings/lst-1'),
+        throwsA(
+          isA<Forbidden403Exception>().having(
+            (e) => e.message,
+            'message',
+            'Bạn không có quyền chỉnh sửa tin đăng này.',
+          ),
+        ),
+      );
+
+      // 403 permission message even with legacy AUTH_403_UNVERIFIED code -> Forbidden403Exception
+      await expectLater(
+        buildClientForResponse(403, <String, Object?>{
+          'code': 'AUTH_403_UNVERIFIED',
+          'message': 'Bạn không có quyền thực hiện thao tác này',
+        }).delete<void>('/api/v1/listings/lst-1'),
+        throwsA(isA<Forbidden403Exception>()),
       );
 
       // 404 -> NotFound404Exception
@@ -430,6 +558,50 @@ void main() {
         container.read(discoveryRepositoryProvider),
         isA<RemoteDiscoveryRepository>(),
       );
+    });
+
+    test(
+        'AUD-27: RemoteSessionBootstrapRepository falls back cleanly on timeout and 5xx',
+        () async {
+      final tokenDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      tokenDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        throw DioException(
+          requestOptions: options,
+          type: DioExceptionType.receiveTimeout,
+        );
+      });
+      final timeoutClient = ApiClient(
+        tokenStorage: InMemoryTokenStorage(initialAccessToken: 'cached-jwt'),
+        dio: tokenDio,
+        refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+      );
+      final timeoutRepo = RemoteSessionBootstrapRepository(
+        timeoutClient,
+        notificationAdapter: const _FakeNotificationPermissionAdapter(),
+      );
+      final timeoutStatus = await timeoutRepo.checkSession();
+      expect(timeoutStatus.startupState, SessionStartupState.authenticated);
+      expect(timeoutStatus.hasCompletedOnboarding, isTrue);
+
+      final serverErrorDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      serverErrorDio.httpClientAdapter = _FakeHttpClientAdapter(
+        (options, _) async => _jsonResponse(<String, Object?>{
+          'code': 'SERVICE_UNAVAILABLE',
+          'message': 'Upstream maintenance',
+        }, 503),
+      );
+      final serverErrorClient = ApiClient(
+        tokenStorage: InMemoryTokenStorage(),
+        dio: serverErrorDio,
+        refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+      );
+      final serverErrorRepo = RemoteSessionBootstrapRepository(
+        serverErrorClient,
+        notificationAdapter: const _FakeNotificationPermissionAdapter(),
+      );
+      final serverErrorStatus = await serverErrorRepo.checkSession();
+      expect(serverErrorStatus.startupState, SessionStartupState.firstLaunch);
+      expect(serverErrorStatus.isVerifiedStudent, isFalse);
     });
   });
 }

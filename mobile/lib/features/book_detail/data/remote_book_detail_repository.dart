@@ -116,7 +116,7 @@ class RemoteBookDetailRepository implements BookDetailRepository {
 
   @override
   BookDetailData? loadCachedBookDetail(String listingId) =>
-      _detailCache[listingId];
+      _detailCache[listingId]?.copyWith(isCachedOffline: true);
 
   BookDetailData _parseBookDetail(Map<dynamic, dynamic> json) {
     final rawPages = json['highlightPages'];
@@ -153,11 +153,12 @@ class RemoteBookDetailRepository implements BookDetailRepository {
       status: _parseListingStatus(json['status']?.toString()),
       isFavorite: json['isFavorite'] as bool? ?? false,
       favoriteCount: (json['favoriteCount'] as num?)?.toInt() ?? 0,
-      isCachedOffline: true,
+      isCachedOffline: false,
     );
   }
 
   HighlightPageDetail _parseHighlightPage(Map<dynamic, dynamic> json) {
+    final rawPublicUrl = json['publicUrl']?.toString().trim();
     return HighlightPageDetail(
       id: json['id']?.toString() ?? '',
       pageNumberLabel: json['pageNumberLabel']?.toString() ?? '',
@@ -170,6 +171,8 @@ class RemoteBookDetailRepository implements BookDetailRepository {
       formulaAsideNote: json['formulaAsideNote']?.toString() ?? '',
       marginHandwrittenNote: json['marginHandwrittenNote']?.toString() ?? '',
       cameraCaptureSummary: json['cameraCaptureSummary']?.toString() ?? '',
+      imageUrl:
+          rawPublicUrl != null && rawPublicUrl.isNotEmpty ? rawPublicUrl : null,
       footerCredit: json['footerCredit']?.toString() ??
           '© Khoa KH&KT Máy Tính • ĐHQG TP.HCM',
       isCover: json['isCover'] as bool? ?? false,

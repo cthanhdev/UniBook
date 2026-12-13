@@ -22,7 +22,10 @@ import com.unibook.lab.entity.User;
 import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.UserRepository;
 import com.unibook.lab.service.AuthService;
+import com.unibook.lab.service.ListingManageService;
 import com.unibook.lab.service.MinioStorageService;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -57,6 +60,9 @@ class Phase7StorefrontProfileTest {
     @Autowired
     private ListingRepository listingRepository;
 
+    @Autowired
+    private ListingManageService listingManageService;
+
     @MockitoSpyBean
     private MinioStorageService minioStorageService;
 
@@ -69,7 +75,7 @@ class Phase7StorefrontProfileTest {
         String ownerToken = authService.createSessionForUser(quocHuy, "Phase7 Owner").accessToken();
         String otherToken = authService.createSessionForUser(minhAnh, "Phase7 Other").accessToken();
 
-        String objectKey = "listings/2026-12/" + UUID.randomUUID() + "-p7.webp";
+        String objectKey = "listings/" + quocHuy.getId() + "/2026-12/" + UUID.randomUUID() + "-p7.webp";
         String createPayload = objectMapper.writeValueAsString(Map.ofEntries(
                 Map.entry("mode", "SELL"),
                 Map.entry("courseCode", "EE3001"),
@@ -131,14 +137,39 @@ class Phase7StorefrontProfileTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.isHidden").value(false));
 
-        // 3. ACTIVE -> SOLD -> 1-tap relist SOLD -> ACTIVE
+        // 3. ACTIVE -> SOLD (blocks edit & hidden toggle, TRASH restore keeps SOLD) -> 1-tap relist SOLD -> ACTIVE
         mockMvc.perform(patch("/api/v1/listings/{id}/state", listingId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"sold\":true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tab").value("SOLD"))
-                .andExpect(jsonPath("$.completedRatingLabel").isNotEmpty());
+                .andExpect(jsonPath("$.completedRatingLabel").value("Xem đánh giá 4.9 ★"));
+
+        mockMvc.perform(patch("/api/v1/listings/{id}/state", listingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"hidden\":true}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT_409"));
+
+        mockMvc.perform(patch("/api/v1/listings/{id}", listingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Sửa tin đã bán\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT_409"));
+
+        // SOLD -> TRASH -> RESTORE must stay SOLD (not turn into ACTIVE)
+        mockMvc.perform(delete("/api/v1/listings/{id}", listingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tab").value("TRASH"));
+
+        mockMvc.perform(post("/api/v1/listings/{id}/restore", listingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tab").value("SOLD"));
 
         mockMvc.perform(patch("/api/v1/listings/{id}/state", listingId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
@@ -183,6 +214,20 @@ class Phase7StorefrontProfileTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tab").value("TRASH"));
 
+        // Expired TRASH listing (>30 days) cannot be restored -> 409 CONFLICT_409
+        Listing trashed = listingRepository.findById(listingId).orElseThrow();
+        trashed.setTrashExpiresAt(Instant.now().minus(1, ChronoUnit.DAYS));
+        listingRepository.saveAndFlush(trashed);
+
+        mockMvc.perform(post("/api/v1/listings/{id}/restore", listingId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT_409"));
+
+        // Restore valid expiration before testing permanent delete
+        trashed.setTrashExpiresAt(Instant.now().plus(29, ChronoUnit.DAYS));
+        listingRepository.saveAndFlush(trashed);
+
         // 5. Wrong confirmCourseCode -> 422 VALIDATION_ERROR
         mockMvc.perform(delete("/api/v1/listings/{id}/permanent", listingId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)
@@ -201,6 +246,8 @@ class Phase7StorefrontProfileTest {
 
         assertThat(listingRepository.findById(listingId)).isEmpty();
         verify(minioStorageService).deleteObject(eq("unibook-public"), eq(objectKey));
+
+        assertThat(listingManageService.purgeExpiredTrashListings()).isZero();
     }
 
     @Test
@@ -213,6 +260,20 @@ class Phase7StorefrontProfileTest {
                 .filter(l -> "MT1005".equals(l.getCourseCode()) && l.isHasActiveDeal())
                 .findFirst()
                 .orElseThrow();
+
+        mockMvc.perform(patch("/api/v1/listings/{id}/state", mt1005.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sold\":false}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT_409"));
+
+        mockMvc.perform(patch("/api/v1/listings/{id}", mt1005.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"priceVnd\":12000}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT_409"));
 
         mockMvc.perform(delete("/api/v1/listings/{id}", mt1005.getId())
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))

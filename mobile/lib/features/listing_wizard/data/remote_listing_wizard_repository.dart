@@ -26,7 +26,7 @@ class RemoteListingWizardRepository implements ListingWizardRepository {
   final Map<String, String> _uploadedObjectKeysByPhotoId = <String, String>{};
 
   // Minimal valid 1x1 VP8L WebP payload used when the picker provides simulated bytes.
-  static final Uint8List _placeholderWebpBytes = Uint8List.fromList(<int>[
+  static final Uint8List placeholderWebpBytes = Uint8List.fromList(<int>[
     0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00,
     0x57, 0x45, 0x42, 0x50, 0x56, 0x50, 0x38, 0x4C,
     0x18, 0x00, 0x00, 0x00, 0x2F, 0x00, 0x00, 0x00,
@@ -34,6 +34,76 @@ class RemoteListingWizardRepository implements ListingWizardRepository {
     0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00,
   ]);
+
+  /// Presigns and uploads any [photos] missing an `uploadedObjectKey` to MinIO,
+  /// returning a copy of [photos] with all object keys populated (`AUD-05`).
+  static Future<List<PickedListingPhoto>> presignAndUploadPendingPhotos(
+    ApiClient apiClient,
+    List<PickedListingPhoto> photos,
+  ) async {
+    final pending = photos
+        .where(
+          (p) => p.uploadedObjectKey == null || p.uploadedObjectKey!.isEmpty,
+        )
+        .toList(growable: false);
+    if (pending.isEmpty) {
+      return photos;
+    }
+
+    final presignResponse = await apiClient.post<List<dynamic>>(
+      '/api/v1/media/listings/presign',
+      data: <String, dynamic>{
+        'files': pending
+            .map(
+              (photo) => <String, dynamic>{
+                'fileName': '${photo.id}.webp',
+                'contentType': 'image/webp',
+                'isCover': photo.isCover,
+              },
+            )
+            .toList(growable: false),
+      },
+    );
+
+    final presignItems = (presignResponse.data ?? const <dynamic>[])
+        .whereType<Map<dynamic, dynamic>>()
+        .toList(growable: false);
+
+    if (presignItems.length != pending.length) {
+      throw const ValidationApiException(
+        fieldErrors: <String, String>{
+          'photos': 'Không thể cấp đủ URL tải ảnh lên MinIO.',
+        },
+        message: 'Không thể cấp đủ URL tải ảnh lên MinIO.',
+      );
+    }
+
+    final uploadedKeys = <String, String>{};
+    for (var i = 0; i < pending.length; i++) {
+      final photo = pending[i];
+      final item = presignItems[i];
+      final objectKey = item['objectKey']?.toString() ?? '';
+      final uploadUrl = item['uploadUrl']?.toString() ?? '';
+
+      await apiClient.putToPresignedUrl(
+        uploadUrl: uploadUrl,
+        bytes: placeholderWebpBytes,
+        contentType: 'image/webp',
+      );
+
+      if (objectKey.isNotEmpty) {
+        uploadedKeys[photo.id] = objectKey;
+      }
+    }
+
+    return photos
+        .map(
+          (photo) => uploadedKeys.containsKey(photo.id)
+              ? photo.copyWith(uploadedObjectKey: uploadedKeys[photo.id])
+              : photo,
+        )
+        .toList(growable: false);
+  }
 
   @override
   Future<CoursePriceGuide> getSuggestedPriceRange(String courseCode) async {
@@ -134,7 +204,7 @@ class RemoteListingWizardRepository implements ListingWizardRepository {
       try {
         await _apiClient.putToPresignedUrl(
           uploadUrl: uploadUrl,
-          bytes: _placeholderWebpBytes,
+          bytes: placeholderWebpBytes,
           contentType: 'image/webp',
           cancelToken: cancelToken,
           onSendProgress: (sent, totalBytes) {

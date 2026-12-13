@@ -310,26 +310,62 @@ class AuthFlowController extends Notifier<AuthFlowState> {
 
   /// Loads supported universities (`M-AUTH-01`) and suggested courses (`02-04`).
   Future<void> loadInitialData() async {
+    if (!ref.mounted) return;
     final repo = ref.read(authRepositoryProvider);
+    final useMockApi = ref.read(mockEnvProvider).useMockApi;
+    final accessToken =
+        useMockApi ? 'mock' : await ref.read(tokenStorageProvider).readAccessToken();
+    final hasToken = accessToken != null && accessToken.isNotEmpty;
+    if (!ref.mounted) return;
+
     try {
       final unis = await repo.getUniversities();
-      final courses = await repo.getSuggestedCourses(state.selectedUniversityId);
-      final submission = await repo.getIdCardVerificationStatus();
-      final caps = await repo.getMyCapabilities();
+      if (!ref.mounted) return;
+      final courses =
+          await repo.getSuggestedCourses(state.selectedUniversityId);
+      if (!ref.mounted) return;
       state = state.copyWith(
         universities: unis,
         suggestedCourses: courses,
-        idCardSubmission: submission,
-        capabilities: caps,
         isOffline: false,
         offlineMessage: null,
       );
     } on OfflineException catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(
         isOffline: true,
         offlineMessage: e.message,
       );
+      return;
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        offlineMessage: e.message,
+      );
     }
+
+    IdCardSubmission? submission;
+    if (hasToken) {
+      try {
+        submission = await repo.getIdCardVerificationStatus();
+      } on AppApiException {
+        // Ignore stale/expired token when checking optional ID card status on entry.
+      }
+      if (!ref.mounted) return;
+    }
+
+    StudentCapabilities? caps;
+    try {
+      caps = await repo.getMyCapabilities();
+    } on AppApiException {
+      // Guest / transient failure falls back to existing capabilities.
+    }
+    if (!ref.mounted) return;
+
+    state = state.copyWith(
+      idCardSubmission: submission ?? state.idCardSubmission,
+      capabilities: caps ?? state.capabilities,
+    );
   }
 
   /// Switches between Register (`02-02`) and Returning Sign-In (`02-08`).
@@ -456,6 +492,7 @@ class AuthFlowController extends Notifier<AuthFlowState> {
         mssv: state.mssv.trim(),
         idempotencyKey: key,
       );
+      if (!ref.mounted) return false;
       _startResendCountdown(challenge.resendCooldownSeconds);
       state = state.copyWith(
         isSubmitting: false,
@@ -465,6 +502,7 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return true;
     } on OfflineException catch (e) {
+      if (!ref.mounted) return false;
       _autosaveDraft();
       state = state.copyWith(
         isSubmitting: false,
@@ -473,13 +511,19 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return false;
     } on ValidationApiException catch (e) {
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isSubmitting: false,
         emailError: e.fieldErrors['email'],
         mssvError: e.fieldErrors['mssv'],
+        otpError: (e.fieldErrors['email'] == null &&
+                e.fieldErrors['mssv'] == null)
+            ? e.message
+            : null,
       );
       return false;
     } on RateLimitLockedException catch (e) {
+      if (!ref.mounted) return false;
       _startLockoutCountdown(e.retryAfter.inSeconds);
       state = state.copyWith(
         isSubmitting: false,
@@ -487,11 +531,29 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return false;
     } on SessionExpired401Exception catch (e) {
+      if (!ref.mounted) return false;
       _autosaveDraft();
       state = state.copyWith(
         isSubmitting: false,
         sessionExpired401: true,
         reauthBannerMessage: e.message,
+      );
+      return false;
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return false;
+      _autosaveDraft();
+      state = state.copyWith(
+        isSubmitting: false,
+        offlineMessage: e.message,
+        otpError: e.message,
+      );
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      _autosaveDraft();
+      state = state.copyWith(
+        isSubmitting: false,
+        offlineMessage: 'Không thể gửi mã OTP lúc này. Vui lòng thử lại.',
       );
       return false;
     }
@@ -534,9 +596,11 @@ class AuthFlowController extends Notifier<AuthFlowState> {
         otpSessionId: challenge.otpSessionId,
         otpCode: state.otpInput,
       );
+      if (!ref.mounted) return false;
       final courses = state.suggestedCourses.isEmpty
           ? await repo.getSuggestedCourses(student.universityId)
           : state.suggestedCourses;
+      if (!ref.mounted) return false;
 
       _resendTimer?.cancel();
       _lockoutTimer?.cancel();
@@ -549,6 +613,7 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return true;
     } on OfflineException catch (e) {
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isSubmitting: false,
         isOffline: true,
@@ -556,12 +621,14 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return false;
     } on ValidationApiException catch (e) {
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isSubmitting: false,
-        otpError: e.fieldErrors['otp'] ?? e.message,
+        otpError: e.fieldErrors['otpCode'] ?? e.fieldErrors['otp'] ?? e.message,
       );
       return false;
     } on RateLimitLockedException catch (e) {
+      if (!ref.mounted) return false;
       _startLockoutCountdown(e.retryAfter.inSeconds);
       state = state.copyWith(
         isSubmitting: false,
@@ -569,11 +636,26 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return false;
     } on SessionExpired401Exception catch (e) {
+      if (!ref.mounted) return false;
       _autosaveDraft();
       state = state.copyWith(
         isSubmitting: false,
         sessionExpired401: true,
         reauthBannerMessage: e.message,
+      );
+      return false;
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        otpError: e.message,
+      );
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        otpError: 'Không thể xác thực OTP lúc này. Vui lòng thử lại.',
       );
       return false;
     }
@@ -602,6 +684,7 @@ class AuthFlowController extends Notifier<AuthFlowState> {
         mssv: state.mssv.trim(),
         idempotencyKey: 'otp-resend-$_idempotencySeq',
       );
+      if (!ref.mounted) return false;
       _startResendCountdown(challenge.resendCooldownSeconds);
       state = state.copyWith(
         isSubmitting: false,
@@ -611,17 +694,49 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return true;
     } on OfflineException catch (e) {
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isSubmitting: false,
         isOffline: true,
         offlineMessage: e.message,
       );
       return false;
+    } on ValidationApiException catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        otpError: e.fieldErrors['email'] ?? e.fieldErrors['mssv'] ?? e.message,
+      );
+      return false;
     } on RateLimitLockedException catch (e) {
+      if (!ref.mounted) return false;
       _startLockoutCountdown(e.retryAfter.inSeconds);
       state = state.copyWith(
         isSubmitting: false,
         otpError: e.message,
+      );
+      return false;
+    } on SessionExpired401Exception catch (e) {
+      if (!ref.mounted) return false;
+      _autosaveDraft();
+      state = state.copyWith(
+        isSubmitting: false,
+        sessionExpired401: true,
+        reauthBannerMessage: e.message,
+      );
+      return false;
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        otpError: e.message,
+      );
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        otpError: 'Không thể gửi lại mã OTP lúc này. Vui lòng thử lại.',
       );
       return false;
     }
@@ -644,16 +759,92 @@ class AuthFlowController extends Notifier<AuthFlowState> {
     );
   }
 
+  /// Requests a `REAUTH` OTP challenge before submitting `02-12` (`M-AUTH-04`).
+  Future<bool> requestReauthOtp() async {
+    if (state.isSubmitting) return false;
+    final email = state.email.trim();
+    final mssv = state.mssv.trim();
+    if (email.isEmpty || mssv.isEmpty) {
+      state = state.copyWith(
+        otpError: 'Vui lòng nhập đầy đủ email .edu.vn và MSSV trước khi gửi mã.',
+      );
+      return false;
+    }
+
+    state = state.copyWith(isSubmitting: true, otpError: null);
+    final repo = ref.read(authRepositoryProvider);
+    _idempotencySeq += 1;
+    final key = 'otp-reauth-$_idempotencySeq';
+
+    try {
+      final challenge = await repo.requestOtp(
+        mode: AuthFormMode.reauth,
+        universityId: state.selectedUniversityId,
+        email: email,
+        mssv: mssv,
+        idempotencyKey: key,
+      );
+      if (!ref.mounted) return false;
+      _startResendCountdown(challenge.resendCooldownSeconds);
+      state = state.copyWith(
+        isSubmitting: false,
+        otpChallenge: challenge,
+        otpError: null,
+      );
+      return true;
+    } on RateLimitLockedException catch (e) {
+      if (!ref.mounted) return false;
+      _startLockoutCountdown(e.retryAfter.inSeconds);
+      state = state.copyWith(
+        isSubmitting: false,
+        sessionExpired401: false,
+        otpError: e.message,
+      );
+      return false;
+    } on ValidationApiException catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        otpError: e.fieldErrors['email'] ?? e.fieldErrors['mssv'] ?? e.message,
+      );
+      return false;
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(isSubmitting: false, otpError: e.message);
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        otpError: 'Không thể gửi mã xác thực lại. Vui lòng thử lại.',
+      );
+      return false;
+    }
+  }
+
   /// Completes `401` in-place re-authentication (`M-AUTH-04`, `FLOW-11`).
   Future<bool> submitInPlaceReauth(String otpCode) async {
     if (state.isSubmitting) return false;
+    final useMockApi = ref.read(mockEnvProvider).useMockApi;
+    var challengeId = state.otpChallenge?.otpSessionId ?? '';
+    if (!useMockApi && challengeId.isEmpty) {
+      state = state.copyWith(
+        otpError: 'Vui lòng bấm "Gửi mã OTP" để nhận mã xác thực lại trước.',
+      );
+      return false;
+    }
+    if (challengeId.isEmpty) {
+      challengeId = 'reauth-mock';
+    }
+
     state = state.copyWith(isSubmitting: true, otpError: null);
     final repo = ref.read(authRepositoryProvider);
     try {
       await repo.reauthenticateInPlace(
-        otpSessionId: state.otpChallenge?.otpSessionId ?? 'reauth-mock',
+        otpSessionId: challengeId,
         otpCode: otpCode,
       );
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isSubmitting: false,
         sessionExpired401: false,
@@ -662,17 +853,33 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return true;
     } on ValidationApiException catch (e) {
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isSubmitting: false,
-        otpError: e.fieldErrors['otp'] ?? e.message,
+        otpError: e.fieldErrors['otpCode'] ?? e.fieldErrors['otp'] ?? e.message,
       );
       return false;
     } on RateLimitLockedException catch (e) {
+      if (!ref.mounted) return false;
       _startLockoutCountdown(e.retryAfter.inSeconds);
       state = state.copyWith(
         isSubmitting: false,
         sessionExpired401: false,
         otpError: e.message,
+      );
+      return false;
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        otpError: e.message,
+      );
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        otpError: 'Không thể xác thực lại lúc này. Vui lòng thử lại.',
       );
       return false;
     }
@@ -704,13 +911,16 @@ class AuthFlowController extends Notifier<AuthFlowState> {
     final repo = ref.read(authRepositoryProvider);
     try {
       await repo.saveNextSemesterCourses(state.selectedCourseCodes);
+      if (!ref.mounted) return false;
       final caps = await repo.getMyCapabilities();
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isSubmitting: false,
         capabilities: caps,
       );
       return true;
     } on OfflineException catch (e) {
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isSubmitting: false,
         isOffline: true,
@@ -718,11 +928,26 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return false;
     } on SessionExpired401Exception catch (e) {
+      if (!ref.mounted) return false;
       _autosaveDraft();
       state = state.copyWith(
         isSubmitting: false,
         sessionExpired401: true,
         reauthBannerMessage: e.message,
+      );
+      return false;
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        offlineMessage: e.message,
+      );
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        isSubmitting: false,
+        offlineMessage: 'Không thể lưu môn học kỳ tới lúc này. Vui lòng thử lại.',
       );
       return false;
     }
@@ -744,7 +969,7 @@ class AuthFlowController extends Notifier<AuthFlowState> {
     final photo = await adapter.pickOrCaptureFrontCard(
       applyPrivacyMask: state.maskSensitiveRegion,
     );
-    if (photo == null) return;
+    if (!ref.mounted || photo == null) return;
     state = state.copyWith(
       pickedIdCard: photo,
       idCardError: null,
@@ -813,7 +1038,9 @@ class AuthFlowController extends Notifier<AuthFlowState> {
         photo: photo,
         idempotencyKey: 'id-card-req-$_idempotencySeq',
       );
+      if (!ref.mounted) return false;
       final caps = await repo.getMyCapabilities();
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isSubmitting: false,
         idCardSubmission: submission,
@@ -824,6 +1051,7 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       return true;
     } on Timeout15sException catch (e) {
       // Preserve picked photo & draft (`RB-07`).
+      if (!ref.mounted) return false;
       _autosaveDraft();
       state = state.copyWith(
         isSubmitting: false,
@@ -832,6 +1060,7 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return false;
     } on OfflineException catch (e) {
+      if (!ref.mounted) return false;
       _autosaveDraft();
       state = state.copyWith(
         isSubmitting: false,
@@ -840,6 +1069,7 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return false;
     } on ValidationApiException catch (e) {
+      if (!ref.mounted) return false;
       state = state.copyWith(
         isSubmitting: false,
         fullNameError: e.fieldErrors['fullName'],
@@ -848,11 +1078,28 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return false;
     } on SessionExpired401Exception catch (e) {
+      if (!ref.mounted) return false;
       _autosaveDraft();
       state = state.copyWith(
         isSubmitting: false,
         sessionExpired401: true,
         reauthBannerMessage: e.message,
+      );
+      return false;
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return false;
+      _autosaveDraft();
+      state = state.copyWith(
+        isSubmitting: false,
+        idCardError: e.message,
+      );
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      _autosaveDraft();
+      state = state.copyWith(
+        isSubmitting: false,
+        idCardError: 'Không thể gửi ảnh thẻ sinh viên lúc này. Vui lòng thử lại.',
       );
       return false;
     }
@@ -868,12 +1115,19 @@ class AuthFlowController extends Notifier<AuthFlowState> {
     final repo = ref.read(authRepositoryProvider);
     try {
       final result = await repo.cancelIdCardSubmission(submissionId);
+      if (!ref.mounted) {
+        return const CancelIdCardResult(outcome: CancelIdCardOutcome.cancelled);
+      }
       final caps = await repo.getMyCapabilities();
+      if (!ref.mounted) {
+        return const CancelIdCardResult(outcome: CancelIdCardOutcome.cancelled);
+      }
       if (result.outcome == CancelIdCardOutcome.alreadyApproved &&
           result.verifiedStudent != null) {
         final courses = state.suggestedCourses.isEmpty
             ? await repo.getSuggestedCourses(result.verifiedStudent!.universityId)
             : state.suggestedCourses;
+        if (!ref.mounted) return result;
         state = state.copyWith(
           isSubmitting: false,
           verifiedStudent: result.verifiedStudent,
@@ -889,6 +1143,9 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return result;
     } on OfflineException catch (e) {
+      if (!ref.mounted) {
+        return const CancelIdCardResult(outcome: CancelIdCardOutcome.cancelled);
+      }
       state = state.copyWith(
         isSubmitting: false,
         isOffline: true,
@@ -896,11 +1153,32 @@ class AuthFlowController extends Notifier<AuthFlowState> {
       );
       return const CancelIdCardResult(outcome: CancelIdCardOutcome.cancelled);
     } on SessionExpired401Exception catch (e) {
+      if (!ref.mounted) {
+        return const CancelIdCardResult(outcome: CancelIdCardOutcome.cancelled);
+      }
       _autosaveDraft();
       state = state.copyWith(
         isSubmitting: false,
         sessionExpired401: true,
         reauthBannerMessage: e.message,
+      );
+      return const CancelIdCardResult(outcome: CancelIdCardOutcome.cancelled);
+    } on AppApiException catch (e) {
+      if (!ref.mounted) {
+        return const CancelIdCardResult(outcome: CancelIdCardOutcome.cancelled);
+      }
+      state = state.copyWith(
+        isSubmitting: false,
+        idCardError: e.message,
+      );
+      return const CancelIdCardResult(outcome: CancelIdCardOutcome.cancelled);
+    } on Exception {
+      if (!ref.mounted) {
+        return const CancelIdCardResult(outcome: CancelIdCardOutcome.cancelled);
+      }
+      state = state.copyWith(
+        isSubmitting: false,
+        idCardError: 'Không thể hủy hồ sơ duyệt thẻ lúc này. Vui lòng thử lại.',
       );
       return const CancelIdCardResult(outcome: CancelIdCardOutcome.cancelled);
     }
@@ -912,14 +1190,18 @@ class AuthFlowController extends Notifier<AuthFlowState> {
     IdCardReviewStatus decision,
   ) async {
     final repo = ref.read(authRepositoryProvider);
-    if (repo is! MockAuthRepository) return state.idCardSubmission;
+    final previousSubmission = state.idCardSubmission;
+    if (repo is! MockAuthRepository) return previousSubmission;
     final updated = await repo.simulateIdCardReviewDecision(decision);
+    if (!ref.mounted) return previousSubmission;
     final caps = await repo.getMyCapabilities();
+    if (!ref.mounted) return previousSubmission;
     if (updated != null && updated.status == IdCardReviewStatus.approved) {
       final student = repo.buildVerifiedStudentFromIdCard(updated);
       final courses = state.suggestedCourses.isEmpty
           ? await repo.getSuggestedCourses(student.universityId)
           : state.suggestedCourses;
+      if (!ref.mounted) return previousSubmission;
       state = state.copyWith(
         idCardSubmission: updated,
         verifiedStudent: student,
@@ -939,13 +1221,17 @@ class AuthFlowController extends Notifier<AuthFlowState> {
   ///
   /// Returns refreshed [StudentCapabilities] and updates `state.capabilities`.
   Future<StudentCapabilities> refreshCapabilities() async {
+    final fallbackCaps = state.capabilities;
     final repo = ref.read(authRepositoryProvider);
     try {
       final caps = await repo.getMyCapabilities();
+      if (!ref.mounted) return fallbackCaps;
       state = state.copyWith(capabilities: caps);
       return caps;
-    } on OfflineException {
-      return state.capabilities;
+    } on AppApiException {
+      return fallbackCaps;
+    } on Exception {
+      return fallbackCaps;
     }
   }
 
@@ -973,9 +1259,14 @@ class AuthFlowController extends Notifier<AuthFlowState> {
 
   void _startResendCountdown(int seconds) {
     _resendTimer?.cancel();
+    if (!ref.mounted) return;
     state = state.copyWith(resendRemainingSeconds: seconds);
     if (seconds <= 0) return;
     _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!ref.mounted) {
+        timer.cancel();
+        return;
+      }
       if (state.resendRemainingSeconds <= 1) {
         timer.cancel();
         state = state.copyWith(resendRemainingSeconds: 0);
@@ -989,9 +1280,14 @@ class AuthFlowController extends Notifier<AuthFlowState> {
 
   void _startLockoutCountdown(int seconds) {
     _lockoutTimer?.cancel();
+    if (!ref.mounted) return;
     state = state.copyWith(lockoutRemainingSeconds: seconds);
     if (seconds <= 0) return;
     _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!ref.mounted) {
+        timer.cancel();
+        return;
+      }
       if (state.lockoutRemainingSeconds <= 1) {
         timer.cancel();
         state = state.copyWith(lockoutRemainingSeconds: 0);

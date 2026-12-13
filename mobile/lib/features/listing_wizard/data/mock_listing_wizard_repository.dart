@@ -23,7 +23,8 @@ class MockListingPhotoPickerAdapter implements ListingPhotoPickerAdapter {
 /// In-memory implementation of [LocalListingDraftStore] seeding `2` drafts for
 /// `05-10` while keeping a clean Drift swap seam.
 class InMemoryListingDraftStore implements LocalListingDraftStore {
-  InMemoryListingDraftStore() {
+  InMemoryListingDraftStore({bool seedMockDrafts = true}) {
+    if (!seedMockDrafts) return;
     _drafts.addAll(<ListingWizardDraft>[
       ListingWizardDraft(
         draftId: 'draft-mt1005-offline',
@@ -94,6 +95,11 @@ class InMemoryListingDraftStore implements LocalListingDraftStore {
   @override
   void deleteDraft(String draftId) {
     _drafts.removeWhere((e) => e.draftId == draftId);
+  }
+
+  @override
+  void clear() {
+    _drafts.clear();
   }
 }
 

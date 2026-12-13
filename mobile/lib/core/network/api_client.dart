@@ -99,7 +99,20 @@ class ApiClient {
         if (statusCode == 401 &&
             !alreadyRetried &&
             !_isPublicAuthPath(error.requestOptions.path)) {
-          final refreshed = await _refreshTokensSingleFlight();
+          bool refreshed = false;
+          try {
+            refreshed = await _refreshTokensSingleFlight();
+          } on AppApiException catch (refreshErr) {
+            handler.reject(
+              DioException(
+                requestOptions: error.requestOptions,
+                response: error.response,
+                type: error.type,
+                error: refreshErr,
+              ),
+            );
+            return;
+          }
           if (refreshed) {
             final newAccessToken = await tokenStorage.readAccessToken();
             final retryHeaders =
@@ -192,9 +205,20 @@ class ApiClient {
         refreshToken: refresh,
       );
       return true;
-    } catch (_) {
-      await tokenStorage.clearTokens();
-      return false;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (status == 401 || status == 403) {
+        await tokenStorage.clearTokens();
+        return false;
+      }
+      final mapped = mapDioException(e);
+      if (mapped != null) {
+        throw mapped;
+      }
+      throw ServerApiException(
+        'Không thể làm mới phiên đăng nhập. Vui lòng thử lại.',
+        status,
+      );
     }
   }
 
@@ -381,10 +405,7 @@ class ApiClient {
       401 => SessionExpired401Exception(
           message ?? 'Phiên đăng nhập đã hết hạn. Vui lòng xác thực lại.',
         ),
-      403 => Unverified403Exception(
-          message ??
-              'Tài khoản cần được xác thực sinh viên để dùng tính năng này.',
-        ),
+      403 => _map403Exception(body, message),
       404 => NotFound404Exception(
           message ?? 'Nội dung không còn tồn tại hoặc đã bị gỡ.',
           body['resourceId']?.toString(),
@@ -401,8 +422,42 @@ class ApiClient {
           message:
               message ?? 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.',
         ),
+      405 || 415 => ServerApiException(
+          message ?? 'Yêu cầu chưa được máy chủ hỗ trợ.',
+          statusCode,
+        ),
+      _ when statusCode != null && statusCode >= 500 => ServerApiException(
+          message ?? 'Hệ thống đang bận. Vui lòng thử lại sau.',
+          statusCode,
+        ),
       _ => null,
     };
+  }
+
+  AppApiException _map403Exception(
+    Map<dynamic, dynamic> body,
+    String? message,
+  ) {
+    final rawCode = body['code']?.toString().trim().toUpperCase();
+    final lowerMsg = (message ?? '').toLowerCase();
+    final isOwnershipOrPermissionMessage =
+        lowerMsg.contains('không có quyền') ||
+        lowerMsg.contains('permission') ||
+        lowerMsg.contains('forbidden');
+    if (rawCode == 'FORBIDDEN_403' ||
+        rawCode == 'ACCESS_DENIED' ||
+        (rawCode != null &&
+            rawCode.isNotEmpty &&
+            rawCode != 'AUTH_403_UNVERIFIED') ||
+        isOwnershipOrPermissionMessage) {
+      return Forbidden403Exception(
+        message ?? 'Bạn không có quyền thực hiện thao tác này.',
+      );
+    }
+    return Unverified403Exception(
+      message ??
+          'Tài khoản cần được xác thực sinh viên để dùng tính năng này.',
+    );
   }
 
   String? _extractMessage(Map<dynamic, dynamic> body) {

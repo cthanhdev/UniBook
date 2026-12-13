@@ -5,10 +5,15 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unibook_mobile/core/network/network.dart';
+import 'package:unibook_mobile/features/auth/data/mock_auth_repository.dart';
+import 'package:unibook_mobile/features/auth/data/remote_auth_repository.dart';
+import 'package:unibook_mobile/features/auth/domain/auth_repository.dart';
 import 'package:unibook_mobile/features/book_detail/data/mock_book_detail_repository.dart';
 import 'package:unibook_mobile/features/book_detail/data/remote_book_detail_repository.dart';
 import 'package:unibook_mobile/features/book_detail/domain/book_detail_repository.dart';
 import 'package:unibook_mobile/features/book_detail/presentation/book_detail_providers.dart';
+import 'package:unibook_mobile/features/discovery/data/mock_discovery_repository.dart';
+import 'package:unibook_mobile/features/discovery/data/remote_discovery_repository.dart';
 import 'package:unibook_mobile/features/discovery/domain/discovery_repository.dart';
 import 'package:unibook_mobile/features/handover/data/mock_handover_repository.dart';
 import 'package:unibook_mobile/features/handover/presentation/handover_providers.dart';
@@ -98,6 +103,7 @@ void main() {
                 'formulaAsideNote': '',
                 'marginHandwrittenNote': '',
                 'cameraCaptureSummary': 'Ánh sáng tự nhiên',
+                'publicUrl': 'http://localhost:9000/unibook/listings/u1/cover.webp',
                 'footerCredit': '© ĐHQG',
                 'isCover': true,
               },
@@ -194,6 +200,10 @@ void main() {
       expect(detail.id, uuid1);
       expect(detail.status, BookListingStatus.available);
       expect(detail.highlightPages.single.isCover, isTrue);
+      expect(
+        detail.highlightPages.single.imageUrl,
+        'http://localhost:9000/unibook/listings/u1/cover.webp',
+      );
       expect(detail.seller?.displayName, 'Hoàng Nam');
       expect(favoritesStore.contains(uuid1), isTrue);
       expect(repo.loadCachedBookDetail(uuid1)?.title, detail.title);
@@ -618,6 +628,571 @@ void main() {
         container.read(settingsNotificationsRepositoryProvider),
         isA<MockSettingsNotificationsRepository>(),
       );
+    });
+
+    test('RemoteDiscoveryRepository sends q and courseCode query parameters to search and count',
+        () async {
+      final recordedParams = <String, Map<String, dynamic>>{};
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        recordedParams[options.path] = Map<String, dynamic>.from(options.queryParameters);
+        if (options.path == '/api/v1/listings/search/count') {
+          return _jsonResponse(<String, Object?>{'count': 3}, 200);
+        }
+        if (options.path == '/api/v1/listings/search') {
+          return _jsonResponse(<String, Object?>{
+            'items': <Map<String, Object?>>[
+              <String, Object?>{
+                'id': 'lst-cov-1',
+                'courseCode': 'CO2003',
+                'title': 'DSA',
+                'coverShortTitle': 'DSA',
+                'coverSubtitle': 'HCMUT',
+                'paletteName': 'blue',
+                'mode': 'SELL',
+                'priceVnd': 45000,
+                'conditionPercent': 90,
+                'highlightLabel': 'Ít đánh dấu (1 mục)',
+                'coverImageUrl':
+                    'http://localhost:9000/unibook/listings/u1/cover.webp',
+                'sellerName': 'Nam',
+                'sellerInitials': 'NA',
+                'sellerRating': 5.0,
+                'campusId': 'cs1',
+              },
+            ],
+            'totalCampusBooks': 3,
+            'nextSemesterMatchCount': 1,
+            'isNewCampusEmpty': false,
+            'hasPartialBannerError': false,
+          }, 200);
+        }
+        return _jsonResponse(const <Object?>[], 200);
+      });
+
+      final repo = RemoteDiscoveryRepository(
+        ApiClient(
+          tokenStorage: InMemoryTokenStorage(),
+          dio: mainDio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        ),
+        cache: InMemoryLocalDiscoveryCache(),
+      );
+
+      const filter = DiscoveryFilter(
+        query: 'Cấu trúc dữ liệu',
+        courseCodeFilter: 'CO2003',
+        campusId: 'cs1',
+        mode: ListingExchangeMode.sell,
+        minCondition85: true,
+      );
+
+      final count = await repo.previewFilterCount(filter);
+      expect(count, 3);
+      final feedResult = await repo.fetchExploreFeed(
+        filter: filter,
+        nextSemesterCourseCodes: const <String>['CO2003'],
+      );
+      expect(
+        feedResult.items.single.coverImageUrl,
+        'http://localhost:9000/unibook/listings/u1/cover.webp',
+      );
+
+      for (final path in <String>[
+        '/api/v1/listings/search/count',
+        '/api/v1/listings/search',
+      ]) {
+        final params = recordedParams[path]!;
+        expect(params['q'], 'Cấu trúc dữ liệu');
+        expect(params['courseCode'], 'CO2003');
+        expect(params.containsKey('query'), isFalse);
+        expect(params.containsKey('courseCodeFilter'), isFalse);
+        expect(params.containsKey('nextSemesterCourseCodes'), isFalse);
+      }
+    });
+
+    test('RemoteAuthRepository requests REAUTH OTP mode and reauthenticates in place',
+        () async {
+      String? requestedMode;
+      Map<String, dynamic>? reauthPayload;
+      final tokenStorage = InMemoryTokenStorage();
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        if (options.method == 'POST' && options.path == '/api/v1/auth/otp/request') {
+          requestedMode = (options.data as Map<String, dynamic>)['mode']?.toString();
+          return _jsonResponse(<String, Object?>{
+            'otpSessionId': '11111111-1111-1111-1111-111111111111',
+            'email': 'sv@hcmut.edu.vn',
+            'expiresInSeconds': 300,
+            'resendCooldownSeconds': 119,
+            'attemptsRemaining': 5,
+          }, 200);
+        }
+        if (options.method == 'POST' && options.path == '/api/v1/auth/reauth') {
+          reauthPayload = Map<String, dynamic>.from(options.data as Map);
+          return _jsonResponse(<String, Object?>{
+            'accessToken': 'new-access',
+            'refreshToken': 'new-refresh',
+          }, 200);
+        }
+        return _jsonResponse(<String, Object?>{}, 404);
+      });
+
+      final repo = RemoteAuthRepository(
+        ApiClient(
+          tokenStorage: tokenStorage,
+          dio: mainDio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        ),
+        draftStorage: InMemoryLocalDraftStorage(),
+      );
+
+      final challenge = await repo.requestOtp(
+        mode: AuthFormMode.reauth,
+        universityId: 'hcmut',
+        email: 'sv@hcmut.edu.vn',
+        mssv: '2210482',
+        idempotencyKey: 'reauth-1',
+      );
+      expect(requestedMode, 'REAUTH');
+
+      await repo.reauthenticateInPlace(
+        otpSessionId: challenge.otpSessionId,
+        otpCode: '123456',
+      );
+      expect(reauthPayload?['otpSessionId'], '11111111-1111-1111-1111-111111111111');
+      expect(reauthPayload?['otpCode'], '123456');
+      expect(await tokenStorage.readAccessToken(), 'new-access');
+    });
+
+    test('AUD-05 (FE): updateStorefrontListing presigns/uploads new photos and sends images',
+        () async {
+      List<dynamic>? presignRequestedFiles;
+      Map<String, dynamic>? patchPayload;
+      var uploadPutCount = 0;
+
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        if (options.method == 'POST' &&
+            options.path == '/api/v1/media/listings/presign') {
+          presignRequestedFiles =
+              (options.data as Map<String, dynamic>)['files'] as List<dynamic>?;
+          return _jsonResponse(<Map<String, Object?>>[
+            <String, Object?>{
+              'objectKey': 'listings/u-1/2026-12/new-photo.webp',
+              'uploadUrl': 'http://minio:9000/unibook/new-photo.webp',
+              'publicUrl': 'http://localhost:9000/unibook/listings/u-1/2026-12/new-photo.webp',
+            },
+          ], 200);
+        }
+        if (options.method == 'PATCH' &&
+            options.path == '/api/v1/listings/lst-edit-1') {
+          patchPayload = Map<String, dynamic>.from(options.data as Map);
+          return _jsonResponse(<String, Object?>{
+            'id': 'lst-edit-1',
+            'courseCode': 'CO2003',
+            'title': 'DSA',
+            'paletteName': 'blue',
+            'mode': 'SELL',
+            'priceVnd': 60000,
+            'conditionPercent': 90,
+          }, 200);
+        }
+        if (options.method == 'GET' && options.path == '/api/v1/me/listings') {
+          return _jsonResponse(<Map<String, Object?>>[
+            <String, Object?>{
+              'id': 'lst-edit-1',
+              'courseCode': 'CO2003',
+              'title': 'DSA',
+              'paletteName': 'blue',
+              'mode': 'SELL',
+              'priceVnd': 60000,
+              'conditionPercent': 90,
+              'tab': 'ACTIVE',
+              'photos': <Map<String, Object?>>[
+                <String, Object?>{
+                  'id': 'ph-old',
+                  'label': 'Bìa trước',
+                  'objectKey': 'listings/u-1/2026-12/old-cover.webp',
+                  'isCover': true,
+                },
+                <String, Object?>{
+                  'id': 'ph-new',
+                  'label': 'Trang highlight mới',
+                  'objectKey': 'listings/u-1/2026-12/new-photo.webp',
+                  'isCover': false,
+                },
+              ],
+              'highlightTags': <String>['Chương 2'],
+            },
+          ], 200);
+        }
+        return _jsonResponse(<String, Object?>{}, 404);
+      });
+
+      final uploadDio = Dio();
+      uploadDio.httpClientAdapter = _FakeHttpClientAdapter((options, stream) async {
+        uploadPutCount += 1;
+        if (stream != null) {
+          await stream.drain<void>();
+        }
+        return ResponseBody.fromString('', 200);
+      });
+
+      final repo = RemoteProfileStorefrontRepository(
+        ApiClient(
+          tokenStorage: InMemoryTokenStorage(initialAccessToken: 'jwt-ok'),
+          dio: mainDio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+          uploadDio: uploadDio,
+        ),
+        draftStore: InMemoryListingDraftStore(),
+      );
+
+      final updated = await repo.updateStorefrontListing(
+        listingId: 'lst-edit-1',
+        priceVnd: 60000,
+        photos: const <PickedListingPhoto>[
+          PickedListingPhoto(
+            id: 'ph-old',
+            label: 'Bìa trước',
+            isCover: true,
+            sizeKb: 200,
+            uploadedObjectKey: 'listings/u-1/2026-12/old-cover.webp',
+          ),
+          PickedListingPhoto(
+            id: 'ph-new',
+            label: 'Trang highlight mới',
+            isCover: false,
+            sizeKb: 180,
+          ),
+        ],
+        highlightTags: const <String>['Chương 2'],
+      );
+
+      expect(presignRequestedFiles?.length, 1);
+      expect(uploadPutCount, 1);
+      final imagesPayload = patchPayload?['images'] as List<dynamic>?;
+      expect(imagesPayload?.length, 2);
+      expect(
+        (imagesPayload?[0] as Map)['objectKey'],
+        'listings/u-1/2026-12/old-cover.webp',
+      );
+      expect(
+        (imagesPayload?[1] as Map)['objectKey'],
+        'listings/u-1/2026-12/new-photo.webp',
+      );
+      expect(updated.photos.length, 2);
+    });
+
+    test('AUD-06: submitStudentIdCard normalizes filename and contentType to image/webp matching bytes',
+        () async {
+      Map<String, dynamic>? presignData;
+      String? uploadedContentType;
+      List<int>? uploadedHeader;
+
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        if (options.method == 'POST' &&
+            options.path == '/api/v1/verification/id-card/presign') {
+          presignData = Map<String, dynamic>.from(options.data as Map);
+          return _jsonResponse(<String, Object?>{
+            'objectKey': 'id-cards/2026-12/card.webp',
+            'uploadUrl': 'http://minio:9000/unibook/id-card.webp',
+          }, 200);
+        }
+        if (options.method == 'POST' &&
+            options.path == '/api/v1/verification/id-card') {
+          return _jsonResponse(<String, Object?>{
+            'accessToken': 'jwt-pending',
+            'refreshToken': 'ref-pending',
+            'submission': <String, Object?>{
+              'submissionId': 'sub-1',
+              'universityId': 'hcmut',
+              'universityName': 'HCMUT',
+              'fullName': 'Nguyễn Văn A',
+              'mssv': '2210482',
+              'status': 'PENDING_24H',
+              'estimatedRemainingText': '~24:00',
+              'maskedPreviewLabel': 'Đã che CCCD',
+            },
+          }, 201);
+        }
+        return _jsonResponse(<String, Object?>{}, 404);
+      });
+
+      final uploadDio = Dio();
+      uploadDio.httpClientAdapter = _FakeHttpClientAdapter((options, stream) async {
+        uploadedContentType = options.headers[Headers.contentTypeHeader]?.toString();
+        final chunks = <int>[];
+        if (stream != null) {
+          await for (final c in stream) {
+            chunks.addAll(c);
+          }
+        }
+        uploadedHeader = chunks.take(12).toList();
+        return ResponseBody.fromString('', 200);
+      });
+
+      final repo = RemoteAuthRepository(
+        ApiClient(
+          tokenStorage: InMemoryTokenStorage(),
+          dio: mainDio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+          uploadDio: uploadDio,
+        ),
+        draftStorage: InMemoryLocalDraftStorage(),
+      );
+
+      final submission = await repo.submitStudentIdCard(
+        universityId: 'hcmut',
+        fullName: 'Nguyễn Văn A',
+        mssv: '2210482',
+        photo: PickedIdCardPhoto(
+          id: 'id-1',
+          fileName: 'front_card.jpg',
+          sizeKb: 180,
+          capturedAt: DateTime(2026, 12, 1),
+        ),
+        idempotencyKey: 'idemp-aud06',
+      );
+
+      expect(presignData?['contentType'], 'image/webp');
+      expect(presignData?['fileName'], 'front_card.webp');
+      expect(uploadedContentType, 'image/webp');
+      expect(
+        uploadedHeader?.sublist(0, 4),
+        <int>[0x52, 0x49, 0x46, 0x46],
+      );
+      expect(
+        uploadedHeader?.sublist(8, 12),
+        <int>[0x57, 0x45, 0x42, 0x50],
+      );
+      expect(submission.status, IdCardReviewStatus.pending24h);
+    });
+
+    test('AUD-25: deleting local draft in MyStorefront removes it locally without Trash or UUID endpoints',
+        () async {
+      final calledMutations = <String>[];
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        if (options.method == 'GET' && options.path == '/api/v1/me/listings') {
+          return _jsonResponse(<Object?>[], 200);
+        }
+        calledMutations.add('${options.method} ${options.path}');
+        return _jsonResponse(<String, Object?>{'message': 'Invalid UUID'}, 422);
+      });
+
+      final draftStore = InMemoryListingDraftStore()..clear();
+      draftStore.saveDraft(
+        ListingWizardDraft(
+          draftId: 'draft-local-non-uuid',
+          courseCode: 'CO2003',
+          title: 'Bản nháp cục bộ',
+          updatedAt: DateTime(2026, 12, 1),
+        ),
+      );
+
+      final client = ApiClient(
+        tokenStorage: InMemoryTokenStorage(initialAccessToken: 'jwt-ok'),
+        dio: mainDio,
+        refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(client.tokenStorage),
+          apiClientProvider.overrideWithValue(client),
+          localListingDraftStoreProvider.overrideWithValue(draftStore),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(mockEnvProvider.notifier).setUseMockApi(false);
+
+      final sub = container.listen(myStorefrontControllerProvider, (_, _) {});
+      addTearDown(sub.close);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      final ctrl = container.read(myStorefrontControllerProvider.notifier);
+      final trashed = await ctrl.softDelete('draft-local-non-uuid');
+
+      expect(trashed, isNull);
+      expect(calledMutations, isEmpty);
+      expect(draftStore.loadDrafts(), isEmpty);
+      final items = container.read(myStorefrontControllerProvider).items;
+      expect(items, isEmpty);
+    });
+
+    test('AUD-08 (FE): resendOrSwitchEmail skips DELETE on resend and awaits DELETE before POST when switching email',
+        () async {
+      final trace = <String>[];
+      var seq = 0;
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        trace.add('${options.method} ${options.path}');
+        if (options.method == 'POST' &&
+            options.path == '/api/v1/auth/otp/request') {
+          seq += 1;
+          final data = Map<String, dynamic>.from(options.data as Map);
+          return _jsonResponse(<String, Object?>{
+            'otpSessionId': 'otp-sess-$seq',
+            'email': data['email'],
+            'expiresInSeconds': 300,
+            'resendCooldownSeconds': 119,
+            'attemptsRemaining': 5,
+          }, 201);
+        }
+        if (options.method == 'DELETE' &&
+            options.path.startsWith('/api/v1/auth/otp/')) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          trace.add('DELETE_DONE ${options.path}');
+          return _jsonResponse(null, 204);
+        }
+        return _jsonResponse(<String, Object?>{}, 404);
+      });
+
+      final repo = RemoteAuthRepository(
+        ApiClient(
+          tokenStorage: InMemoryTokenStorage(),
+          dio: mainDio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        ),
+        draftStorage: InMemoryLocalDraftStorage(),
+      );
+
+      final first = await repo.requestOtp(
+        mode: AuthFormMode.register,
+        universityId: 'hcmut',
+        email: 'a@hcmut.edu.vn',
+        mssv: '2210001',
+        idempotencyKey: 'k-1',
+      );
+      trace.clear();
+
+      // Same email -> resend must NOT call DELETE /api/v1/auth/otp/{id}.
+      final resent = await repo.resendOrSwitchEmail(
+        previousOtpSessionId: first.otpSessionId,
+        mode: AuthFormMode.register,
+        universityId: 'hcmut',
+        email: 'a@hcmut.edu.vn',
+        mssv: '2210001',
+        idempotencyKey: 'k-2',
+      );
+      expect(trace, <String>['POST /api/v1/auth/otp/request']);
+
+      trace.clear();
+      // Switching email -> DELETE must finish strictly BEFORE next POST /otp/request.
+      await repo.resendOrSwitchEmail(
+        previousOtpSessionId: resent.otpSessionId,
+        mode: AuthFormMode.register,
+        universityId: 'hcmut',
+        email: 'b@hcmut.edu.vn',
+        mssv: '2210001',
+        idempotencyKey: 'k-3',
+      );
+      expect(
+        trace,
+        <String>[
+          'DELETE /api/v1/auth/otp/otp-sess-2',
+          'DELETE_DONE /api/v1/auth/otp/otp-sess-2',
+          'POST /api/v1/auth/otp/request',
+        ],
+      );
+    });
+
+    test('AUD-24 (FE): ListingWizardController reuses Idempotency-Key across timeout retry and rotates on edit',
+        () async {
+      final seenIdempotencyKeys = <String>[];
+      var attempt = 0;
+
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        if (options.path.endsWith('/price-guide')) {
+          return _jsonResponse(<String, Object?>{
+            'courseCode': 'MT1005',
+            'courseName': 'Giải tích 2',
+            'minVnd': 25000,
+            'maxVnd': 60000,
+            'suggestedVnd': 45000,
+            'demandCount': 5,
+          }, 200);
+        }
+        if (options.path == '/api/v1/media/listings/presign') {
+          return _jsonResponse(<Map<String, Object?>>[
+            <String, Object?>{
+              'objectKey': 'listings/u-1/2026-12/cover.webp',
+              'uploadUrl': 'http://minio:9000/unibook/cover.webp',
+            },
+          ], 200);
+        }
+        if (options.path == '/api/v1/listings') {
+          attempt += 1;
+          seenIdempotencyKeys.add(
+            options.headers['Idempotency-Key']?.toString() ?? '',
+          );
+          if (attempt == 1) {
+            throw DioException(
+              requestOptions: options,
+              type: DioExceptionType.receiveTimeout,
+            );
+          }
+          return _jsonResponse(<String, Object?>{
+            'id': 'lst-created-$attempt',
+            'courseCode': 'MT1005',
+            'title': 'Giáo trình Giải tích 2',
+            'autoMatchedStudentsCount': 4,
+            'campusLabel': 'ĐH Bách Khoa • Cơ sở 1',
+          }, 201);
+        }
+        return _jsonResponse(<String, Object?>{}, 404);
+      });
+
+      final uploadDio = Dio();
+      uploadDio.httpClientAdapter = _FakeHttpClientAdapter((options, stream) async {
+        if (stream != null) await stream.drain<void>();
+        return ResponseBody.fromString('', 200);
+      });
+
+      final client = ApiClient(
+        tokenStorage: InMemoryTokenStorage(initialAccessToken: 'jwt-ok'),
+        dio: mainDio,
+        refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        uploadDio: uploadDio,
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(client.tokenStorage),
+          apiClientProvider.overrideWithValue(client),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(mockEnvProvider.notifier).setUseMockApi(false);
+
+      final ctrl = container.read(listingWizardControllerProvider.notifier);
+      ctrl.setCourseCode('MT1005');
+      ctrl.setTitle('Giáo trình Giải tích 2');
+      ctrl.setPriceInput('45000');
+      await ctrl.pickPhoto(isCover: true);
+      // Attempt 1 fails with receiveTimeout -> key must be saved on draft.
+      final ok1 = await ctrl.submitListing();
+      expect(ok1, isFalse);
+      final savedKey = container.read(listingWizardControllerProvider).draft.idempotencyKey;
+      expect(savedKey, isNotNull);
+
+      // Retry without editing -> must reuse exact same Idempotency-Key.
+      final ok2 = await ctrl.submitListing();
+      expect(ok2, isTrue);
+      expect(seenIdempotencyKeys.length, 2);
+      expect(seenIdempotencyKeys[0], isNotEmpty);
+      expect(seenIdempotencyKeys[1], seenIdempotencyKeys[0]);
+
+      // Edit title -> next publish must rotate Idempotency-Key.
+      ctrl.setTitle('Giáo trình Giải tích 2 (Bản mới 2026)');
+      final ok3 = await ctrl.submitListing();
+      expect(ok3, isTrue);
+      expect(seenIdempotencyKeys.length, 3);
+      expect(seenIdempotencyKeys[2], isNot(seenIdempotencyKeys[1]));
     });
   });
 }

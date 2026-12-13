@@ -144,6 +144,11 @@ class MockSessionBootstrapRepository implements SessionBootstrapRepository {
   }
 
   @override
+  Future<void> signOut() async {
+    setDebugStartupState(SessionStartupState.firstLaunch);
+  }
+
+  @override
   void setDebugStartupState(SessionStartupState state) {
     switch (state) {
       case SessionStartupState.firstLaunch:

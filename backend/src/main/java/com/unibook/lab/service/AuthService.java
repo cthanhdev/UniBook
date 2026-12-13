@@ -130,8 +130,10 @@ public class AuthService {
             throw ApiException.validation("Thông tin xác thực chưa hợp lệ.", fieldErrors);
         }
 
+        String syntheticEmail = mssv.toLowerCase(Locale.ROOT) + "@" + allowedDomain;
         userRepository.findByUniversityIdAndMssv(university.getId(), mssv)
                 .filter(existing -> !existing.getEmail().equalsIgnoreCase(email))
+                .filter(existing -> existing.isVerified() || !existing.getEmail().equalsIgnoreCase(syntheticEmail))
                 .ifPresent(existing -> {
                     throw ApiException.conflict("MSSV này đã được liên kết với một email sinh viên khác.");
                 });
@@ -152,7 +154,9 @@ public class AuthService {
                 now.plusSeconds(OTP_TTL_SECONDS)
         );
         challenge = otpChallengeRepository.save(challenge);
-        log.info("[LAB OTP] email={} code={}", email, otpCode);
+        if (exposeDevOtp) {
+            log.debug("[LAB OTP] email={} code={}", email, otpCode);
+        }
 
         int reportedCooldown = otpResendCooldownSeconds > 0
                 ? (int) otpResendCooldownSeconds
@@ -282,6 +286,9 @@ public class AuthService {
     public SessionBootstrapDto updatePreferences(UUID userId, PreferencesPatchDto request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản sinh viên.", userId.toString()));
+        if (request == null) {
+            return toSessionBootstrapDto(user);
+        }
 
         if (request.hasCompletedOnboarding() != null) {
             user.setHasCompletedOnboarding(request.hasCompletedOnboarding());
@@ -319,6 +326,19 @@ public class AuthService {
                         session.getId().equals(currentSessionId)
                 ))
                 .toList();
+    }
+
+    public Map<String, Boolean> logout(UUID userId, UUID sessionId) {
+        if (sessionId == null) {
+            return Map.of("loggedOut", true);
+        }
+        userSessionRepository.findByIdAndUserId(sessionId, userId).ifPresent(session -> {
+            if (session.getRevokedAt() == null) {
+                session.setRevokedAt(Instant.now());
+                userSessionRepository.save(session);
+            }
+        });
+        return Map.of("loggedOut", true);
     }
 
     public Map<String, Boolean> revokeSession(UUID userId, UUID sessionId) {
@@ -396,7 +416,7 @@ public class AuthService {
             return;
         }
         otpChallengeRepository.findFirstByEmailIgnoreCaseOrderByCreatedAtDesc(email)
-                .filter(latest -> latest.getUsedAt() == null && !latest.isInvalidated())
+                .filter(latest -> latest.getUsedAt() == null)
                 .ifPresent(latest -> {
                     Instant allowedAt = latest.getCreatedAt().plusSeconds(otpResendCooldownSeconds);
                     if (allowedAt.isAfter(now)) {
@@ -462,13 +482,21 @@ public class AuthService {
             return existing;
         }
 
-        userRepository.findByUniversityIdAndMssv(challenge.getUniversityId(), challenge.getMssv())
-                .ifPresent(conflict -> {
-                    throw ApiException.conflict("MSSV này đã được liên kết với một email sinh viên khác.");
-                });
-
         University university = universityRepository.findById(challenge.getUniversityId())
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy trường đại học.", challenge.getUniversityId()));
+        String allowedDomain = university.getAllowedEmailDomain().toLowerCase(Locale.ROOT);
+        String syntheticEmail = challenge.getMssv().toLowerCase(Locale.ROOT) + "@" + allowedDomain;
+
+        User byMssv = userRepository.findByUniversityIdAndMssv(challenge.getUniversityId(), challenge.getMssv())
+                .orElse(null);
+        if (byMssv != null) {
+            if (!byMssv.isVerified() && byMssv.getEmail().equalsIgnoreCase(syntheticEmail)) {
+                byMssv.setEmail(challenge.getEmail());
+                byMssv.setVerified(true);
+                return userRepository.save(byMssv);
+            }
+            throw ApiException.conflict("MSSV này đã được liên kết với một email sinh viên khác.");
+        }
 
         String mssv = challenge.getMssv();
         String cohort = deriveCohort(mssv);

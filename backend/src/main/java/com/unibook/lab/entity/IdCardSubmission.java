@@ -41,7 +41,7 @@ public class IdCardSubmission {
     @Column(nullable = false, length = 32)
     private String mssv;
 
-    @Column(name = "object_key", nullable = false, length = 255)
+    @Column(name = "object_key", nullable = false, length = 255, unique = true)
     private String objectKey;
 
     @Column(name = "auto_mask_applied", nullable = false)

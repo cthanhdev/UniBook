@@ -29,14 +29,19 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Handles verified textbook listing creation (`POST /api/v1/listings`) and owner edits (`PATCH /api/v1/listings/{id}`).
@@ -47,7 +52,7 @@ public class ListingManageService {
 
     private static final Pattern COURSE_CODE_PATTERN = Pattern.compile("^[A-Z0-9]{4,16}$");
     private static final Pattern LISTING_OBJECT_KEY_PATTERN =
-            Pattern.compile("^listings/\\d{4}-\\d{2}/[A-Za-z0-9_-]+\\.(webp|jpg|png)$");
+            Pattern.compile("^listings/[0-9a-fA-F-]{36}/\\d{4}-\\d{2}/[A-Za-z0-9_-]+\\.(webp|jpg|png)$");
     private static final List<String> PALETTES = List.of("blue", "mint", "peach", "sand", "neutral");
     private static final int MIN_SELL_PRICE_VND = 1000;
     private static final int MIN_SWAP_DELTA_VND = -15000;
@@ -93,6 +98,9 @@ public class ListingManageService {
 
     public PublishListingResponseDto createListing(UUID userId, CreateListingRequestDto request) {
         User seller = authService.requireVerifiedUser(userId);
+        if (request == null) {
+            throw ApiException.validation("Thiếu thông tin tin đăng.", Map.of("request", "Dữ liệu gửi lên không được rỗng."));
+        }
 
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         String courseCode = request.courseCode() == null ? "" : request.courseCode().trim().toUpperCase(Locale.ROOT);
@@ -106,6 +114,8 @@ public class ListingManageService {
         }
 
         ValidatedListingFields validated = validateModeAndCondition(
+                seller.getId(),
+                null,
                 request.mode(),
                 request.priceVnd(),
                 request.swapTargetCourse(),
@@ -125,7 +135,7 @@ public class ListingManageService {
         List<String> handoffSpots = resolveHandoffSpots(request.campusSpotIds(), campus);
         String conditionNote = normalizeConditionNote(request.conditionNote(), validated.conditionPercent());
         String freebieDescription = normalizeNullableText(request.freebieDescription(), 255);
-        String highlightLabel = highlightTags.isEmpty() ? "Chưa viết" : "Highlight " + highlightTags.size() + " mục";
+        String highlightLabel = formatHighlightLabel(highlightTags);
         String palette = PALETTES.get(Math.abs(courseCode.hashCode()) % PALETTES.size());
         String shortTitle = cap(title, 64);
         String subtitle = cap(seller.getUniversity().getShortCode() + " • " + courseCode, 80);
@@ -174,6 +184,15 @@ public class ListingManageService {
             throw ApiException.forbidden("Bạn không có quyền chỉnh sửa tin đăng của người khác.");
         }
         User seller = authService.requireVerifiedUser(userId);
+        if (listing.getStatus() == ListingStatus.SOLD) {
+            throw ApiException.conflict("Tin đăng đã bán/đổi. Vui lòng mở bán lại trước khi chỉnh sửa.");
+        }
+        if (listing.isHasActiveDeal()) {
+            throw ApiException.conflict("Tin đăng đang có giao dịch diễn ra, không thể chỉnh sửa lúc này.");
+        }
+        if (request == null) {
+            throw ApiException.validation("Thiếu thông tin cập nhật.", Map.of("request", "Dữ liệu gửi lên không được rỗng."));
+        }
 
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         String title = request.title() != null ? request.title().trim() : listing.getTitle();
@@ -195,6 +214,8 @@ public class ListingManageService {
 
         boolean imagesProvided = request.images() != null;
         ValidatedListingFields validated = validateModeAndCondition(
+                seller.getId(),
+                listing.getId(),
                 effectiveMode,
                 effectivePriceInput,
                 effectiveSwapTargetInput,
@@ -223,7 +244,7 @@ public class ListingManageService {
         if (request.highlightTags() != null) {
             List<String> highlightTags = normalizeStrings(request.highlightTags());
             listing.setHighlightTagsJson(toJson(highlightTags));
-            listing.setHighlightLabel(highlightTags.isEmpty() ? "Chưa viết" : "Highlight " + highlightTags.size() + " mục");
+            listing.setHighlightLabel(formatHighlightLabel(highlightTags));
         }
         if (request.freebieDescription() != null) {
             listing.setFreebieDescription(normalizeNullableText(request.freebieDescription(), 255));
@@ -237,15 +258,54 @@ public class ListingManageService {
         listing = listingRepository.save(listing);
 
         if (imagesProvided) {
+            Set<String> newKeys = new HashSet<>();
+            for (ListingImageInputDto img : request.images()) {
+                if (img != null && img.objectKey() != null && !img.objectKey().isBlank()) {
+                    newKeys.add(img.objectKey().trim());
+                }
+            }
+            List<String> removedKeys = listingImageRepository
+                    .findAllByListingIdOrderBySortOrderAsc(listing.getId())
+                    .stream()
+                    .map(ListingImage::getObjectKey)
+                    .filter(k -> k != null && !k.isBlank() && !newKeys.contains(k))
+                    .toList();
+
             listingImageRepository.deleteAllByListingId(listing.getId());
+            listingImageRepository.flush();
             saveListingImages(listing, request.images());
+            scheduleRemovedObjectsCleanup(removedKeys);
         }
 
         AuthenticatedUser principal = new AuthenticatedUser(seller.getId(), null, seller.getEmail(), seller.isVerified());
         return bookDetailService.buildDetailDto(listing, principal, listing.getViewsCount());
     }
 
+    private void scheduleRemovedObjectsCleanup(List<String> removedKeys) {
+        if (removedKeys == null || removedKeys.isEmpty()) {
+            return;
+        }
+        String publicBucket = minioStorageService.getPublicBucket();
+        Runnable cleanup = () -> {
+            for (String key : removedKeys) {
+                minioStorageService.deleteObject(publicBucket, key);
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    cleanup.run();
+                }
+            });
+        } else {
+            cleanup.run();
+        }
+    }
+
     private ValidatedListingFields validateModeAndCondition(
+            UUID sellerId,
+            UUID currentListingId,
             ListingMode mode,
             Integer rawPriceVnd,
             String rawSwapTargetCourse,
@@ -301,14 +361,36 @@ public class ListingManageService {
             if (images == null || images.isEmpty() || images.size() > MAX_IMAGES) {
                 fieldErrors.put("images", "Tin đăng cần tối thiểu 1 ảnh và tối đa 6 ảnh.");
             } else {
+                String expectedPrefix = "listings/" + sellerId + "/";
+                Set<String> seenKeys = new HashSet<>();
                 for (int i = 0; i < images.size(); i++) {
                     ListingImageInputDto img = images.get(i);
                     String key = img == null || img.objectKey() == null ? "" : img.objectKey().trim();
                     if (key.isEmpty() || !LISTING_OBJECT_KEY_PATTERN.matcher(key).matches()) {
                         fieldErrors.put(
                                 "images[" + i + "].objectKey",
-                                "Đường dẫn ảnh không hợp lệ (cần thuộc listings/YYYY-MM/...)."
+                                "Đường dẫn ảnh không hợp lệ (cần thuộc listings/<userId>/YYYY-MM/...)."
                         );
+                    } else if (!key.startsWith(expectedPrefix)) {
+                        fieldErrors.put(
+                                "images[" + i + "].objectKey",
+                                "Bạn không có quyền sử dụng ảnh thuộc tài khoản khác."
+                        );
+                    } else if (!seenKeys.add(key)) {
+                        fieldErrors.put(
+                                "images[" + i + "].objectKey",
+                                "Ảnh bị trùng lặp trong cùng tin đăng."
+                        );
+                    } else {
+                        boolean alreadyUsed = currentListingId == null
+                                ? listingImageRepository.existsByObjectKey(key)
+                                : listingImageRepository.existsByObjectKeyAndListingIdNot(key, currentListingId);
+                        if (alreadyUsed) {
+                            fieldErrors.put(
+                                    "images[" + i + "].objectKey",
+                                    "Ảnh này đã được gắn với một tin đăng khác."
+                            );
+                        }
                     }
                 }
             }
@@ -320,12 +402,17 @@ public class ListingManageService {
     private void saveListingImages(Listing listing, List<ListingImageInputDto> inputs) {
         String publicBucket = minioStorageService.getPublicBucket();
         boolean hasExplicitCover = inputs.stream().anyMatch(i -> Boolean.TRUE.equals(i.isCover()));
+        boolean coverAssigned = false;
         List<ListingImage> entities = new ArrayList<>(inputs.size());
 
         for (int i = 0; i < inputs.size(); i++) {
             ListingImageInputDto input = inputs.get(i);
             String objectKey = input.objectKey().trim();
-            boolean isCover = hasExplicitCover ? Boolean.TRUE.equals(input.isCover()) : i == 0;
+            boolean wantsCover = hasExplicitCover ? Boolean.TRUE.equals(input.isCover()) : i == 0;
+            boolean isCover = wantsCover && !coverAssigned;
+            if (isCover) {
+                coverAssigned = true;
+            }
             String rawLabel = (input.label() == null || input.label().isBlank())
                     ? (isCover ? "Ảnh bìa" : "Trang highlight " + i)
                     : input.label().trim();
@@ -421,6 +508,16 @@ public class ListingManageService {
         return clean;
     }
 
+    private String formatHighlightLabel(List<String> highlightTags) {
+        if (highlightTags == null || highlightTags.isEmpty()) {
+            return "Chưa viết";
+        }
+        if (highlightTags.size() == 1) {
+            return "Ít đánh dấu (1 mục)";
+        }
+        return "Highlight " + highlightTags.size() + " mục";
+    }
+
     private String normalizeConditionNote(String note, int conditionPercent) {
         if (note == null || note.isBlank()) {
             return "Độ mới ước lượng " + conditionPercent + "%, giữ gìn sạch sẽ.";
@@ -467,18 +564,26 @@ public class ListingManageService {
             );
         }
 
-        if (request.hidden() != null) {
-            listing.setHidden(request.hidden());
-        }
         if (request.sold() != null) {
             if (Boolean.TRUE.equals(request.sold())) {
                 listing.setStatus(ListingStatus.SOLD);
                 listing.setHidden(false);
             } else {
+                if (listing.getStatus() != ListingStatus.SOLD && listing.isHasActiveDeal()) {
+                    throw ApiException.conflict(
+                            "Tin đăng đang có thỏa thuận Meetup/COD hoặc Đổi sách đang diễn ra."
+                    );
+                }
                 listing.setStatus(ListingStatus.ACTIVE);
                 listing.setHidden(false);
                 listing.setHasActiveDeal(false);
             }
+        } else if (request.hidden() != null && listing.getStatus() == ListingStatus.SOLD) {
+            throw ApiException.conflict("Không thể ẩn hoặc hiện tin đăng đã bán/đổi.");
+        }
+
+        if (request.hidden() != null && listing.getStatus() != ListingStatus.SOLD) {
+            listing.setHidden(request.hidden());
         }
 
         listing = listingRepository.save(listing);
@@ -497,6 +602,7 @@ public class ListingManageService {
 
         if (listing.getStatus() != ListingStatus.TRASH) {
             Instant now = Instant.now();
+            listing.setPreviousStatus(listing.getStatus());
             listing.setStatus(ListingStatus.TRASH);
             listing.setHidden(false);
             listing.setDeletedAt(now);
@@ -516,8 +622,15 @@ public class ListingManageService {
                     Map.of("status", "Trạng thái hiện tại không phải TRASH.")
             );
         }
+        if (listing.getTrashExpiresAt() != null && listing.getTrashExpiresAt().isBefore(Instant.now())) {
+            throw ApiException.conflict("Tin đăng trong Thùng rác đã quá hạn 30 ngày và không thể khôi phục.");
+        }
 
-        listing.setStatus(ListingStatus.ACTIVE);
+        ListingStatus targetStatus = listing.getPreviousStatus() == ListingStatus.SOLD
+                ? ListingStatus.SOLD
+                : ListingStatus.ACTIVE;
+        listing.setStatus(targetStatus);
+        listing.setPreviousStatus(null);
         listing.setHidden(false);
         listing.setDeletedAt(null);
         listing.setTrashExpiresAt(null);
@@ -560,6 +673,29 @@ public class ListingManageService {
         listingRepository.delete(listing);
     }
 
+    @Scheduled(cron = "0 0 3 * * *")
+    public int purgeExpiredTrashListings() {
+        Instant now = Instant.now();
+        List<Listing> expired = listingRepository.findAllByStatusAndTrashExpiresAtBefore(ListingStatus.TRASH, now);
+        if (expired.isEmpty()) {
+            return 0;
+        }
+        String publicBucket = minioStorageService.getPublicBucket();
+        for (Listing listing : expired) {
+            List<ListingImage> images = listingImageRepository.findAllByListingIdOrderBySortOrderAsc(listing.getId());
+            for (ListingImage img : images) {
+                if (img.getObjectKey() != null && !img.getObjectKey().isBlank()) {
+                    minioStorageService.deleteObject(publicBucket, img.getObjectKey());
+                }
+            }
+            favoriteRepository.deleteAllByListingId(listing.getId());
+            listingImageRepository.deleteAll(images);
+            listingImageRepository.flush();
+            listingRepository.delete(listing);
+        }
+        return expired.size();
+    }
+
     @Transactional(readOnly = true)
     public List<StorefrontListingDto> toStorefrontDtos(List<Listing> listings) {
         if (listings.isEmpty()) {
@@ -598,7 +734,13 @@ public class ListingManageService {
                         ? "Đang tạm ẩn khỏi trang Khám phá"
                         : (l.isHasActiveDeal() ? "Đang có thỏa thuận giao dịch" : "Đang mở bán công khai");
             };
-            String completedRating = l.getStatus() == ListingStatus.SOLD ? "Xem đánh giá 5.0 ★" : null;
+            String completedRating = null;
+            if (l.getStatus() == ListingStatus.SOLD) {
+                User seller = l.getSeller();
+                if (seller.getReviewCount() > 0 && seller.getRatingAvg() > 0.0) {
+                    completedRating = String.format(Locale.ROOT, "Xem đánh giá %.1f ★", seller.getRatingAvg());
+                }
+            }
             List<String> highlightTags = parseJsonList(l.getHighlightTagsJson());
             List<StorefrontPhotoDto> photos = photosMap.getOrDefault(l.getId(), List.of());
 

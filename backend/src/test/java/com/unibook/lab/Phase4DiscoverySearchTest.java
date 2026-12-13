@@ -76,9 +76,33 @@ class Phase4DiscoverySearchTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.isNewCampusEmpty").value(false))
                     .andExpect(jsonPath("$.totalCampusBooks").value(8))
+                    .andExpect(jsonPath("$.totalElements").value(8))
+                    .andExpect(jsonPath("$.totalPages").value(1))
+                    .andExpect(jsonPath("$.hasNext").value(false))
                     .andExpect(jsonPath("$.items", hasSize(8)))
                     .andExpect(jsonPath("$.items[*].title", everyItem(not("Sách đang tạm ẩn test"))))
                     .andExpect(jsonPath("$.items[*].title", everyItem(not("Giáo trình Cấu trúc dữ liệu (Bản in lần 1 — Đã bán)"))));
+
+            mockMvc.perform(get("/api/v1/listings/feed")
+                            .param("campusId", "all")
+                            .param("page", "0")
+                            .param("size", "3"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.page").value(0))
+                    .andExpect(jsonPath("$.size").value(3))
+                    .andExpect(jsonPath("$.totalElements").value(8))
+                    .andExpect(jsonPath("$.totalPages").value(3))
+                    .andExpect(jsonPath("$.hasNext").value(true))
+                    .andExpect(jsonPath("$.items", hasSize(3)));
+
+            mockMvc.perform(get("/api/v1/listings/feed")
+                            .param("campusId", "all")
+                            .param("page", "2")
+                            .param("size", "3"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.page").value(2))
+                    .andExpect(jsonPath("$.hasNext").value(false))
+                    .andExpect(jsonPath("$.items", hasSize(2)));
 
             mockMvc.perform(get("/api/v1/listings/feed").param("campusId", "cs1"))
                     .andExpect(status().isOk())

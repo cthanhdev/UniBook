@@ -74,7 +74,8 @@ final profileStorefrontQaFlagsProvider = NotifierProvider<
 
 /// Offline profile cache swap seam (`ADR-0001`).
 final localProfileCacheProvider = Provider<LocalProfileCache>((ref) {
-  return InMemoryLocalProfileCache();
+  final useMockApi = ref.watch(mockEnvProvider.select((env) => env.useMockApi));
+  return InMemoryLocalProfileCache(seedMockProfile: useMockApi);
 });
 
 /// Single DI swap point for [ProfileStorefrontRepository].
@@ -113,24 +114,30 @@ class ProfileHubState {
     this.isLoading = true,
     this.summary,
     this.isOffline = false,
+    this.isGuest = false,
     this.errorMessage,
   });
 
   final bool isLoading;
   final StudentProfileSummary? summary;
   final bool isOffline;
+  final bool isGuest;
   final String? errorMessage;
 
   ProfileHubState copyWith({
     bool? isLoading,
-    StudentProfileSummary? summary,
+    Object? summary = _unset,
     bool? isOffline,
+    bool? isGuest,
     Object? errorMessage = _unset,
   }) {
     return ProfileHubState(
       isLoading: isLoading ?? this.isLoading,
-      summary: summary ?? this.summary,
+      summary: summary == _unset
+          ? this.summary
+          : summary as StudentProfileSummary?,
       isOffline: isOffline ?? this.isOffline,
+      isGuest: isGuest ?? this.isGuest,
       errorMessage: errorMessage == _unset
           ? this.errorMessage
           : errorMessage as String?,
@@ -142,8 +149,24 @@ class ProfileHubState {
 class ProfileHubController extends Notifier<ProfileHubState> {
   @override
   ProfileHubState build() {
-    ref.watch(profileStorefrontQaFlagsProvider);
-    ref.watch(sharedFavoriteIdsProvider);
+    ref.listen<ProfileStorefrontQaFlags>(profileStorefrontQaFlagsProvider, (_, _) {
+      if (ref.mounted) {
+        Future<void>.microtask(load);
+      }
+    });
+    ref.listen<Set<String>>(sharedFavoriteIdsProvider, (prev, next) {
+      if (!ref.mounted) return;
+      final current = state.summary;
+      if (current == null || prev == null) return;
+      final useMockApi = ref.read(mockEnvProvider).useMockApi;
+      final nextCount = useMockApi
+          ? next.length
+          : (current.favoriteCount + (next.length - prev.length))
+              .clamp(0, 999999);
+      state = state.copyWith(
+        summary: current.copyWith(favoriteCount: nextCount),
+      );
+    });
     Future<void>.microtask(load);
     return const ProfileHubState(isLoading: true);
   }
@@ -151,11 +174,27 @@ class ProfileHubController extends Notifier<ProfileHubState> {
   /// Loads personal profile (`M-PROF-01`), falling back to cache on offline (`07-10`).
   Future<void> load() async {
     if (!ref.mounted) return;
+    final useMockApi = ref.read(mockEnvProvider).useMockApi;
+    final accessToken =
+        useMockApi ? 'mock' : await ref.read(tokenStorageProvider).readAccessToken();
+    if (!ref.mounted) return;
+
+    if (accessToken == null || accessToken.isEmpty) {
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        isGuest: true,
+        summary: null,
+        errorMessage: null,
+      );
+      return;
+    }
+
     final repo = ref.read(profileStorefrontRepositoryProvider);
     final flags = ref.read(profileStorefrontQaFlagsProvider);
     final favCount = ref.read(sharedFavoriteIdsProvider).length;
 
-    state = state.copyWith(isLoading: true, errorMessage: null);
+    state = state.copyWith(isLoading: true, isGuest: false, errorMessage: null);
     try {
       final fetched = await repo.fetchMyProfile(
         simulateNewMemberEmpty: flags.simulateNewMemberEmpty,
@@ -164,8 +203,11 @@ class ProfileHubController extends Notifier<ProfileHubState> {
       state = state.copyWith(
         isLoading: false,
         isOffline: false,
+        isGuest: false,
         summary: fetched.copyWith(
-          favoriteCount: flags.simulateNewMemberEmpty ? 0 : favCount,
+          favoriteCount: flags.simulateNewMemberEmpty
+              ? 0
+              : (useMockApi ? favCount : fetched.favoriteCount),
         ),
         errorMessage: null,
       );
@@ -175,10 +217,30 @@ class ProfileHubController extends Notifier<ProfileHubState> {
       state = state.copyWith(
         isLoading: false,
         isOffline: true,
+        isGuest: false,
         summary: cached?.copyWith(
           isCachedOffline: true,
-          favoriteCount: favCount,
+          favoriteCount: useMockApi ? favCount : cached.favoriteCount,
         ),
+        errorMessage: e.message,
+      );
+    } on SessionExpired401Exception {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        isGuest: true,
+        summary: null,
+        errorMessage: null,
+      );
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      final cached = repo.loadCachedProfile();
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        isGuest: false,
+        summary: cached,
         errorMessage: e.message,
       );
     }
@@ -348,8 +410,20 @@ class MyStorefrontController extends Notifier<MyStorefrontState> {
     }
   }
 
-  /// Moves listing to 30-day Trash (`RB-03`). Returns null if blocked by `409` (`RB-05`).
+  bool _isLocalDraft(StorefrontListingItem item) =>
+      item.draftPayload != null || item.tab == StorefrontTab.draft;
+
+  /// Moves listing to 30-day Trash (`RB-03`). Local drafts are deleted locally
+  /// without entering server Trash (`AUD-25`). Returns null if local draft or blocked by `409`.
   Future<StorefrontListingItem?> softDelete(String listingId) async {
+    final existing = state.items
+        .cast<StorefrontListingItem?>()
+        .firstWhere((e) => e?.id == listingId, orElse: () => null);
+    if (existing != null && _isLocalDraft(existing)) {
+      deleteDraft(existing);
+      return null;
+    }
+
     final repo = ref.read(profileStorefrontRepositoryProvider);
     try {
       final trashed = await repo.softDeleteListing(listingId);
@@ -374,6 +448,14 @@ class MyStorefrontController extends Notifier<MyStorefrontState> {
 
   /// Restores a trashed listing (`05-11` Tier 2 / Undo `8s`).
   Future<bool> restoreFromTrash(String listingId) async {
+    final existing = state.items
+        .cast<StorefrontListingItem?>()
+        .firstWhere((e) => e?.id == listingId, orElse: () => null);
+    if (existing != null && _isLocalDraft(existing)) {
+      restoreDraft(existing);
+      return true;
+    }
+
     final repo = ref.read(profileStorefrontRepositoryProvider);
     try {
       final restored = await repo.restoreFromTrash(listingId);
@@ -396,6 +478,14 @@ class MyStorefrontController extends Notifier<MyStorefrontState> {
     required String listingId,
     required String confirmCourseCode,
   }) async {
+    final existing = state.items
+        .cast<StorefrontListingItem?>()
+        .firstWhere((e) => e?.id == listingId, orElse: () => null);
+    if (existing != null && _isLocalDraft(existing)) {
+      deleteDraft(existing);
+      return null;
+    }
+
     final repo = ref.read(profileStorefrontRepositoryProvider);
     try {
       await repo.permanentlyDeleteListing(
@@ -557,7 +647,7 @@ class StudentReviewsController extends Notifier<StudentReviewsState> {
 }
 
 /// Family provider for `08-04` Student Reviews.
-final studentReviewsControllerProvider = NotifierProvider.family<
+final studentReviewsControllerProvider = NotifierProvider.autoDispose.family<
     StudentReviewsController, StudentReviewsState, String>(
   StudentReviewsController.new,
 );

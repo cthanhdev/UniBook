@@ -49,11 +49,14 @@ class RemoteSessionBootstrapRepository implements SessionBootstrapRepository {
         startupState = SessionStartupState.guestReadOnly;
       }
 
+      final isVerified = data['isVerifiedStudent'] as bool? ?? false;
+      await _apiClient.tokenStorage.setLastKnownVerified(isVerified);
+
       return SessionBootstrapStatus(
         startupState: startupState,
         hasCompletedOnboarding:
             (data['hasCompletedOnboarding'] as bool? ?? false) || isGuest,
-        isVerifiedStudent: data['isVerifiedStudent'] as bool? ?? false,
+        isVerifiedStudent: isVerified,
         isIdCardPending24h: data['isIdCardPending24h'] as bool? ?? false,
         notificationPermissionGranted:
             (data['notificationPermissionGranted'] as bool? ?? false) ||
@@ -61,6 +64,7 @@ class RemoteSessionBootstrapRepository implements SessionBootstrapRepository {
         campusName: data['campusName'] as String?,
       );
     } on SessionExpired401Exception {
+      await _apiClient.tokenStorage.setLastKnownVerified(false);
       return SessionBootstrapStatus(
         startupState: isGuest
             ? SessionStartupState.guestReadOnly
@@ -69,7 +73,15 @@ class RemoteSessionBootstrapRepository implements SessionBootstrapRepository {
         isVerifiedStudent: false,
         notificationPermissionGranted: hasNotificationPermission,
       );
-    } on OfflineException {
+    } on AppApiException catch (error) {
+      if (error is! OfflineException &&
+          error is! Timeout15sException &&
+          error is! ServerApiException) {
+        rethrow;
+      }
+      final lastKnownVerified = hasToken
+          ? await _apiClient.tokenStorage.readLastKnownVerified()
+          : false;
       return SessionBootstrapStatus(
         startupState: hasToken
             ? SessionStartupState.authenticated
@@ -77,7 +89,7 @@ class RemoteSessionBootstrapRepository implements SessionBootstrapRepository {
                 ? SessionStartupState.guestReadOnly
                 : SessionStartupState.firstLaunch),
         hasCompletedOnboarding: hasToken || isGuest,
-        isVerifiedStudent: hasToken,
+        isVerifiedStudent: lastKnownVerified,
         notificationPermissionGranted: hasNotificationPermission,
       );
     }
@@ -105,6 +117,23 @@ class RemoteSessionBootstrapRepository implements SessionBootstrapRepository {
       <String, dynamic>{'notificationPermissionGranted': granted},
     );
     return granted;
+  }
+
+  @override
+  Future<void> signOut() async {
+    try {
+      final token = await _apiClient.tokenStorage.readAccessToken();
+      if (token != null && token.isNotEmpty) {
+        await _apiClient.post<void>('/api/v1/auth/logout');
+      }
+    } on AppApiException {
+      // Best-effort server session revocation; always clear local tokens below.
+    } on Exception {
+      // Never block local sign-out if network fails.
+    } finally {
+      await _apiClient.tokenStorage.clearTokens();
+      await _apiClient.tokenStorage.setGuestReadOnly(false);
+    }
   }
 
   @override

@@ -77,9 +77,10 @@ class _NextSemesterCoursesSettingsPageState
 
   void _submitNewCourse() {
     final code = _courseInputController.text.trim().toUpperCase();
-    if (code.length < 3) {
+    if (!isValidCourseCode(code)) {
       setState(() {
-        _inputError = 'Mã môn cần tối thiểu 3 ký tự (VD: CO3001).';
+        _inputError =
+            'Mã môn phải gồm 4–16 ký tự chữ hoặc số (VD: CO3001).';
       });
       return;
     }

@@ -262,6 +262,22 @@ class BookDetailController extends Notifier<BookDetailState> {
         detail: cached,
         errorMessage: cached == null ? e.message : null,
       );
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        isNotFound404: false,
+        errorMessage: e.message,
+      );
+    } on Exception {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        isNotFound404: false,
+        errorMessage: 'Không thể tải thông tin sách lúc này. Vui lòng thử lại.',
+      );
     }
   }
 
@@ -282,9 +298,14 @@ class BookDetailController extends Notifier<BookDetailState> {
       );
       if (!ref.mounted) return;
       state = state.copyWith(detail: refreshed);
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return;
       state = state.copyWith(lastActionFeedback: e.message);
+    } on Exception {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        lastActionFeedback: 'Không thể tải lại đánh giá người bán.',
+      );
     }
   }
 
@@ -324,11 +345,19 @@ class BookDetailController extends Notifier<BookDetailState> {
         );
       }
       return true;
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return false;
       state = state.copyWith(
         detail: current,
         lastActionFeedback: '${e.message} Đã hoàn tác thả tim.',
+      );
+      _syncDiscoveryAndFavorites(current.id, current.isFavorite);
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        detail: current,
+        lastActionFeedback: 'Không thể cập nhật yêu thích. Đã hoàn tác thả tim.',
       );
       _syncDiscoveryAndFavorites(current.id, current.isFavorite);
       return false;
@@ -434,6 +463,20 @@ class FavoritesListController extends Notifier<FavoritesListState> {
   /// Fetches saved textbooks from `M-BOOK-04`.
   Future<void> load() async {
     if (!ref.mounted) return;
+    final useMockApi = ref.read(mockEnvProvider).useMockApi;
+    final accessToken =
+        useMockApi ? 'mock' : await ref.read(tokenStorageProvider).readAccessToken();
+    if (!ref.mounted) return;
+    if (accessToken == null || accessToken.isEmpty) {
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        items: const <FavoriteListingItem>[],
+        errorMessage: null,
+      );
+      return;
+    }
+
     state = state.copyWith(isLoading: true, errorMessage: null);
     final repo = ref.read(bookDetailRepositoryProvider);
     try {
@@ -451,6 +494,20 @@ class FavoritesListController extends Notifier<FavoritesListState> {
         isLoading: false,
         isOffline: true,
         errorMessage: e.message,
+      );
+    } on AppApiException catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        errorMessage: e.message,
+      );
+    } on Exception {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        isLoading: false,
+        isOffline: false,
+        errorMessage: 'Không thể tải danh sách đã lưu lúc này.',
       );
     }
   }
@@ -472,12 +529,21 @@ class FavoritesListController extends Notifier<FavoritesListState> {
     final repo = ref.read(bookDetailRepositoryProvider);
     try {
       await repo.toggleFavorite(listingId: item.id, targetFavorite: false);
+      if (!ref.mounted) return true;
       return true;
-    } on OfflineException catch (e) {
+    } on AppApiException catch (e) {
       if (!ref.mounted) return false;
       state = state.copyWith(
         items: previous,
         errorMessage: '${e.message} Đã hoàn tác bỏ tim.',
+      );
+      _syncDiscovery(item.id, true);
+      return false;
+    } on Exception {
+      if (!ref.mounted) return false;
+      state = state.copyWith(
+        items: previous,
+        errorMessage: 'Không thể bỏ tim lúc này. Đã hoàn tác bỏ tim.',
       );
       _syncDiscovery(item.id, true);
       return false;
@@ -499,8 +565,10 @@ class FavoritesListController extends Notifier<FavoritesListState> {
     final repo = ref.read(bookDetailRepositoryProvider);
     try {
       await repo.toggleFavorite(listingId: item.id, targetFavorite: true);
-    } on OfflineException {
-      // Local restore already retained; ignore offline error during undo preview.
+    } on AppApiException {
+      // Local restore already retained; ignore transient error during undo preview.
+    } on Exception {
+      // Local restore already retained.
     }
   }
 

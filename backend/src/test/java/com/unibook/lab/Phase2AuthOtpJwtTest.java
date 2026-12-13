@@ -380,6 +380,25 @@ class Phase2AuthOtpJwtTest {
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].deviceName").value("Device B"))
                 .andExpect(jsonPath("$[0].isCurrent").value(true));
+
+        // Logout revokes Device B session for both access and refresh tokens
+        mockMvc.perform(post("/api/v1/auth/logout")
+                        .header("Authorization", "Bearer " + accessB))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.loggedOut").value(true));
+
+        mockMvc.perform(get("/api/v1/auth/sessions")
+                        .header("Authorization", "Bearer " + accessB))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTH_401_EXPIRED"));
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "refreshToken", tokensB.get("refreshToken").asText()
+                        ))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTH_401_EXPIRED"));
     }
 
     private JsonNode requestOtp(String mode, String email, String mssv) throws Exception {

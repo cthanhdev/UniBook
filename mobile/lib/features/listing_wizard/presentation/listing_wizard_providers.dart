@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
@@ -53,7 +55,8 @@ final listingPhotoPickerAdapterProvider =
 
 /// Local draft storage swap seam (`ADR-0001`).
 final localListingDraftStoreProvider = Provider<LocalListingDraftStore>((ref) {
-  return InMemoryListingDraftStore();
+  final useMockApi = ref.watch(mockEnvProvider.select((env) => env.useMockApi));
+  return InMemoryListingDraftStore(seedMockDrafts: useMockApi);
 });
 
 /// Single DI swap point for [ListingWizardRepository].
@@ -200,26 +203,40 @@ const Object _unset = Object();
 /// Controller coordinating `05-01`..`05-07` & `M-LIST-01..03`.
 class ListingWizardController extends Notifier<ListingWizardState> {
   bool _uploadCancelled = false;
+  Timer? _priceGuideDebounce;
 
   @override
   ListingWizardState build() {
-    Future<void>.microtask(() => loadPriceGuide('MT1005'));
+    ref.onDispose(() {
+      _priceGuideDebounce?.cancel();
+    });
+    final useMockApi = ref.read(mockEnvProvider).useMockApi;
+    if (useMockApi) {
+      Future<void>.microtask(() => loadPriceGuide('MT1005'));
+    }
     final savedDrafts = ref.read(localListingDraftStoreProvider).loadDrafts();
     return ListingWizardState(
       pendingResumeDraft: savedDrafts.isNotEmpty ? savedDrafts.first : null,
-      draft: ListingWizardDraft(
-        draftId: 'draft-active-wizard',
-        title: 'Giáo trình Giải tích 2 — NXB ĐHQG',
-        priceVnd: 45000,
-        photos: const <PickedListingPhoto>[
-          PickedListingPhoto(
-            id: 'photo-default-cover',
-            label: 'Ảnh bìa trước',
-            isCover: true,
-            sizeKb: 215,
-          ),
-        ],
-      ),
+      draft: useMockApi
+          ? const ListingWizardDraft(
+              draftId: 'draft-active-wizard',
+              title: 'Giáo trình Giải tích 2 — NXB ĐHQG',
+              priceVnd: 45000,
+              photos: <PickedListingPhoto>[
+                PickedListingPhoto(
+                  id: 'photo-default-cover',
+                  label: 'Ảnh bìa trước',
+                  isCover: true,
+                  sizeKb: 215,
+                ),
+              ],
+            )
+          : ListingWizardDraft(
+              draftId: 'draft-${DateTime.now().millisecondsSinceEpoch}',
+              courseCode: '',
+              conditionNote: '',
+              highlightTags: const <String>[],
+            ),
     );
   }
 
@@ -257,13 +274,17 @@ class ListingWizardController extends Notifier<ListingWizardState> {
   /// Loads recommended student price range for [courseCode] (`M-LIST-01`).
   Future<void> loadPriceGuide(String courseCode) async {
     if (!ref.mounted) return;
+    final normalized = courseCode.trim().toUpperCase();
+    if (!isValidCourseCode(normalized)) return;
     final repo = ref.read(listingWizardRepositoryProvider);
     try {
-      final guide = await repo.getSuggestedPriceRange(courseCode);
+      final guide = await repo.getSuggestedPriceRange(normalized);
       if (!ref.mounted) return;
       state = state.copyWith(priceGuide: guide);
-    } on OfflineException {
-      // Retain existing price guide when offline.
+    } on AppApiException {
+      // Retain existing price guide when offline or backend fails transiently.
+    } on Exception {
+      // Retain existing price guide cleanly.
     }
   }
 
@@ -312,7 +333,7 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     _autosaveDraft();
   }
 
-  /// Updates course code and refreshes `M-LIST-01` price guidance.
+  /// Updates course code and refreshes `M-LIST-01` price guidance (debounced `300ms`).
   void setCourseCode(String code) {
     final normalized = code.trim().toUpperCase();
     final nextErrors = Map<String, String>.from(state.validationErrors)
@@ -322,7 +343,12 @@ class ListingWizardController extends Notifier<ListingWizardState> {
       validationErrors: nextErrors,
     );
     _autosaveDraft();
-    loadPriceGuide(normalized);
+    _priceGuideDebounce?.cancel();
+    if (!isValidCourseCode(normalized)) return;
+    _priceGuideDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (!ref.mounted) return;
+      loadPriceGuide(normalized);
+    });
   }
 
   /// Updates textbook title.
@@ -456,8 +482,11 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     if (d.photos.isEmpty) {
       mark('photos', 'Vui lòng chọn ít nhất 1 ảnh bìa hoặc trang highlight.');
     }
-    if (d.courseCode.trim().length < 4) {
-      mark('courseCode', 'Chọn hoặc nhập mã môn học hợp lệ (VD: MT1005).');
+    if (!isValidCourseCode(d.courseCode)) {
+      mark(
+        'courseCode',
+        'Mã môn phải gồm 4–16 ký tự chữ hoặc số (VD: MT1005).',
+      );
     }
     if (d.title.trim().length < 5) {
       mark('title', 'Tên giáo trình cần tối thiểu 5 ký tự để dễ tìm kiếm.');
@@ -505,6 +534,24 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     );
   }
 
+  String _listingPayloadFingerprint(ListingWizardDraft draft) {
+    final normalized = <String>[
+      draft.mode.name,
+      draft.courseCode.trim().toUpperCase(),
+      draft.title.trim(),
+      '${draft.priceVnd ?? 0}',
+      draft.swapTargetCourse.trim(),
+      '${draft.swapDeltaVnd}',
+      '${draft.conditionPercent}',
+      draft.conditionNote.trim(),
+      draft.highlightTags.join(','),
+      draft.freebieDescription.trim(),
+      draft.campusSpotIds.join(','),
+      draft.photos.map((p) => '${p.id}:${p.isCover}').join(','),
+    ].join('|');
+    return normalized.hashCode.toUnsigned(32).toRadixString(16);
+  }
+
   /// Uploads WebP photos (`M-LIST-02` `05-05`) and publishes listing (`M-LIST-03` `05-03`),
   /// preserving draft & routing to `05-06` on timeout/offline (`RB-07`).
   Future<bool> submitListing() async {
@@ -513,7 +560,20 @@ class ListingWizardController extends Notifier<ListingWizardState> {
     final qa = ref.read(listingWizardQaFlagsProvider);
     final repo = ref.read(listingWizardRepositoryProvider);
 
+    final fingerprint = _listingPayloadFingerprint(state.draft);
+    final existingKey = state.draft.idempotencyKey;
+    final activeIdempotencyKey = (existingKey != null &&
+            existingKey.endsWith('-$fingerprint'))
+        ? existingKey
+        : 'pub-${DateTime.now().microsecondsSinceEpoch}-$fingerprint';
+
+    var activeDraft = state.draft;
+    if (existingKey != activeIdempotencyKey) {
+      activeDraft = activeDraft.copyWith(idempotencyKey: activeIdempotencyKey);
+    }
+
     state = state.copyWith(
+      draft: activeDraft,
       isUploading: true,
       isOfflineOrTimeoutFallback: false,
       fallbackBannerMessage: null,
@@ -540,7 +600,10 @@ class ListingWizardController extends Notifier<ListingWizardState> {
         }
         if (_uploadCancelled || !ref.mounted) return;
 
-        final result = await repo.publishListing(state.draft);
+        final result = await repo.publishListing(
+          state.draft,
+          idempotencyKey: activeIdempotencyKey,
+        );
         if (!ref.mounted) return;
         state = state.copyWith(
           isUploading: false,

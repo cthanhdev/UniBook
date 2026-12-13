@@ -49,6 +49,8 @@ class StudentProfileHubHost extends ConsumerWidget {
     return StudentProfileHubPage(
       isLoading: hubState.isLoading,
       isOffline: hubState.isOffline || mockEnv.simulateOffline,
+      isGuest: hubState.isGuest,
+      errorMessage: hubState.errorMessage,
       isVerifiedStudent: isVerified,
       isIdCardPending24h: isPending24h,
       summary: hubState.summary,

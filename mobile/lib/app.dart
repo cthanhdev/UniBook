@@ -16,7 +16,9 @@ import 'features/profile_storefront/presentation/profile_storefront_flow_routes.
 import 'features/safe_chat/presentation/safe_chat_flow_routes.dart';
 import 'features/safety/presentation/safety_flow_routes.dart';
 import 'features/settings_notifications/presentation/settings_notifications_flow_routes.dart';
+import 'features/splash/domain/session_bootstrap_repository.dart';
 import 'features/splash/presentation/splash_flow_routes.dart';
+import 'features/splash/presentation/splash_providers.dart';
 
 export 'features/splash/presentation/splash_flow_routes.dart' show AppRoutes;
 
@@ -96,11 +98,48 @@ const String devComponentsRoutePath = AppRoutes.devComponents;
 /// Sub-route path for testing [UniBookPageTransitions.hierarchical] push/pop.
 const String devMotionDetailRoutePath = AppRoutes.devMotionDetail;
 
+const List<String> _verifiedOnlyRoutePrefixes = <String>[
+  AppRoutes.listingCreate,
+  AppRoutes.listingSuccess,
+  AppRoutes.myDraftsSold,
+  AppRoutes.myStorefront,
+  '/chats/',
+  '/handover/',
+  '/safety/report-',
+];
+
+const List<String> _authRequiredRoutePrefixes = <String>[
+  ..._verifiedOnlyRoutePrefixes,
+  AppRoutes.favorites,
+  AppRoutes.nextSemesterCourses,
+  AppRoutes.notifications,
+  AppRoutes.appSettings,
+];
+
+bool _matchesPrefix(String location, List<String> prefixes) {
+  for (final prefix in prefixes) {
+    if (location == prefix || location.startsWith(prefix)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+String _requiredParam(GoRouterState state, String key) =>
+    state.pathParameters[key]?.trim() ?? '';
+
+String? _redirectIfBlankParam(GoRouterState state, String key) =>
+    _requiredParam(state, key).isEmpty ? AppRoutes.home : null;
+
 /// Builds the central [GoRouter] configuration for UniBook Mobile starting at
 /// [initialLocation] (defaults to [AppRoutes.splash]).
-GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
+GoRouter uniBookRouter({
+  String initialLocation = AppRoutes.splash,
+  GoRouterRedirect? redirect,
+}) {
   return GoRouter(
     initialLocation: initialLocation,
+    redirect: redirect,
     routes: <RouteBase>[
       GoRoute(
         path: AppRoutes.splash,
@@ -213,19 +252,21 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
       GoRoute(
         path: AppRoutes.bookDetail,
         name: 'book-detail',
+        redirect: (context, state) => _redirectIfBlankParam(state, 'id'),
         pageBuilder: (context, state) => UniBookPageTransitions.hierarchical(
           key: state.pageKey,
           name: state.name,
           child: BookDetailHost(
-            listingId: state.pathParameters['id'] ?? 'bk-co2003-01',
+            listingId: _requiredParam(state, 'id'),
           ),
         ),
       ),
       GoRoute(
         path: AppRoutes.bookHighlight,
         name: 'book-highlight',
+        redirect: (context, state) => _redirectIfBlankParam(state, 'id'),
         pageBuilder: (context, state) {
-          final id = state.pathParameters['id'] ?? 'bk-co2003-01';
+          final id = _requiredParam(state, 'id');
           final pageStr = state.uri.queryParameters['page'] ?? '0';
           final pageIdx = int.tryParse(pageStr) ?? 0;
           final extraDetail = state.extra is BookDetailData
@@ -290,8 +331,9 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
       GoRoute(
         path: AppRoutes.sellerProfile,
         name: 'sellerProfile',
+        redirect: (context, state) => _redirectIfBlankParam(state, 'id'),
         pageBuilder: (context, state) {
-          final sellerId = state.pathParameters['id'] ?? 'usr-nam-01';
+          final sellerId = _requiredParam(state, 'id');
           return UniBookPageTransitions.hierarchical(
             key: state.pageKey,
             name: state.name,
@@ -302,8 +344,9 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
       GoRoute(
         path: AppRoutes.sellerReviews,
         name: 'sellerReviews',
+        redirect: (context, state) => _redirectIfBlankParam(state, 'id'),
         pageBuilder: (context, state) {
-          final sellerId = state.pathParameters['id'] ?? 'usr-nam-01';
+          final sellerId = _requiredParam(state, 'id');
           return UniBookPageTransitions.hierarchical(
             key: state.pageKey,
             name: state.name,
@@ -314,8 +357,9 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
       GoRoute(
         path: AppRoutes.chatThread,
         name: 'chatThread',
+        redirect: (context, state) => _redirectIfBlankParam(state, 'threadId'),
         pageBuilder: (context, state) {
-          final threadId = state.pathParameters['threadId'] ?? 'th-co2003-01';
+          final threadId = _requiredParam(state, 'threadId');
           return UniBookPageTransitions.hierarchical(
             key: state.pageKey,
             name: state.name,
@@ -326,8 +370,9 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
       GoRoute(
         path: AppRoutes.codRejectReturn,
         name: 'codRejectReturn',
+        redirect: (context, state) => _redirectIfBlankParam(state, 'orderId'),
         pageBuilder: (context, state) {
-          final orderId = state.pathParameters['orderId'] ?? 'cod-84920';
+          final orderId = _requiredParam(state, 'orderId');
           return UniBookPageTransitions.hierarchical(
             key: state.pageKey,
             name: state.name,
@@ -338,8 +383,9 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
       GoRoute(
         path: AppRoutes.rateTransaction,
         name: 'rateTransaction',
+        redirect: (context, state) => _redirectIfBlankParam(state, 'txId'),
         pageBuilder: (context, state) {
-          final txId = state.pathParameters['txId'] ?? 'tx-th-co2003-01';
+          final txId = _requiredParam(state, 'txId');
           return UniBookPageTransitions.hierarchical(
             key: state.pageKey,
             name: state.name,
@@ -350,8 +396,9 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
       GoRoute(
         path: AppRoutes.reportListing,
         name: 'reportListing',
+        redirect: (context, state) => _redirectIfBlankParam(state, 'listingId'),
         pageBuilder: (context, state) {
-          final listingId = state.pathParameters['listingId'] ?? 'bk-co2003-01';
+          final listingId = _requiredParam(state, 'listingId');
           return UniBookPageTransitions.hierarchical(
             key: state.pageKey,
             name: state.name,
@@ -362,11 +409,12 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
       GoRoute(
         path: AppRoutes.reportScammer,
         name: 'reportScammer',
+        redirect: (context, state) => _redirectIfBlankParam(state, 'userId'),
         pageBuilder: (context, state) {
-          final userId = state.pathParameters['userId'] ?? 'usr-nam-01';
-          final name = state.uri.queryParameters['name'] ?? 'Nguyễn Văn X';
+          final userId = _requiredParam(state, 'userId');
+          final name = state.uri.queryParameters['name']?.trim() ?? '';
           final threadId =
-              state.uri.queryParameters['threadId'] ?? 'th-co2003-01';
+              state.uri.queryParameters['threadId']?.trim() ?? '';
           return UniBookPageTransitions.hierarchical(
             key: state.pageKey,
             name: state.name,
@@ -383,8 +431,8 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
         name: 'reportConfirmed',
         pageBuilder: (context, state) {
           final reportId =
-              state.uri.queryParameters['reportId'] ?? 'UB-101';
-          final name = state.uri.queryParameters['name'] ?? 'Nguyễn Văn X';
+              state.uri.queryParameters['reportId']?.trim() ?? '';
+          final name = state.uri.queryParameters['name']?.trim() ?? '';
           final sla =
               int.tryParse(state.uri.queryParameters['slaHours'] ?? '2') ?? 2;
           return UniBookPageTransitions.hierarchical(
@@ -473,7 +521,52 @@ GoRouter uniBookRouter({String initialLocation = AppRoutes.splash}) {
 /// disposing it cleanly with the Riverpod container.
 final uniBookRouterFamilyProvider =
     Provider.family<GoRouter, String>((ref, initialLocation) {
-  final router = uniBookRouter(initialLocation: initialLocation);
+  final router = uniBookRouter(
+    initialLocation: initialLocation,
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+      final requiresVerified = _matchesPrefix(location, _verifiedOnlyRoutePrefixes);
+      final requiresAuth = _matchesPrefix(location, _authRequiredRoutePrefixes);
+      if (!requiresVerified && !requiresAuth) {
+        return null;
+      }
+
+      final mockEnv = ref.read(mockEnvProvider);
+      if (mockEnv.simulate403Unverified && requiresVerified) {
+        return AppRoutes.authVerify;
+      }
+
+      if (mockEnv.useMockApi) {
+        if (location == initialLocation) {
+          return null;
+        }
+        final status = ref.read(sessionBootstrapControllerProvider).asData?.value;
+        if (status?.startupState == SessionStartupState.guestReadOnly) {
+          return AppRoutes.home;
+        }
+        return null;
+      }
+
+      final status = ref.read(sessionBootstrapControllerProvider).asData?.value;
+      final isAuthenticated =
+          status?.startupState == SessionStartupState.authenticated;
+      final isVerified =
+          (status?.isVerifiedStudent ?? false) && !mockEnv.simulate403Unverified;
+
+      if (requiresAuth && !isAuthenticated) {
+        return status?.startupState == SessionStartupState.guestReadOnly
+            ? AppRoutes.home
+            : AppRoutes.welcome;
+      }
+      if (requiresVerified && !isVerified) {
+        return (status?.isIdCardPending24h ?? false)
+            ? AppRoutes.authIdCardPending
+            : AppRoutes.authVerify;
+      }
+
+      return null;
+    },
+  );
   ref.onDispose(router.dispose);
   return router;
 });

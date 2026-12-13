@@ -16,7 +16,7 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${JPA_DDL_AUTO:update}
     properties:
       hibernate:
         format_sql: false
@@ -44,6 +44,7 @@ unibook:
   lab:
     dev-endpoints-enabled: false
     expose-dev-otp: false
+    dev-admin-key: ${UNIBOOK_DEV_ADMIN_KEY:}
 
 springdoc:
   api-docs:

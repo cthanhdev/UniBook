@@ -93,7 +93,8 @@ public class MediaController {
             String ext = extensions.get(i);
             String stem = sanitizeStem(file.fileName(), file.isCover());
             String objectKey = String.format(
-                    "listings/%04d-%02d/%s-%s.%s",
+                    "listings/%s/%04d-%02d/%s-%s.%s",
+                    principal.userId(),
                     ym.getYear(),
                     ym.getMonthValue(),
                     UUID.randomUUID(),

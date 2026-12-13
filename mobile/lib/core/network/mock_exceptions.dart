@@ -127,3 +127,21 @@ final class Conflict409Exception extends AppApiException {
         'Thao tác xung đột với giao dịch đang hoạt động. Vui lòng xử lý lịch hẹn trước.',
   ]) : super(code: 'CONFLICT_409', statusCode: 409);
 }
+
+/// Thrown on HTTP `403` when the student lacks ownership or permission
+/// (distinct from [Unverified403Exception] `AUTH_403_UNVERIFIED`).
+final class Forbidden403Exception extends AppApiException {
+  /// Creates a [Forbidden403Exception].
+  const Forbidden403Exception([
+    super.message = 'Bạn không có quyền thực hiện thao tác này.',
+  ]) : super(code: 'FORBIDDEN_403', statusCode: 403);
+}
+
+/// Thrown on HTTP `5xx` (or unexpected `405`/`415` server/protocol errors).
+final class ServerApiException extends AppApiException {
+  /// Creates a [ServerApiException].
+  const ServerApiException([
+    super.message = 'Hệ thống đang bận. Vui lòng thử lại sau.',
+    int? statusCode,
+  ]) : super(code: 'INTERNAL_ERROR', statusCode: statusCode);
+}

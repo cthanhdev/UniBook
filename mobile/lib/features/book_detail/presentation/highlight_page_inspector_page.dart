@@ -549,6 +549,20 @@ class _InspectorPageSpread extends StatelessWidget {
             ],
           ),
           Divider(color: paperBorder, height: 14),
+          if (page.imageUrl != null && page.imageUrl!.isNotEmpty) ...<Widget>[
+            ClipRRect(
+              borderRadius: UniBookRadius.inputBorderRadius,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 200),
+                child: Image.network(
+                  page.imageUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           Text(
             page.sectionTitle,
             style: text.cardTitle.copyWith(

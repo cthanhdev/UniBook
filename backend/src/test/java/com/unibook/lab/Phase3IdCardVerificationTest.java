@@ -245,4 +245,144 @@ class Phase3IdCardVerificationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.courseCodes", hasSize(3)));
     }
+
+    @Test
+    void submitIdCardHonorsIdempotencyKeyAcrossRetries() throws Exception {
+        String key = "id-cards/2026-12/" + UUID.randomUUID() + ".webp";
+        String idemKey = UUID.randomUUID().toString();
+        String payload = """
+                {
+                  "universityId": "hcmut",
+                  "fullName": "Trần Idempotency",
+                  "mssv": "2419988",
+                  "maskedCardObjectKey": "%s",
+                  "autoMaskApplied": true,
+                  "deviceName": "Test Device"
+                }
+                """.formatted(key);
+
+        MvcResult first = mockMvc.perform(post("/api/v1/verification/id-card")
+                        .header("Idempotency-Key", idemKey)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String firstSubmissionId = objectMapper.readTree(first.getResponse().getContentAsString())
+                .get("submission").get("submissionId").asText();
+        String firstToken = objectMapper.readTree(first.getResponse().getContentAsString())
+                .get("accessToken").asText();
+
+        mockMvc.perform(post("/api/v1/verification/id-card")
+                        .header("Idempotency-Key", idemKey)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.submission.submissionId").value(firstSubmissionId));
+
+        mockMvc.perform(delete("/api/v1/verification/id-card/" + firstSubmissionId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + firstToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.outcome").value("CANCELLED"));
+    }
+
+    @Test
+    void anonymousIdCardUserCanSwitchToEduOtpAfterCancelAndResubmitAnonymouslyAfterReject() throws Exception {
+        // Case A: Anonymous ID card -> Cancel -> Register with real .edu.vn OTP for same MSSV succeeds
+        String mssvA = "2419955";
+        String keyA = "id-cards/2026-12/" + UUID.randomUUID() + ".webp";
+        MvcResult submitA = mockMvc.perform(post("/api/v1/verification/id-card")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "universityId": "hcmut",
+                                  "fullName": "Sinh Viên A",
+                                  "mssv": "%s",
+                                  "maskedCardObjectKey": "%s",
+                                  "autoMaskApplied": true
+                                }
+                                """.formatted(mssvA, keyA)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        JsonNode jsonA = objectMapper.readTree(submitA.getResponse().getContentAsString());
+        String subIdA = jsonA.get("submission").get("submissionId").asText();
+        String tokenA = jsonA.get("accessToken").asText();
+
+        mockMvc.perform(delete("/api/v1/verification/id-card/" + subIdA)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.outcome").value("CANCELLED"));
+
+        MvcResult otpReq = mockMvc.perform(post("/api/v1/auth/otp/request")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "mode": "REGISTER",
+                                  "universityId": "hcmut",
+                                  "email": "sva.real@hcmut.edu.vn",
+                                  "mssv": "%s"
+                                }
+                                """.formatted(mssvA)))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode otpJson = objectMapper.readTree(otpReq.getResponse().getContentAsString());
+
+        mockMvc.perform(post("/api/v1/auth/otp/verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "otpSessionId": "%s",
+                                  "otpCode": "%s",
+                                  "deviceName": "Test"
+                                }
+                                """.formatted(otpJson.get("otpSessionId").asText(), otpJson.get("devOtpCode").asText())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.student.email").value("sva.real@hcmut.edu.vn"))
+                .andExpect(jsonPath("$.student.isVerified").value(true));
+
+        // Case B: Anonymous ID card -> Dev REJECT -> Anonymous resubmit without JWT succeeds
+        String mssvB = "2419966";
+        String keyB1 = "id-cards/2026-12/" + UUID.randomUUID() + ".webp";
+        MvcResult submitB1 = mockMvc.perform(post("/api/v1/verification/id-card")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "universityId": "hcmut",
+                                  "fullName": "Sinh Viên B",
+                                  "mssv": "%s",
+                                  "maskedCardObjectKey": "%s",
+                                  "autoMaskApplied": true
+                                }
+                                """.formatted(mssvB, keyB1)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String subIdB1 = objectMapper.readTree(submitB1.getResponse().getContentAsString())
+                .get("submission").get("submissionId").asText();
+
+        mockMvc.perform(post("/api/v1/dev/verification/id-card/" + subIdB1 + "/decision")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"REJECTED\",\"rejectionReason\":\"Mờ ảnh\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("REJECTED"));
+
+        String keyB2 = "id-cards/2026-12/" + UUID.randomUUID() + ".webp";
+        MvcResult submitB2 = mockMvc.perform(post("/api/v1/verification/id-card")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "universityId": "hcmut",
+                                  "fullName": "Sinh Viên B",
+                                  "mssv": "%s",
+                                  "maskedCardObjectKey": "%s",
+                                  "autoMaskApplied": true
+                                }
+                                """.formatted(mssvB, keyB2)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.submission.status").value("PENDING_24H"))
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andReturn();
+        JsonNode jsonB2 = objectMapper.readTree(submitB2.getResponse().getContentAsString());
+        mockMvc.perform(delete("/api/v1/verification/id-card/" + jsonB2.get("submission").get("submissionId").asText())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jsonB2.get("accessToken").asText()))
+                .andExpect(status().isOk());
+    }
 }

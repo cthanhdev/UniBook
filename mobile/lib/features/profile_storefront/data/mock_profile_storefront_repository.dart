@@ -6,7 +6,12 @@ import '../domain/profile_storefront_repository.dart';
 
 /// In-memory offline cache for `07-10` Student Profile Read-Only Cache.
 class InMemoryLocalProfileCache implements LocalProfileCache {
-  StudentProfileSummary? _cached = const StudentProfileSummary(
+  /// Creates an [InMemoryLocalProfileCache]. Only seeds mock profile data
+  /// when [seedMockProfile] is `true` (`AUD-21`).
+  InMemoryLocalProfileCache({bool seedMockProfile = true})
+      : _cached = seedMockProfile ? _mockSeedProfile : null;
+
+  static const StudentProfileSummary _mockSeedProfile = StudentProfileSummary(
     userId: 'usr-minhanh-01',
     displayName: 'Nguyễn Minh Anh',
     initials: 'MA',
@@ -24,12 +29,19 @@ class InMemoryLocalProfileCache implements LocalProfileCache {
     featuredConditionPercent: 90,
   );
 
+  StudentProfileSummary? _cached;
+
   @override
   StudentProfileSummary? readProfile() => _cached;
 
   @override
   void saveProfile(StudentProfileSummary summary) {
     _cached = summary;
+  }
+
+  @override
+  void clear() {
+    _cached = null;
   }
 }
 
