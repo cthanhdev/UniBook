@@ -39,6 +39,8 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Handles verified textbook listing creation (`POST /api/v1/listings`) and owner edits (`PATCH /api/v1/listings/{id}`).
@@ -249,13 +251,49 @@ public class ListingManageService {
         listing = listingRepository.save(listing);
 
         if (imagesProvided) {
+            Set<String> newKeys = new HashSet<>();
+            for (ListingImageInputDto img : request.images()) {
+                if (img != null && img.objectKey() != null && !img.objectKey().isBlank()) {
+                    newKeys.add(img.objectKey().trim());
+                }
+            }
+            List<String> removedKeys = listingImageRepository
+                    .findAllByListingIdOrderBySortOrderAsc(listing.getId())
+                    .stream()
+                    .map(ListingImage::getObjectKey)
+                    .filter(k -> k != null && !k.isBlank() && !newKeys.contains(k))
+                    .toList();
+
             listingImageRepository.deleteAllByListingId(listing.getId());
             listingImageRepository.flush();
             saveListingImages(listing, request.images());
+            scheduleRemovedObjectsCleanup(removedKeys);
         }
 
         AuthenticatedUser principal = new AuthenticatedUser(seller.getId(), null, seller.getEmail(), seller.isVerified());
         return bookDetailService.buildDetailDto(listing, principal, listing.getViewsCount());
+    }
+
+    private void scheduleRemovedObjectsCleanup(List<String> removedKeys) {
+        if (removedKeys == null || removedKeys.isEmpty()) {
+            return;
+        }
+        String publicBucket = minioStorageService.getPublicBucket();
+        Runnable cleanup = () -> {
+            for (String key : removedKeys) {
+                minioStorageService.deleteObject(publicBucket, key);
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    cleanup.run();
+                }
+            });
+        } else {
+            cleanup.run();
+        }
     }
 
     private ValidatedListingFields validateModeAndCondition(

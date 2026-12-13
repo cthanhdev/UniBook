@@ -4,6 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -17,6 +22,7 @@ import com.unibook.lab.repository.ListingImageRepository;
 import com.unibook.lab.repository.ListingRepository;
 import com.unibook.lab.repository.UserRepository;
 import com.unibook.lab.service.AuthService;
+import com.unibook.lab.service.MinioStorageService;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -27,6 +33,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -56,6 +63,9 @@ class Phase6ListingWizardMinioTest {
 
     @Autowired
     private TransactionTemplate txTemplate;
+
+    @MockitoSpyBean
+    private MinioStorageService minioStorageService;
 
     @Test
     void priceGuideReturnsSeededCourseAndFallbackForNewCourseWithout404() throws Exception {
@@ -295,6 +305,8 @@ class Phase6ListingWizardMinioTest {
 
     @Test
     void patchListingEnforcesOwner403AndUpdatesFieldsAndImages() throws Exception {
+        doNothing().when(minioStorageService).deleteObject(anyString(), anyString());
+
         User quocHuy = userRepository.findByEmailIgnoreCase("quochuy@hcmut.edu.vn").orElseThrow();
         User minhAnh = userRepository.findByEmailIgnoreCase("minhanh@hcmut.edu.vn").orElseThrow();
         String ownerToken = authService.createSessionForUser(quocHuy, "Phase6 Owner").accessToken();
@@ -357,6 +369,11 @@ class Phase6ListingWizardMinioTest {
                             .content(keepExistingBody))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.highlightPages", hasSize(2)));
+
+            // Replaced images (key1 and newKey2) are cleaned up on MinIO, while kept newKey1 is preserved
+            verify(minioStorageService).deleteObject(eq("unibook-public"), eq(key1));
+            verify(minioStorageService).deleteObject(eq("unibook-public"), eq(newKey2));
+            verify(minioStorageService, never()).deleteObject(eq("unibook-public"), eq(newKey1));
 
             // Other user cannot hijack owner's objectKey, and owner cannot reuse same objectKey in another listing
             mockMvc.perform(post("/api/v1/listings")
