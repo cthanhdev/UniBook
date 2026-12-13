@@ -245,4 +245,43 @@ class Phase3IdCardVerificationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.courseCodes", hasSize(3)));
     }
+
+    @Test
+    void submitIdCardHonorsIdempotencyKeyAcrossRetries() throws Exception {
+        String key = "id-cards/2026-12/" + UUID.randomUUID() + ".webp";
+        String idemKey = UUID.randomUUID().toString();
+        String payload = """
+                {
+                  "universityId": "hcmut",
+                  "fullName": "Trần Idempotency",
+                  "mssv": "2419988",
+                  "maskedCardObjectKey": "%s",
+                  "autoMaskApplied": true,
+                  "deviceName": "Test Device"
+                }
+                """.formatted(key);
+
+        MvcResult first = mockMvc.perform(post("/api/v1/verification/id-card")
+                        .header("Idempotency-Key", idemKey)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String firstSubmissionId = objectMapper.readTree(first.getResponse().getContentAsString())
+                .get("submission").get("submissionId").asText();
+        String firstToken = objectMapper.readTree(first.getResponse().getContentAsString())
+                .get("accessToken").asText();
+
+        mockMvc.perform(post("/api/v1/verification/id-card")
+                        .header("Idempotency-Key", idemKey)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.submission.submissionId").value(firstSubmissionId));
+
+        mockMvc.perform(delete("/api/v1/verification/id-card/" + firstSubmissionId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + firstToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.outcome").value("CANCELLED"));
+    }
 }

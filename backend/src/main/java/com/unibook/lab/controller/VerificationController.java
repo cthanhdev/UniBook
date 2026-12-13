@@ -10,6 +10,7 @@ import com.unibook.lab.dto.verification.PresignRequestDto;
 import com.unibook.lab.dto.verification.PresignResponseDto;
 import com.unibook.lab.exception.ApiException;
 import com.unibook.lab.security.AuthenticatedUser;
+import com.unibook.lab.service.IdempotencyService;
 import com.unibook.lab.service.VerificationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -37,9 +39,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class VerificationController {
 
     private final VerificationService verificationService;
+    private final IdempotencyService idempotencyService;
 
-    public VerificationController(VerificationService verificationService) {
+    public VerificationController(
+            VerificationService verificationService,
+            IdempotencyService idempotencyService
+    ) {
         this.verificationService = verificationService;
+        this.idempotencyService = idempotencyService;
     }
 
     @PostMapping("/verification/id-card/presign")
@@ -52,9 +59,18 @@ public class VerificationController {
     @Operation(summary = "Submit Student ID Card for 24h review (M-AUTH-06)")
     public ResponseEntity<IdCardSubmitResponseDto> submitIdCard(
             @AuthenticationPrincipal AuthenticatedUser principal,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody IdCardSubmitRequestDto request
     ) {
-        IdCardSubmitResponseDto response = verificationService.submitIdCard(principal, request);
+        String scopeKey = principal != null ? principal.userId().toString() : "anon";
+        IdCardSubmitResponseDto response = idempotencyService.execute(
+                scopeKey,
+                "POST:/api/v1/verification/id-card",
+                idempotencyKey,
+                request,
+                IdCardSubmitResponseDto.class,
+                () -> verificationService.submitIdCard(principal, request)
+        );
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

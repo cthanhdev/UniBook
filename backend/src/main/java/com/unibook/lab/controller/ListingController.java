@@ -12,6 +12,7 @@ import com.unibook.lab.entity.ListingStatus;
 import com.unibook.lab.exception.ApiException;
 import com.unibook.lab.security.AuthenticatedUser;
 import com.unibook.lab.service.BookDetailService;
+import com.unibook.lab.service.IdempotencyService;
 import com.unibook.lab.service.ListingManageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -43,10 +45,16 @@ public class ListingController {
 
     private final BookDetailService bookDetailService;
     private final ListingManageService listingManageService;
+    private final IdempotencyService idempotencyService;
 
-    public ListingController(BookDetailService bookDetailService, ListingManageService listingManageService) {
+    public ListingController(
+            BookDetailService bookDetailService,
+            ListingManageService listingManageService,
+            IdempotencyService idempotencyService
+    ) {
         this.bookDetailService = bookDetailService;
         this.listingManageService = listingManageService;
+        this.idempotencyService = idempotencyService;
     }
 
     @GetMapping("/listings/alternatives")
@@ -74,9 +82,18 @@ public class ListingController {
     @Operation(summary = "Create and publish a textbook listing (M-LIST-01, Verified Gate 403)")
     public PublishListingResponseDto createListing(
             @AuthenticationPrincipal AuthenticatedUser principal,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody CreateListingRequestDto request
     ) {
-        return listingManageService.createListing(requireUserId(principal), request);
+        UUID userId = requireUserId(principal);
+        return idempotencyService.execute(
+                userId.toString(),
+                "POST:/api/v1/listings",
+                idempotencyKey,
+                request,
+                PublishListingResponseDto.class,
+                () -> listingManageService.createListing(userId, request)
+        );
     }
 
     @PatchMapping("/listings/{listingId}")

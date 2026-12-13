@@ -211,13 +211,17 @@ class Phase6ListingWizardMinioTest {
         UUID createdSellId = null;
         UUID createdFreebieId = null;
         try {
-            // 5. Valid SELL for MT1005 -> 201 + autoMatchedStudentsCount >= 1 (minhanh watches MT1005)
+            String idemKey = UUID.randomUUID().toString();
+            String sellPayload = buildCreatePayload(
+                    "SELL", "MT1005", "Giáo trình Giải tích 2 — Phase 6 Test",
+                    45000, "", 0, 92, key1);
+
+            // 5. Valid SELL for MT1005 with Idempotency-Key -> 201 + autoMatchedStudentsCount >= 1
             MvcResult sellRes = mockMvc.perform(post("/api/v1/listings")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + verifiedToken)
+                            .header("Idempotency-Key", idemKey)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(buildCreatePayload(
-                                    "SELL", "MT1005", "Giáo trình Giải tích 2 — Phase 6 Test",
-                                    45000, "", 0, 92, key1)))
+                            .content(sellPayload))
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.listingId").isNotEmpty())
                     .andExpect(jsonPath("$.autoMatchedStudentsCount", greaterThanOrEqualTo(1)))
@@ -227,6 +231,26 @@ class Phase6ListingWizardMinioTest {
             createdSellId = UUID.fromString(
                     objectMapper.readTree(sellRes.getResponse().getContentAsString()).get("listingId").asText()
             );
+
+            // Retrying exact same Idempotency-Key returns same listingId without creating duplicate
+            mockMvc.perform(post("/api/v1/listings")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + verifiedToken)
+                            .header("Idempotency-Key", idemKey)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(sellPayload))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.listingId").value(createdSellId.toString()));
+
+            // Reusing same Idempotency-Key with different payload -> 409 CONFLICT_409
+            mockMvc.perform(post("/api/v1/listings")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + verifiedToken)
+                            .header("Idempotency-Key", idemKey)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(buildCreatePayload(
+                                    "SELL", "MT1005", "Tiêu đề khác",
+                                    45000, "", 0, 92, key1)))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("CONFLICT_409"));
 
             // Immediately visible in feed and detail
             mockMvc.perform(get("/api/v1/listings/feed").param("campusId", "all"))
