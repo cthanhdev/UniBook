@@ -125,6 +125,10 @@ abstract interface class SessionBootstrapRepository {
   /// Requests OS notification permission and persists the preference.
   Future<bool> requestNotifications();
 
+  /// Signs out the current account (`POST /api/v1/auth/logout`) and clears
+  /// local credentials (`AUD-07`).
+  Future<void> signOut();
+
   /// Overrides the startup state in-memory for QA/dev verification.
   void setDebugStartupState(SessionStartupState state);
 }

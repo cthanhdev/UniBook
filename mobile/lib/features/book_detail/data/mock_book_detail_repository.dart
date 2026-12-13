@@ -34,6 +34,11 @@ class InMemoryFavoritesStore {
     }
     return ids;
   }
+
+  /// Clears all favorite IDs (e.g., on sign-out).
+  void clear() {
+    _ids.clear();
+  }
 }
 
 /// Mock implementation of [BookDetailRepository] covering `M-BOOK-01`..`M-BOOK-04`

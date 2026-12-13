@@ -65,10 +65,11 @@ class AppSettingsHost extends ConsumerWidget {
       errorMessage: state.errorMessage,
       studentMetaLabel: 'K22 Khoa KH&KT Máy tính • MSSV $mssv',
       onRetry: ctrl.load,
-      onSignOut: () {
-        ref
+      onSignOut: () async {
+        await ref
             .read(sessionBootstrapControllerProvider.notifier)
             .signOutToWelcome();
+        if (!context.mounted) return;
         context.go(AppRoutes.welcome);
       },
       onBack: () =>

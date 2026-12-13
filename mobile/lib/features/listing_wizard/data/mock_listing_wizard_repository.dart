@@ -95,6 +95,11 @@ class InMemoryListingDraftStore implements LocalListingDraftStore {
   void deleteDraft(String draftId) {
     _drafts.removeWhere((e) => e.draftId == draftId);
   }
+
+  @override
+  void clear() {
+    _drafts.clear();
+  }
 }
 
 /// Mock implementation of [ListingWizardRepository] covering `M-LIST-01`..`M-LIST-04`.

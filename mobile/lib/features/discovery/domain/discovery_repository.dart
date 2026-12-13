@@ -344,6 +344,9 @@ abstract interface class LocalDiscoveryCache {
 
   /// Persists the latest feed snapshot locally.
   void saveCachedListings(List<ListingSummary> listings);
+
+  /// Clears cached listings (e.g., on sign-out).
+  void clear();
 }
 
 /// Repository contract for Cluster 4 Discovery, Search/Filter, Next-Semester

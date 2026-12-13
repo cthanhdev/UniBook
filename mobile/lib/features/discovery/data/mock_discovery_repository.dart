@@ -15,6 +15,11 @@ class InMemoryLocalDiscoveryCache implements LocalDiscoveryCache {
   void saveCachedListings(List<ListingSummary> listings) {
     _cached = List<ListingSummary>.unmodifiable(listings);
   }
+
+  @override
+  void clear() {
+    _cached = <ListingSummary>[];
+  }
 }
 
 /// Mock implementation of [DiscoveryRepository] covering `M-DISC-01`..`M-DISC-04`

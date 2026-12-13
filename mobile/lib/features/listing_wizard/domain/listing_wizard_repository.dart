@@ -307,6 +307,9 @@ abstract class LocalListingDraftStore {
 
   /// Removes a draft by [draftId].
   void deleteDraft(String draftId);
+
+  /// Clears all locally stored drafts (e.g., on sign-out).
+  void clear();
 }
 
 /// Repository contract for Batch 7 / Cluster 6 (`M-LIST-01`..`M-LIST-04`).

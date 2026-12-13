@@ -31,6 +31,11 @@ class InMemoryLocalProfileCache implements LocalProfileCache {
   void saveProfile(StudentProfileSummary summary) {
     _cached = summary;
   }
+
+  @override
+  void clear() {
+    _cached = null;
+  }
 }
 
 /// Mock implementation of [ProfileStorefrontRepository] covering `M-PROF-01`,

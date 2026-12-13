@@ -2,6 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/mock_environment.dart';
+import '../../auth/presentation/auth_providers.dart';
+import '../../book_detail/presentation/book_detail_providers.dart';
+import '../../discovery/presentation/discovery_providers.dart';
+import '../../listing_wizard/presentation/listing_wizard_providers.dart';
+import '../../profile_storefront/presentation/profile_storefront_providers.dart';
 import '../data/mock_session_bootstrap_repository.dart';
 import '../data/remote_session_bootstrap_repository.dart';
 import '../domain/session_bootstrap_repository.dart';
@@ -137,9 +142,30 @@ class SessionBootstrapController
     );
   }
 
-  /// Signs out of the active session back to Welcome (`08-02`).
-  void signOutToWelcome() {
-    _repository.setDebugStartupState(SessionStartupState.firstLaunch);
+  /// Signs out of the active session back to Welcome (`08-02`, `AUD-07`).
+  ///
+  /// Calls `POST /api/v1/auth/logout` best-effort, awaits `clearTokens()`, clears
+  /// all local user caches/drafts, and invalidates user-scoped providers.
+  Future<void> signOutToWelcome() async {
+    await _repository.signOut();
+    if (!ref.mounted) return;
+
+    ref.read(localDraftStorageProvider).clearAuthDraft();
+    ref.read(localDiscoveryCacheProvider).clear();
+    ref.read(localProfileCacheProvider).clear();
+    ref.read(favoritesStoreProvider).clear();
+    ref.read(localListingDraftStoreProvider).clear();
+
+    ref.invalidate(authFlowControllerProvider);
+    ref.invalidate(sharedFavoriteIdsProvider);
+    ref.invalidate(discoveryControllerProvider);
+    ref.invalidate(favoritesListControllerProvider);
+    ref.invalidate(profileHubControllerProvider);
+    ref.invalidate(myStorefrontControllerProvider);
+    ref.invalidate(myDraftsAndSoldControllerProvider);
+    ref.invalidate(listingWizardControllerProvider);
+    ref.invalidate(studentReviewsControllerProvider);
+
     final current = state.asData?.value ?? const SessionBootstrapStatus();
     state = AsyncData(
       current.copyWith(

@@ -113,6 +113,23 @@ class RemoteSessionBootstrapRepository implements SessionBootstrapRepository {
   }
 
   @override
+  Future<void> signOut() async {
+    try {
+      final token = await _apiClient.tokenStorage.readAccessToken();
+      if (token != null && token.isNotEmpty) {
+        await _apiClient.post<void>('/api/v1/auth/logout');
+      }
+    } on AppApiException {
+      // Best-effort server session revocation; always clear local tokens below.
+    } on Exception {
+      // Never block local sign-out if network fails.
+    } finally {
+      await _apiClient.tokenStorage.clearTokens();
+      await _apiClient.tokenStorage.setGuestReadOnly(false);
+    }
+  }
+
+  @override
   void setDebugStartupState(SessionStartupState state) {
     switch (state) {
       case SessionStartupState.firstLaunch:
