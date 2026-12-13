@@ -170,7 +170,7 @@ public class DataSeeder implements ApplicationRunner {
                 hcmut, cs1, "quochuy@hcmut.edu.vn", "2110889", "Trần Quốc Huy", "K21", true, true, true, 4.9, 18, 22
         );
         seedUserIfMissing(
-                hcmut, cs2, "baongoc@hcmut.edu.vn", "2310114", "Lê Bảo Ngọc", "K23", false, true, false, 5.0, 0, 0
+                hcmut, cs2, "baongoc@hcmut.edu.vn", "2310114", "Lê Bảo Ngọc", "K23", false, true, false, 0.0, 0, 0
         );
 
         for (String courseCode : List.of("CO2003", "MT2013", "MT1005")) {

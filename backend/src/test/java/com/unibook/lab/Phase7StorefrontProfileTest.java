@@ -138,7 +138,7 @@ class Phase7StorefrontProfileTest {
                         .content("{\"sold\":true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tab").value("SOLD"))
-                .andExpect(jsonPath("$.completedRatingLabel").isNotEmpty());
+                .andExpect(jsonPath("$.completedRatingLabel").value("Xem đánh giá 4.9 ★"));
 
         mockMvc.perform(patch("/api/v1/listings/{id}/state", listingId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken)

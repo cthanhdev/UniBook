@@ -702,7 +702,13 @@ public class ListingManageService {
                         ? "Đang tạm ẩn khỏi trang Khám phá"
                         : (l.isHasActiveDeal() ? "Đang có thỏa thuận giao dịch" : "Đang mở bán công khai");
             };
-            String completedRating = l.getStatus() == ListingStatus.SOLD ? "Xem đánh giá 5.0 ★" : null;
+            String completedRating = null;
+            if (l.getStatus() == ListingStatus.SOLD) {
+                User seller = l.getSeller();
+                if (seller.getReviewCount() > 0 && seller.getRatingAvg() > 0.0) {
+                    completedRating = String.format(Locale.ROOT, "Xem đánh giá %.1f ★", seller.getRatingAvg());
+                }
+            }
             List<String> highlightTags = parseJsonList(l.getHighlightTagsJson());
             List<StorefrontPhotoDto> photos = photosMap.getOrDefault(l.getId(), List.of());
 

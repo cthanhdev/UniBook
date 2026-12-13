@@ -64,7 +64,7 @@ public class User {
     private boolean notifyFreebieMatches = true;
 
     @Column(name = "rating_avg", nullable = false)
-    private double ratingAvg = 5.0;
+    private double ratingAvg = 0.0;
 
     @Column(name = "review_count", nullable = false)
     private int reviewCount = 0;
