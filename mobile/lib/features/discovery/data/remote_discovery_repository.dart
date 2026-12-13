@@ -11,10 +11,14 @@ class RemoteDiscoveryRepository implements DiscoveryRepository {
   RemoteDiscoveryRepository(
     this._apiClient, {
     LocalDiscoveryCache? cache,
+    this.universityId = 'hcmut',
   }) : _cache = cache ?? InMemoryLocalDiscoveryCache();
 
   final ApiClient _apiClient;
   final LocalDiscoveryCache _cache;
+
+  /// Active university ID used to fetch course metadata (`AUD-09`).
+  final String universityId;
 
   List<CampusOption> _campuses = _fallbackCampuses;
   List<CourseOption> _courseCatalog = _fallbackCourses;
@@ -73,6 +77,8 @@ class RemoteDiscoveryRepository implements DiscoveryRepository {
   Future<DiscoveryFeedResult> fetchExploreFeed({
     required DiscoveryFilter filter,
     required List<String> nextSemesterCourseCodes,
+    int page = 0,
+    int size = 20,
     bool simulateNewCampusEmpty = false,
     bool simulatePartialBannerError = false,
   }) async {
@@ -90,7 +96,11 @@ class RemoteDiscoveryRepository implements DiscoveryRepository {
 
     final endpoint =
         hasFilter ? '/api/v1/listings/search' : '/api/v1/listings/feed';
-    final queryParams = _buildFilterQueryParams(filter);
+    final queryParams = <String, dynamic>{
+      ..._buildFilterQueryParams(filter),
+      'page': page,
+      'size': size,
+    };
 
     final response = await _apiClient.get<Map<String, dynamic>>(
       endpoint,
@@ -106,15 +116,27 @@ class RemoteDiscoveryRepository implements DiscoveryRepository {
             .toList(growable: false)
         : const <ListingSummary>[];
 
-    if (items.isNotEmpty) {
+    if (items.isNotEmpty && page == 0) {
       _cache.saveCachedListings(items);
     }
+
+    final resolvedPage = (data['page'] as num?)?.toInt() ?? page;
+    final resolvedSize = (data['size'] as num?)?.toInt() ?? size;
+    final totalElements =
+        (data['totalElements'] as num?)?.toInt() ?? items.length;
+    final totalPages = (data['totalPages'] as num?)?.toInt() ?? 1;
+    final hasNext = data['hasNext'] as bool? ?? false;
 
     return DiscoveryFeedResult(
       items: items,
       totalCampusBooks: (data['totalCampusBooks'] as num?)?.toInt() ?? 0,
       nextSemesterMatchCount:
           (data['nextSemesterMatchCount'] as num?)?.toInt() ?? 0,
+      page: resolvedPage,
+      size: resolvedSize,
+      totalElements: totalElements,
+      totalPages: totalPages,
+      hasNext: hasNext,
       isNewCampusEmpty: data['isNewCampusEmpty'] as bool? ?? false,
       hasPartialBannerError:
           (data['hasPartialBannerError'] as bool? ?? false) ||
@@ -221,7 +243,10 @@ class RemoteDiscoveryRepository implements DiscoveryRepository {
   }
 
   @override
-  List<ListingSummary> loadOfflineSnapshot() => _cache.loadCachedListings();
+  List<ListingSummary> loadOfflineSnapshot() => _cache
+      .loadCachedListings()
+      .map((item) => item.copyWith(isCachedOffline: true))
+      .toList(growable: false);
 
   Future<void> _hydrateMetadataQuietly() async {
     try {
@@ -245,7 +270,7 @@ class RemoteDiscoveryRepository implements DiscoveryRepository {
       }
 
       final coursesResponse = await _apiClient.get<List<dynamic>>(
-        '/api/v1/universities/hcmut/courses',
+        '/api/v1/universities/${universityId.trim().isEmpty ? 'hcmut' : universityId.trim()}/courses',
       );
       final rawCourses = coursesResponse.data ?? const <dynamic>[];
       final parsedCourses = rawCourses
@@ -326,7 +351,7 @@ class RemoteDiscoveryRepository implements DiscoveryRepository {
       useWarmSellerAvatar: json['useWarmSellerAvatar'] as bool? ?? false,
       campusId: json['campusId']?.toString() ?? 'cs1',
       isFavorite: json['isFavorite'] as bool? ?? false,
-      isCachedOffline: true,
+      isCachedOffline: false,
     );
   }
 

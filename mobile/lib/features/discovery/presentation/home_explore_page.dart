@@ -21,6 +21,8 @@ class HomeExplorePage extends StatefulWidget {
     required this.isIdCardPending24h,
     this.initialScrollOffset = 0.0,
     this.bottomReserve = 96.0,
+    this.isLoadingMore = false,
+    this.onLoadMore,
     required this.onScrollOffsetChanged,
     required this.onOpenSearchFilter,
     required this.onQuickModeSelected,
@@ -69,6 +71,12 @@ class HomeExplorePage extends StatefulWidget {
 
   /// Bottom safe-area + bottom-nav clearance.
   final double bottomReserve;
+
+  /// True while loading the next Explore Feed page (`AUD-09`).
+  final bool isLoadingMore;
+
+  /// Triggered near bottom of feed when `feedResult.hasNext == true` (`AUD-09`).
+  final VoidCallback? onLoadMore;
 
   /// Reports vertical scroll offset changes (`NAV-05`).
   final ValueChanged<double> onScrollOffsetChanged;
@@ -164,8 +172,14 @@ class _HomeExplorePageState extends State<HomeExplorePage> {
   }
 
   void _handleScroll() {
-    if (_scrollController.hasClients) {
-      widget.onScrollOffsetChanged(_scrollController.offset);
+    if (!_scrollController.hasClients) return;
+    widget.onScrollOffsetChanged(_scrollController.offset);
+    final position = _scrollController.position;
+    if (widget.feedResult.hasNext &&
+        !widget.isLoadingMore &&
+        !widget.isOffline &&
+        position.pixels >= position.maxScrollExtent - 240) {
+      widget.onLoadMore?.call();
     }
   }
 

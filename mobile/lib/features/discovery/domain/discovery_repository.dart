@@ -269,6 +269,11 @@ class DiscoveryFeedResult {
     required this.items,
     required this.totalCampusBooks,
     required this.nextSemesterMatchCount,
+    this.page = 0,
+    this.size = 20,
+    this.totalElements = 0,
+    this.totalPages = 1,
+    this.hasNext = false,
     this.isNewCampusEmpty = false,
     this.hasPartialBannerError = false,
     this.isFromOfflineCache = false,
@@ -282,6 +287,21 @@ class DiscoveryFeedResult {
 
   /// Matched listings count for the student's next-semester courses.
   final int nextSemesterMatchCount;
+
+  /// Zero-based page index returned by the backend (`AUD-09`).
+  final int page;
+
+  /// Page size requested/returned (`AUD-09`).
+  final int size;
+
+  /// Total matched elements across all pages.
+  final int totalElements;
+
+  /// Total pages available.
+  final int totalPages;
+
+  /// Whether a subsequent page exists (`page + 1`).
+  final bool hasNext;
 
   /// True when campus has zero listings yet (`03-06`).
   final bool isNewCampusEmpty;
@@ -369,6 +389,8 @@ abstract interface class DiscoveryRepository {
   Future<DiscoveryFeedResult> fetchExploreFeed({
     required DiscoveryFilter filter,
     required List<String> nextSemesterCourseCodes,
+    int page = 0,
+    int size = 20,
     bool simulateNewCampusEmpty = false,
     bool simulatePartialBannerError = false,
   });

@@ -116,7 +116,7 @@ class RemoteBookDetailRepository implements BookDetailRepository {
 
   @override
   BookDetailData? loadCachedBookDetail(String listingId) =>
-      _detailCache[listingId];
+      _detailCache[listingId]?.copyWith(isCachedOffline: true);
 
   BookDetailData _parseBookDetail(Map<dynamic, dynamic> json) {
     final rawPages = json['highlightPages'];
@@ -153,7 +153,7 @@ class RemoteBookDetailRepository implements BookDetailRepository {
       status: _parseListingStatus(json['status']?.toString()),
       isFavorite: json['isFavorite'] as bool? ?? false,
       favoriteCount: (json['favoriteCount'] as num?)?.toInt() ?? 0,
-      isCachedOffline: true,
+      isCachedOffline: false,
     );
   }
 

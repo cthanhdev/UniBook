@@ -19,6 +19,7 @@ class DiscoveryState {
     this.filter = const DiscoveryFilter(),
     this.scrollOffset = 0.0,
     this.isLoading = true,
+    this.isLoadingMore = false,
     this.isOffline = false,
     this.offlineMessage,
     this.feedResult = const DiscoveryFeedResult(
@@ -46,6 +47,9 @@ class DiscoveryState {
 
   /// Shows `CLS = 0` shimmer skeleton (`03-05`) during initial/filter load.
   final bool isLoading;
+
+  /// True while appending the next page in `loadMoreExploreFeed()` (`AUD-09`).
+  final bool isLoadingMore;
 
   /// Shows `03-08` Offline Cache presentation (`ST-08`).
   final bool isOffline;
@@ -93,6 +97,7 @@ class DiscoveryState {
     DiscoveryFilter? filter,
     double? scrollOffset,
     bool? isLoading,
+    bool? isLoadingMore,
     bool? isOffline,
     Object? offlineMessage = _unset,
     DiscoveryFeedResult? feedResult,
@@ -111,6 +116,7 @@ class DiscoveryState {
       filter: filter ?? this.filter,
       scrollOffset: scrollOffset ?? this.scrollOffset,
       isLoading: isLoading ?? this.isLoading,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       isOffline: isOffline ?? this.isOffline,
       offlineMessage: offlineMessage == _unset
           ? this.offlineMessage
@@ -243,9 +249,15 @@ final discoveryRepositoryProvider = Provider<DiscoveryRepository>((ref) {
     );
   }
 
+  final universityId = ref.watch(
+    authFlowControllerProvider.select(
+      (s) => s.verifiedStudent?.universityId ?? s.selectedUniversityId,
+    ),
+  );
   return RemoteDiscoveryRepository(
     ref.watch(apiClientProvider),
     cache: cache,
+    universityId: universityId,
   );
 });
 
@@ -361,10 +373,13 @@ class DiscoveryController extends Notifier<DiscoveryState> {
       }
       state = state.copyWith(
         isLoading: false,
+        isLoadingMore: false,
         isOffline: false,
         offlineMessage: null,
         feedResult: result,
-        previewCount: result.items.length,
+        previewCount: result.totalElements > 0
+            ? result.totalElements
+            : result.items.length,
         favoriteIds: mergedFavs,
       );
       ref
@@ -400,6 +415,72 @@ class DiscoveryController extends Notifier<DiscoveryState> {
         isOffline: false,
         lastActionError: 'Không thể tải danh sách giáo trình lúc này.',
       );
+    }
+  }
+
+  /// Appends the next page of Explore Feed listings when `hasNext == true` (`AUD-09`).
+  Future<void> loadMoreExploreFeed() async {
+    if (!ref.mounted ||
+        state.isLoading ||
+        state.isLoadingMore ||
+        !state.feedResult.hasNext) {
+      return;
+    }
+    state = state.copyWith(isLoadingMore: true);
+    final repo = ref.read(discoveryRepositoryProvider);
+    final nextPage = state.feedResult.page + 1;
+
+    try {
+      final nextResult = await repo.fetchExploreFeed(
+        filter: state.filter,
+        nextSemesterCourseCodes: state.settings.courseCodes,
+        page: nextPage,
+        size: state.feedResult.size,
+        simulateNewCampusEmpty: state.simulateNewCampusEmpty,
+        simulatePartialBannerError: state.simulatePartialBannerError,
+      );
+      if (!ref.mounted) return;
+
+      final existingIds = state.feedResult.items.map((e) => e.id).toSet();
+      final appended = <ListingSummary>[
+        ...state.feedResult.items,
+        ...nextResult.items.where((item) => !existingIds.contains(item.id)),
+      ];
+      final mergedFavs = Set<String>.from(state.favoriteIds);
+      for (final item in nextResult.items) {
+        if (item.isFavorite) {
+          mergedFavs.add(item.id);
+        } else {
+          mergedFavs.remove(item.id);
+        }
+      }
+
+      state = state.copyWith(
+        isLoadingMore: false,
+        feedResult: DiscoveryFeedResult(
+          items: appended,
+          totalCampusBooks: nextResult.totalCampusBooks,
+          nextSemesterMatchCount: nextResult.nextSemesterMatchCount,
+          page: nextResult.page,
+          size: nextResult.size,
+          totalElements: nextResult.totalElements,
+          totalPages: nextResult.totalPages,
+          hasNext: nextResult.hasNext,
+          isNewCampusEmpty: nextResult.isNewCampusEmpty,
+          hasPartialBannerError: nextResult.hasPartialBannerError,
+          isFromOfflineCache: nextResult.isFromOfflineCache,
+        ),
+        favoriteIds: mergedFavs,
+      );
+      ref
+          .read(sharedFavoriteIdsProvider.notifier)
+          .replaceAllIfChanged(mergedFavs);
+    } on AppApiException {
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoadingMore: false);
+    } on Exception {
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoadingMore: false);
     }
   }
 
