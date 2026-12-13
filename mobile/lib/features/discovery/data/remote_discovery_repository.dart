@@ -331,6 +331,7 @@ class RemoteDiscoveryRepository implements DiscoveryRepository {
       _ => ListingExchangeMode.sell,
     };
 
+    final rawCoverUrl = json['coverImageUrl']?.toString().trim();
     return ListingSummary(
       id: json['id']?.toString() ?? '',
       courseCode: json['courseCode']?.toString() ?? '',
@@ -352,6 +353,8 @@ class RemoteDiscoveryRepository implements DiscoveryRepository {
       campusId: json['campusId']?.toString() ?? 'cs1',
       isFavorite: json['isFavorite'] as bool? ?? false,
       isCachedOffline: false,
+      coverImageUrl:
+          rawCoverUrl != null && rawCoverUrl.isNotEmpty ? rawCoverUrl : null,
     );
   }
 

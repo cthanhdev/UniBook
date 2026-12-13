@@ -17,6 +17,7 @@ class UniBookTextbookGridCard extends StatelessWidget {
     required this.title,
     this.coverShortTitle,
     this.coverSubtitle,
+    this.coverImageUrl,
     this.paletteName = 'blue',
     this.priceLabel,
     this.isExchange = false,
@@ -45,6 +46,9 @@ class UniBookTextbookGridCard extends StatelessWidget {
 
   /// Optional university/faculty subtitle inside the pastel cover.
   final String? coverSubtitle;
+
+  /// Optional remote cover image URL rendered inside [UniBookBookCover] (`AUD-29`).
+  final String? coverImageUrl;
 
   /// Cover tone (`blue`, `mint`, `peach`, `sand`, `neutral`).
   final String paletteName;
@@ -135,6 +139,7 @@ class UniBookTextbookGridCard extends StatelessWidget {
                   courseCode: courseCode,
                   shortTitle: coverShortTitle ?? title,
                   subtitle: coverSubtitle,
+                  imageUrl: coverImageUrl,
                   paletteName: paletteName,
                   size: UniBookBookCoverSize.grid,
                   topTrailing: favoriteSlot,

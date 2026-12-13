@@ -50,6 +50,7 @@ class UniBookBookCover extends StatelessWidget {
     this.iconName = 'menu_book',
     this.height,
     this.borderRadius,
+    this.imageUrl,
   });
 
   /// Subject/course code (e.g. `CO2003`, `MT1005`), rendered with `tabular-nums`.
@@ -85,6 +86,9 @@ class UniBookBookCover extends StatelessWidget {
 
   /// Optional border radius override.
   final double? borderRadius;
+
+  /// Optional remote cover image URL with automatic fallback to vector cover (`AUD-29`).
+  final String? imageUrl;
 
   Color _resolveInkAccent(
     BuildContext context,
@@ -143,16 +147,33 @@ class UniBookBookCover extends StatelessWidget {
     UniBookBookCoverPalette palette,
     Color inkAccent,
   ) {
-    switch (size) {
-      case UniBookBookCoverSize.grid:
-        return _buildGridCover(context, palette, inkAccent);
-      case UniBookBookCoverSize.list:
-        return _buildListCover(context, palette, inkAccent);
-      case UniBookBookCoverSize.compact:
-        return _buildCompactCover(context, palette, inkAccent);
-      case UniBookBookCoverSize.hero:
-        return _buildHeroCover(context, palette, inkAccent);
+    final fallback = switch (size) {
+      UniBookBookCoverSize.grid => _buildGridCover(context, palette, inkAccent),
+      UniBookBookCoverSize.list => _buildListCover(context, palette, inkAccent),
+      UniBookBookCoverSize.compact =>
+        _buildCompactCover(context, palette, inkAccent),
+      UniBookBookCoverSize.hero => _buildHeroCover(context, palette, inkAccent),
+    };
+    final remoteUrl = imageUrl?.trim();
+    if (remoteUrl == null || remoteUrl.isEmpty) {
+      return fallback;
     }
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        Image.network(
+          remoteUrl,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => fallback,
+        ),
+        if (size == UniBookBookCoverSize.grid && topTrailing != null)
+          Positioned(
+            top: 0,
+            right: 0,
+            child: topTrailing!,
+          ),
+      ],
+    );
   }
 
   Widget _buildGridCover(

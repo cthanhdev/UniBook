@@ -641,7 +641,26 @@ void main() {
         }
         if (options.path == '/api/v1/listings/search') {
           return _jsonResponse(<String, Object?>{
-            'items': const <Object?>[],
+            'items': <Map<String, Object?>>[
+              <String, Object?>{
+                'id': 'lst-cov-1',
+                'courseCode': 'CO2003',
+                'title': 'DSA',
+                'coverShortTitle': 'DSA',
+                'coverSubtitle': 'HCMUT',
+                'paletteName': 'blue',
+                'mode': 'SELL',
+                'priceVnd': 45000,
+                'conditionPercent': 90,
+                'highlightLabel': 'Ít đánh dấu (1 mục)',
+                'coverImageUrl':
+                    'http://localhost:9000/unibook/listings/u1/cover.webp',
+                'sellerName': 'Nam',
+                'sellerInitials': 'NA',
+                'sellerRating': 5.0,
+                'campusId': 'cs1',
+              },
+            ],
             'totalCampusBooks': 3,
             'nextSemesterMatchCount': 1,
             'isNewCampusEmpty': false,
@@ -670,9 +689,13 @@ void main() {
 
       final count = await repo.previewFilterCount(filter);
       expect(count, 3);
-      await repo.fetchExploreFeed(
+      final feedResult = await repo.fetchExploreFeed(
         filter: filter,
         nextSemesterCourseCodes: const <String>['CO2003'],
+      );
+      expect(
+        feedResult.items.single.coverImageUrl,
+        'http://localhost:9000/unibook/listings/u1/cover.webp',
       );
 
       for (final path in <String>[

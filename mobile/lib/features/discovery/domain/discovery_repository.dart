@@ -70,6 +70,7 @@ class ListingSummary {
     required this.campusId,
     this.isFavorite = false,
     this.isCachedOffline = false,
+    this.coverImageUrl,
   });
 
   /// Stable listing ID.
@@ -132,6 +133,9 @@ class ListingSummary {
   /// Whether this listing detail/cover is cached for offline reading (`03-08`).
   final bool isCachedOffline;
 
+  /// Optional remote cover image URL returned by BE (`coverImageUrl`, `AUD-29`).
+  final String? coverImageUrl;
+
   /// Formats [priceVnd] in Vietnamese dong with dot thousands separator.
   String get formattedPrice {
     if (mode == ListingExchangeMode.freebie || priceVnd <= 0) {
@@ -175,6 +179,7 @@ class ListingSummary {
       campusId: campusId,
       isFavorite: isFavorite ?? this.isFavorite,
       isCachedOffline: isCachedOffline ?? this.isCachedOffline,
+      coverImageUrl: coverImageUrl,
     );
   }
 }

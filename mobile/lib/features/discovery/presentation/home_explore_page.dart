@@ -477,6 +477,7 @@ class _HomeExplorePageState extends State<HomeExplorePage> {
       title: item.title,
       coverShortTitle: item.coverShortTitle,
       coverSubtitle: item.coverSubtitle,
+      coverImageUrl: item.coverImageUrl,
       paletteName: item.paletteName,
       priceLabel: item.mode == ListingExchangeMode.swap
           ? (item.exchangeLabel ?? 'Nhận trao đổi')
