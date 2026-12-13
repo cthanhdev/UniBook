@@ -44,6 +44,7 @@ unibook:
   lab:
     dev-endpoints-enabled: false
     expose-dev-otp: false
+    dev-admin-key: ${UNIBOOK_DEV_ADMIN_KEY:}
 
 springdoc:
   api-docs:

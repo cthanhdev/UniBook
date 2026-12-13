@@ -15,8 +15,15 @@ import com.unibook.lab.service.VerificationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -38,21 +45,48 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Verification & Capabilities", description = "Backup Student ID Card KYC, 403 Gate, and Next-Semester Courses")
 public class VerificationController {
 
+    private static final Duration PRESIGN_RATE_WINDOW = Duration.ofMinutes(1);
+
     private final VerificationService verificationService;
     private final IdempotencyService idempotencyService;
+    private final int idCardPresignMaxPerMinute;
+    private final ConcurrentHashMap<String, Deque<Instant>> presignBuckets = new ConcurrentHashMap<>();
 
     public VerificationController(
             VerificationService verificationService,
-            IdempotencyService idempotencyService
+            IdempotencyService idempotencyService,
+            @Value("${unibook.auth.id-card-presign-max-per-minute:20}") int idCardPresignMaxPerMinute
     ) {
         this.verificationService = verificationService;
         this.idempotencyService = idempotencyService;
+        this.idCardPresignMaxPerMinute = Math.max(1, idCardPresignMaxPerMinute);
     }
 
     @PostMapping("/verification/id-card/presign")
     @Operation(summary = "Create MinIO private presigned PUT URL for Student ID Card (M-AUTH-06)")
-    public PresignResponseDto presignIdCard(@Valid @RequestBody PresignRequestDto request) {
+    public PresignResponseDto presignIdCard(
+            @Valid @RequestBody PresignRequestDto request,
+            HttpServletRequest servletRequest
+    ) {
+        enforcePresignRateLimit(servletRequest != null ? servletRequest.getRemoteAddr() : "unknown");
         return verificationService.createIdCardPresign(request);
+    }
+
+    private void enforcePresignRateLimit(String clientIp) {
+        String key = (clientIp == null || clientIp.isBlank()) ? "unknown" : clientIp;
+        Instant now = Instant.now();
+        Instant cutoff = now.minus(PRESIGN_RATE_WINDOW);
+        Deque<Instant> timestamps = presignBuckets.computeIfAbsent(key, ignored -> new ArrayDeque<>());
+        synchronized (timestamps) {
+            while (!timestamps.isEmpty() && timestamps.peekFirst().isBefore(cutoff)) {
+                timestamps.removeFirst();
+            }
+            if (timestamps.size() >= idCardPresignMaxPerMinute) {
+                int retryAfter = (int) Math.max(1, Duration.between(now, timestamps.peekFirst().plus(PRESIGN_RATE_WINDOW)).getSeconds());
+                throw ApiException.rateLimited("Bạn thao tác tải ảnh quá nhanh. Vui lòng thử lại sau.", retryAfter);
+            }
+            timestamps.addLast(now);
+        }
     }
 
     @PostMapping("/verification/id-card")

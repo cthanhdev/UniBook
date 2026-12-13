@@ -154,7 +154,9 @@ public class AuthService {
                 now.plusSeconds(OTP_TTL_SECONDS)
         );
         challenge = otpChallengeRepository.save(challenge);
-        log.info("[LAB OTP] email={} code={}", email, otpCode);
+        if (exposeDevOtp) {
+            log.debug("[LAB OTP] email={} code={}", email, otpCode);
+        }
 
         int reportedCooldown = otpResendCooldownSeconds > 0
                 ? (int) otpResendCooldownSeconds
