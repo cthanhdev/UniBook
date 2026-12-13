@@ -207,11 +207,17 @@ class RemoteAuthRepository implements AuthRepository {
     required PickedIdCardPhoto photo,
     required String idempotencyKey,
   }) async {
-    final contentType = _inferContentType(photo.fileName);
+    const contentType = 'image/webp';
+    final rawName = photo.fileName.trim();
+    final baseName = rawName.replaceAll(
+      RegExp(r'\.(jpe?g|png|webp)$', caseSensitive: false),
+      '',
+    );
+    final uploadFileName = '${baseName.isEmpty ? photo.id : baseName}.webp';
     final presignResponse = await _apiClient.post<Map<String, dynamic>>(
       '/api/v1/verification/id-card/presign',
       data: <String, dynamic>{
-        'fileName': photo.fileName,
+        'fileName': uploadFileName,
         'contentType': contentType,
       },
     );
@@ -309,17 +315,6 @@ class RemoteAuthRepository implements AuthRepository {
         refreshToken: refreshToken,
       );
     }
-  }
-
-  String _inferContentType(String fileName) {
-    final lower = fileName.toLowerCase();
-    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) {
-      return 'image/jpeg';
-    }
-    if (lower.endsWith('.png')) {
-      return 'image/png';
-    }
-    return 'image/webp';
   }
 
   UniversityOption _parseUniversity(Map<dynamic, dynamic> json) {

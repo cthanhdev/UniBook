@@ -28,12 +28,16 @@ class HighlightPageDetail {
     required this.formulaAsideNote,
     required this.marginHandwrittenNote,
     required this.cameraCaptureSummary,
+    this.imageUrl,
     this.footerCredit = '© Khoa KH&KT Máy Tính • ĐHQG TP.HCM',
     this.isCover = false,
   });
 
   /// Unique page identifier within the listing.
   final String id;
+
+  /// Optional remote public image URL (`publicUrl` from backend MinIO).
+  final String? imageUrl;
 
   /// Compact tab label (`Tr. Bìa`, `Tr. 48`, `Tr. 112`).
   final String pageNumberLabel;

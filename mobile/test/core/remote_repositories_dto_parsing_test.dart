@@ -103,6 +103,7 @@ void main() {
                 'formulaAsideNote': '',
                 'marginHandwrittenNote': '',
                 'cameraCaptureSummary': 'Ánh sáng tự nhiên',
+                'publicUrl': 'http://localhost:9000/unibook/listings/u1/cover.webp',
                 'footerCredit': '© ĐHQG',
                 'isCover': true,
               },
@@ -199,6 +200,10 @@ void main() {
       expect(detail.id, uuid1);
       expect(detail.status, BookListingStatus.available);
       expect(detail.highlightPages.single.isCover, isTrue);
+      expect(
+        detail.highlightPages.single.imageUrl,
+        'http://localhost:9000/unibook/listings/u1/cover.webp',
+      );
       expect(detail.seller?.displayName, 'Hoàng Nam');
       expect(favoritesStore.contains(uuid1), isTrue);
       expect(repo.loadCachedBookDetail(uuid1)?.title, detail.title);
@@ -855,6 +860,92 @@ void main() {
         'listings/u-1/2026-12/new-photo.webp',
       );
       expect(updated.photos.length, 2);
+    });
+
+    test('AUD-06: submitStudentIdCard normalizes filename and contentType to image/webp matching bytes',
+        () async {
+      Map<String, dynamic>? presignData;
+      String? uploadedContentType;
+      List<int>? uploadedHeader;
+
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        if (options.method == 'POST' &&
+            options.path == '/api/v1/verification/id-card/presign') {
+          presignData = Map<String, dynamic>.from(options.data as Map);
+          return _jsonResponse(<String, Object?>{
+            'objectKey': 'id-cards/2026-12/card.webp',
+            'uploadUrl': 'http://minio:9000/unibook/id-card.webp',
+          }, 200);
+        }
+        if (options.method == 'POST' &&
+            options.path == '/api/v1/verification/id-card') {
+          return _jsonResponse(<String, Object?>{
+            'accessToken': 'jwt-pending',
+            'refreshToken': 'ref-pending',
+            'submission': <String, Object?>{
+              'submissionId': 'sub-1',
+              'universityId': 'hcmut',
+              'universityName': 'HCMUT',
+              'fullName': 'Nguyễn Văn A',
+              'mssv': '2210482',
+              'status': 'PENDING_24H',
+              'estimatedRemainingText': '~24:00',
+              'maskedPreviewLabel': 'Đã che CCCD',
+            },
+          }, 201);
+        }
+        return _jsonResponse(<String, Object?>{}, 404);
+      });
+
+      final uploadDio = Dio();
+      uploadDio.httpClientAdapter = _FakeHttpClientAdapter((options, stream) async {
+        uploadedContentType = options.headers[Headers.contentTypeHeader]?.toString();
+        final chunks = <int>[];
+        if (stream != null) {
+          await for (final c in stream) {
+            chunks.addAll(c);
+          }
+        }
+        uploadedHeader = chunks.take(12).toList();
+        return ResponseBody.fromString('', 200);
+      });
+
+      final repo = RemoteAuthRepository(
+        ApiClient(
+          tokenStorage: InMemoryTokenStorage(),
+          dio: mainDio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+          uploadDio: uploadDio,
+        ),
+        draftStorage: InMemoryLocalDraftStorage(),
+      );
+
+      final submission = await repo.submitStudentIdCard(
+        universityId: 'hcmut',
+        fullName: 'Nguyễn Văn A',
+        mssv: '2210482',
+        photo: PickedIdCardPhoto(
+          id: 'id-1',
+          fileName: 'front_card.jpg',
+          sizeKb: 180,
+          capturedAt: DateTime(2026, 12, 1),
+        ),
+        idempotencyKey: 'idemp-aud06',
+      );
+
+      expect(presignData?['contentType'], 'image/webp');
+      expect(presignData?['fileName'], 'front_card.webp');
+      expect(uploadedContentType, 'image/webp');
+      expect(
+        uploadedHeader?.sublist(0, 4),
+        <int>[0x52, 0x49, 0x46, 0x46],
+      );
+      expect(
+        uploadedHeader?.sublist(8, 12),
+        <int>[0x57, 0x45, 0x42, 0x50],
+      );
+      expect(submission.status, IdCardReviewStatus.pending24h);
     });
   });
 }
