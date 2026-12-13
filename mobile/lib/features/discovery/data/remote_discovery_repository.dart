@@ -90,10 +90,7 @@ class RemoteDiscoveryRepository implements DiscoveryRepository {
 
     final endpoint =
         hasFilter ? '/api/v1/listings/search' : '/api/v1/listings/feed';
-    final queryParams = _buildFilterQueryParams(
-      filter,
-      nextSemesterCourseCodes: nextSemesterCourseCodes,
-    );
+    final queryParams = _buildFilterQueryParams(filter);
 
     final response = await _apiClient.get<Map<String, dynamic>>(
       endpoint,
@@ -274,10 +271,7 @@ class RemoteDiscoveryRepository implements DiscoveryRepository {
     }
   }
 
-  Map<String, dynamic> _buildFilterQueryParams(
-    DiscoveryFilter filter, {
-    List<String>? nextSemesterCourseCodes,
-  }) {
+  Map<String, dynamic> _buildFilterQueryParams(DiscoveryFilter filter) {
     final params = <String, dynamic>{
       'campusId': filter.campusId,
       'mode': switch (filter.mode) {
@@ -293,16 +287,12 @@ class RemoteDiscoveryRepository implements DiscoveryRepository {
 
     final trimmedQuery = filter.query.trim();
     if (trimmedQuery.isNotEmpty) {
-      params['query'] = trimmedQuery;
+      params['q'] = trimmedQuery;
     }
 
     final courseFilter = filter.courseCodeFilter?.trim();
     if (courseFilter != null && courseFilter.isNotEmpty) {
-      params['courseCodeFilter'] = courseFilter;
-    }
-
-    if (nextSemesterCourseCodes != null && nextSemesterCourseCodes.isNotEmpty) {
-      params['nextSemesterCourseCodes'] = nextSemesterCourseCodes;
+      params['courseCode'] = courseFilter;
     }
 
     return params;

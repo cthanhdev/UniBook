@@ -9,6 +9,8 @@ import 'package:unibook_mobile/features/book_detail/data/mock_book_detail_reposi
 import 'package:unibook_mobile/features/book_detail/data/remote_book_detail_repository.dart';
 import 'package:unibook_mobile/features/book_detail/domain/book_detail_repository.dart';
 import 'package:unibook_mobile/features/book_detail/presentation/book_detail_providers.dart';
+import 'package:unibook_mobile/features/discovery/data/mock_discovery_repository.dart';
+import 'package:unibook_mobile/features/discovery/data/remote_discovery_repository.dart';
 import 'package:unibook_mobile/features/discovery/domain/discovery_repository.dart';
 import 'package:unibook_mobile/features/handover/data/mock_handover_repository.dart';
 import 'package:unibook_mobile/features/handover/presentation/handover_providers.dart';
@@ -618,6 +620,64 @@ void main() {
         container.read(settingsNotificationsRepositoryProvider),
         isA<MockSettingsNotificationsRepository>(),
       );
+    });
+
+    test('RemoteDiscoveryRepository sends q and courseCode query parameters to search and count',
+        () async {
+      final recordedParams = <String, Map<String, dynamic>>{};
+      final mainDio = Dio(BaseOptions(baseUrl: 'http://localhost:8080'));
+      mainDio.httpClientAdapter = _FakeHttpClientAdapter((options, _) async {
+        recordedParams[options.path] = Map<String, dynamic>.from(options.queryParameters);
+        if (options.path == '/api/v1/listings/search/count') {
+          return _jsonResponse(<String, Object?>{'count': 3}, 200);
+        }
+        if (options.path == '/api/v1/listings/search') {
+          return _jsonResponse(<String, Object?>{
+            'items': const <Object?>[],
+            'totalCampusBooks': 3,
+            'nextSemesterMatchCount': 1,
+            'isNewCampusEmpty': false,
+            'hasPartialBannerError': false,
+          }, 200);
+        }
+        return _jsonResponse(const <Object?>[], 200);
+      });
+
+      final repo = RemoteDiscoveryRepository(
+        ApiClient(
+          tokenStorage: InMemoryTokenStorage(),
+          dio: mainDio,
+          refreshDio: Dio(BaseOptions(baseUrl: 'http://localhost:8080')),
+        ),
+        cache: InMemoryLocalDiscoveryCache(),
+      );
+
+      const filter = DiscoveryFilter(
+        query: 'Cấu trúc dữ liệu',
+        courseCodeFilter: 'CO2003',
+        campusId: 'cs1',
+        mode: ListingExchangeMode.sell,
+        minCondition85: true,
+      );
+
+      final count = await repo.previewFilterCount(filter);
+      expect(count, 3);
+      await repo.fetchExploreFeed(
+        filter: filter,
+        nextSemesterCourseCodes: const <String>['CO2003'],
+      );
+
+      for (final path in <String>[
+        '/api/v1/listings/search/count',
+        '/api/v1/listings/search',
+      ]) {
+        final params = recordedParams[path]!;
+        expect(params['q'], 'Cấu trúc dữ liệu');
+        expect(params['courseCode'], 'CO2003');
+        expect(params.containsKey('query'), isFalse);
+        expect(params.containsKey('courseCodeFilter'), isFalse);
+        expect(params.containsKey('nextSemesterCourseCodes'), isFalse);
+      }
     });
   });
 }
